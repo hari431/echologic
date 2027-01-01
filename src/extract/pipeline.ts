@@ -37,6 +37,7 @@ export type ExtractionDeps = {
   generateTimeoutMs?: number;
   processingTimeoutMs?: number;
   pollIntervalMs?: number;
+  maxRetries?: number;
 };
 
 export type ExtractionStatus =
@@ -258,6 +259,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   const generateTimeoutMs = deps.generateTimeoutMs ?? EXTRACTION_LIMITS.generateTimeoutMs;
   const processingTimeoutMs = deps.processingTimeoutMs ?? EXTRACTION_LIMITS.processingTimeoutMs;
   const pollIntervalMs = deps.pollIntervalMs ?? EXTRACTION_LIMITS.pollIntervalMs;
+  const maxRetries = deps.maxRetries ?? EXTRACTION_LIMITS.maxRetries;
 
   const invalid = validateRequest(request);
   if (invalid !== null) {
@@ -303,7 +305,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   };
 
   const generateCall = async (purpose: "extract" | "repair", userPrompt: string): Promise<GenerationCall> => {
-    for (let attempt = 0; attempt <= EXTRACTION_LIMITS.maxRetries; attempt += 1) {
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       if (!budget.tryReserve()) {
         return {
           ok: false,
@@ -350,7 +352,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
           errorCode: classified.code,
           ...(classified.httpStatus === undefined ? {} : { httpStatus: classified.httpStatus }),
         });
-        if (!classified.retryable || attempt >= EXTRACTION_LIMITS.maxRetries) return { ok: false, error: classified };
+        if (!classified.retryable || attempt >= maxRetries) return { ok: false, error: classified };
         const delay = retryDelayMs(attempt, EXTRACTION_LIMITS.retryBaseDelayMs, EXTRACTION_LIMITS.retryJitterMs, random);
         await sleep(delay);
       }

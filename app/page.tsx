@@ -160,7 +160,7 @@ export default function HomePage() {
             </div>
             <div className="row">
               <label className="field" htmlFor="files">
-                Recording (webm or mp4, up to 3 files, 100 MB each)
+                Recording (webm or mp4, up to 6 files, 100 MB each)
               </label>
               <input
                 id="files"
@@ -168,7 +168,7 @@ export default function HomePage() {
                 type="file"
                 accept="video/webm,video/mp4"
                 multiple
-                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 3))}
+                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 6))}
               />
               {files.length > 0 && (
                 <p className="note">

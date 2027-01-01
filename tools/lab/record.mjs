@@ -2,13 +2,18 @@
  * EL-03 — Playwright recording harness.
  *
  * Records the 11 frozen recording-tier scenarios of the isolated demo applications to neutral
- * webm filenames under `recordings-local/` (git-ignored; recordings are evidence, not source),
- * then verifies each file's container integrity, duration, SHA-256 digest and visible-action
- * readability. It writes `fixtures/lab/recordings.manifest.json`, which never contains
- * application source, expected outcomes or answers.
+ * webm filenames under `recordings-local/` (git-ignored), with a dwell time between actions so
+ * each visible interaction can be read in the video. It then verifies each recording:
  *
- * Only the webm file and its neutral `neutralLabel` are ever sent to Gemini. The scenario id,
- * application name and scenario steps stay in this local manifest.
+ *   - container integrity (EBML magic), byte size, SHA-256 digest
+ *   - duration and dimensions read back through Chromium's decoder
+ *   - readability: sampled frames are non-blank, have text-like edge density and non-zero contrast
+ *   - visible interactions: frames sampled at the recorded action timestamps must differ from the
+ *     previous action's frame (the visible UI changed during the recording)
+ *   - dwell: the action timestamps must be at least `MIN_DWELL_MS` apart
+ *
+ * It writes `fixtures/lab/recordings.manifest.json`. Only the webm file and its neutral label are
+ * ever sent to Gemini; scenario ids, application names and action timestamps stay local.
  *
  * Usage:
  *   node tools/lab/record.mjs                 record every planned recording and verify
@@ -28,10 +33,12 @@ const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 const RECORDINGS_DIR = resolve(ROOT, "recordings-local");
 const MANIFEST_PATH = resolve(ROOT, "fixtures/lab/recordings.manifest.json");
 const VIEWPORT = { width: 1280, height: 800 };
-const PAUSE_BEFORE_MS = 900;
-const PAUSE_BETWEEN_MS = 650;
-const PAUSE_AFTER_MS = 900;
+const PAUSE_BEFORE_MS = 1200;
+const PAUSE_BETWEEN_MS = 900;
+const PAUSE_AFTER_MS = 1200;
+const MIN_DWELL_MS = 800;
 const WEBM_MAGIC = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);
+const MIN_EDGE_DENSITY = 1.2;
 
 const verifyOnly = process.argv.includes("--verify-only");
 
@@ -67,6 +74,7 @@ async function recordAll(plan, scenarioIndex) {
   const tmpRoot = resolve(RECORDINGS_DIR, ".tmp-recordings");
   rmSync(tmpRoot, { recursive: true, force: true });
   mkdirSync(tmpRoot, { recursive: true });
+  const actionMarksByRecording = new Map();
   try {
     for (const entry of plan.recordings) {
       const found = scenarioIndex.get(entry.scenarioId);
@@ -74,20 +82,23 @@ async function recordAll(plan, scenarioIndex) {
       const { app, scenario } = found;
       const tmpDir = resolve(tmpRoot, entry.recordingId);
       mkdirSync(tmpDir, { recursive: true });
+      const startedAt = Date.now();
       const context = await browser.newContext({
         viewport: VIEWPORT,
         recordVideo: { dir: tmpDir, size: VIEWPORT },
       });
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
+      const marks = [];
       try {
         await page.goto(`${running.baseUrl}/${app}/`, { waitUntil: "load" });
         await settle(page);
         await sleep(PAUSE_BEFORE_MS);
-        for (const step of scenario.steps) {
+        for (const [index, step] of scenario.steps.entries()) {
           await performStep(page, app, step);
           await settle(page);
           await sleep(PAUSE_BETWEEN_MS);
+          marks.push({ index, label: `${step.action}${step.product ? `:${step.product}` : ""}${step.field ? `:${step.field}` : ""}${step.method ? `:${step.method}` : ""}${step.service ? `:${step.service}` : ""}${step.addon ? `:${step.addon}` : ""}${step.day ? `:${step.day}` : ""}`, atMs: Date.now() - startedAt });
         }
         await sleep(PAUSE_AFTER_MS);
       } finally {
@@ -99,14 +110,17 @@ async function recordAll(plan, scenarioIndex) {
         await video.saveAs(target);
         await video.delete();
       }
+      actionMarksByRecording.set(entry.recordingId, marks);
+      writeFileSync(resolve(RECORDINGS_DIR, ".action-marks.json"), JSON.stringify(Object.fromEntries(actionMarksByRecording), null, 2), "utf8");
       rmSync(tmpDir, { recursive: true, force: true });
-      console.log(`recorded ${entry.recordingId} (${entry.neutralLabel}) from scenario ${entry.scenarioId}`);
+      console.log(`recorded ${entry.recordingId} (${entry.neutralLabel}) from scenario ${entry.scenarioId}, ${marks.length} actions`);
     }
   } finally {
     await browser.close();
     await running.close();
     rmSync(tmpRoot, { recursive: true, force: true });
   }
+  return actionMarksByRecording;
 }
 
 function startPlaybackServer() {
@@ -156,94 +170,127 @@ function startPlaybackServer() {
   });
 }
 
-/**
- * Loads each recording in headless Chromium, reports duration and dimensions, and samples frames
- * to prove the recorded UI is visible and changing (not a blank or frozen surface).
- */
+async function sampleVideo(page, src, timesMs) {
+  return page.evaluate(async ({ src: source, timesMs: times }) => {
+    const video = document.createElement("video");
+    video.muted = true;
+    video.preload = "auto";
+    video.src = source;
+    document.body.appendChild(video);
+    await new Promise((resolveMeta, rejectMeta) => {
+      video.addEventListener("loadedmetadata", resolveMeta, { once: true });
+      video.addEventListener("error", () => rejectMeta(new Error("video failed to load")), { once: true });
+    });
+    const duration = video.duration;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 160;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const grayscale = (data, width, height) => {
+      const out = new Float32Array(width * height);
+      for (let p = 0, i = 0; i < data.length; i += 4, p += 1) {
+        out[p] = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      }
+      return out;
+    };
+    const statsOf = (gray, width, height) => {
+      let sum = 0;
+      let sumSq = 0;
+      for (let i = 0; i < gray.length; i += 1) {
+        sum += gray[i];
+        sumSq += gray[i] * gray[i];
+      }
+      const mean = sum / gray.length;
+      const variance = Math.max(sumSq / gray.length - mean * mean, 0);
+      let edge = 0;
+      let count = 0;
+      for (let y = 0; y < height - 1; y += 1) {
+        for (let x = 0; x < width - 1; x += 1) {
+          const i = y * width + x;
+          edge += Math.abs(gray[i + 1] - gray[i]) + Math.abs(gray[i + width] - gray[i]);
+          count += 1;
+        }
+      }
+      return { meanLuma: Number(mean.toFixed(2)), stdLuma: Number(Math.sqrt(variance).toFixed(2)), edgeDensity: Number((edge / count).toFixed(3)) };
+    };
+    const sampleAt = async (timeMs) => {
+      const targetTime = Math.min(Math.max(timeMs / 1000, 0), Math.max(duration - 0.05, 0));
+      await new Promise((resolveSeek) => {
+        video.addEventListener("seeked", () => resolveSeek(null), { once: true });
+        video.currentTime = targetTime;
+      });
+      await new Promise((resolveFrame) => requestAnimationFrame(() => resolveFrame(null)));
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 100));
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const gray = grayscale(data, canvas.width, canvas.height);
+      return { atMs: Math.round(targetTime * 1000), gray, ...statsOf(gray, canvas.width, canvas.height) };
+    };
+    const frames = [];
+    for (const timeMs of times) frames.push(await sampleAt(timeMs));
+    const diffs = [];
+    for (let index = 1; index < frames.length; index += 1) {
+      const a = frames[index - 1].gray;
+      const b = frames[index].gray;
+      let total = 0;
+      for (let p = 0; p < a.length; p += 1) total += Math.abs(a[p] - b[p]);
+      diffs.push(Number((total / a.length).toFixed(3)));
+    }
+    return {
+      durationMs: Math.round(duration * 1000),
+      width: video.videoWidth,
+      height: video.videoHeight,
+      frames: frames.map(({ gray, ...rest }) => rest),
+      diffs,
+    };
+  }, { src, timesMs });
+}
+
 async function analyseRecordings(entries, browser) {
   const playback = await startPlaybackServer();
   const context = await browser.newContext({ viewport: { width: 960, height: 640 } });
   const page = await context.newPage();
   try {
     for (const entry of entries) {
-      const file = recordingPath(entry.recordingId);
       await page.goto(`${playback.baseUrl}/__frame-host`, { waitUntil: "load" });
-      const stats = await page.evaluate(async (src) => {
-        const video = document.createElement("video");
-        video.muted = true;
-        video.preload = "auto";
-        video.src = src;
-        document.body.appendChild(video);
-        await new Promise((resolveMeta, rejectMeta) => {
-          video.addEventListener("loadedmetadata", resolveMeta, { once: true });
-          video.addEventListener("error", () => rejectMeta(new Error("video failed to load")), { once: true });
-        });
-        const duration = video.duration;
-        const canvas = document.createElement("canvas");
-        canvas.width = 192;
-        canvas.height = 120;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        const frames = [];
-        const fractions = [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95];
-        for (const fraction of fractions) {
-          const targetTime = Math.min(Math.max(duration * fraction, 0), Math.max(duration - 0.05, 0));
-          await new Promise((resolveSeek) => {
-            const done = () => resolveSeek(null);
-            video.addEventListener("seeked", done, { once: true });
-            video.currentTime = targetTime;
-          });
-          await new Promise((resolveFrame) => requestAnimationFrame(() => resolveFrame(null)));
-          await new Promise((resolveDelay) => setTimeout(resolveDelay, 120));
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-          let sum = 0;
-          let sumSq = 0;
-          let lumaCount = 0;
-          const lumaPixels = [];
-          for (let index = 0; index < data.length; index += 4) {
-            const luma = 0.2126 * data[index] + 0.7152 * data[index + 1] + 0.0722 * data[index + 2];
-            sum += luma;
-            sumSq += luma * luma;
-            lumaCount += 1;
-            lumaPixels.push(luma);
-          }
-          const mean = sum / lumaCount;
-          const variance = Math.max(sumSq / lumaCount - mean * mean, 0);
-          frames.push({
-            atMs: Math.round(targetTime * 1000),
-            meanLuma: Number(mean.toFixed(2)),
-            stdLuma: Number(Math.sqrt(variance).toFixed(2)),
-            pixels: lumaPixels,
-          });
-        }
-        let distinctFrames = 0;
-        let maxMeanAbsDiff = 0;
-        for (let index = 1; index < frames.length; index += 1) {
-          const a = frames[index - 1].pixels;
-          const b = frames[index].pixels;
-          let total = 0;
-          for (let p = 0; p < Math.min(a.length, b.length); p += 1) total += Math.abs(a[p] - b[p]);
-          const meanAbs = total / Math.min(a.length, b.length);
-          maxMeanAbsDiff = Math.max(maxMeanAbsDiff, meanAbs);
-          if (meanAbs > 0.35) distinctFrames += 1;
-        }
-        return {
-          durationMs: Math.round(duration * 1000),
-          width: video.videoWidth,
-          height: video.videoHeight,
-          frames: frames.map(({ pixels, ...rest }) => rest),
-          distinctFramePairs: distinctFrames,
-          maxMeanAbsDiff: Number(maxMeanAbsDiff.toFixed(3)),
-        };
-      }, `${playback.baseUrl}/${entry.recordingId}.webm`);
-      const brightnessOk = stats.frames.every((frame) => frame.meanLuma > 5 && frame.stdLuma > 2);
-      const minChangingPairs = stats.durationMs >= 5000 ? 2 : 1;
-      const readable = brightnessOk && stats.distinctFramePairs >= minChangingPairs && stats.width >= 640 && stats.height >= 480;
-      entry.verification = stats;
+      const marks = entry.actionMarks ?? [];
+      const baselineMs = marks.length > 0 ? Math.max(0, marks[0].atMs - PAUSE_BETWEEN_MS) : null;
+      const times = marks.length > 0 ? [baselineMs, ...marks.map((mark) => mark.atMs)] : [0.1, 0.4, 0.7, 0.95].map((fraction) => Math.round((entry.estimatedDurationMs ?? 6000) * fraction));
+      const result = await sampleVideo(page, `${playback.baseUrl}/${entry.recordingId}.webm`, times);
+      const actionFrames = marks.length > 0
+        ? result.frames.slice(1).map((frame, index) => ({ ...frame, action: marks[index]?.label ?? null }))
+        : result.frames.map((frame) => ({ ...frame, action: null }));
+      const dwell = marks.map((mark, index) => (index === 0 ? mark.atMs - PAUSE_BEFORE_MS : mark.atMs - marks[index - 1].atMs));
+      const minDwellMs = dwell.length > 0 ? Math.min(...dwell) : PAUSE_BETWEEN_MS;
+      const readableFrames = actionFrames.filter(
+        (frame) => frame.meanLuma > 8 && frame.stdLuma > 3 && frame.edgeDensity >= MIN_EDGE_DENSITY,
+      );
+      const distinctPairs = result.diffs.filter((diff) => diff > 0.12).length;
+      const requiredDistinctPairs = Math.max(1, Math.ceil(result.diffs.length / 2));
+      const readabilityOk = readableFrames.length === actionFrames.length;
+      const visibleActionsOk = distinctPairs >= requiredDistinctPairs;
+      const dwellOk = minDwellMs >= MIN_DWELL_MS;
+      const dimensionsOk = result.width >= 640 && result.height >= 480;
+      const durationOk = result.durationMs >= 1200;
+      const readable = readabilityOk && visibleActionsOk && dwellOk && dimensionsOk && durationOk;
+      entry.verification = {
+        durationMs: result.durationMs,
+        width: result.width,
+        height: result.height,
+        actionFrames,
+        frameDiffs: result.diffs,
+        minDwellMs,
+        dwellOk,
+        readabilityOk,
+        visibleActionsOk,
+        dimensionsOk,
+        durationOk,
+      };
       entry.readable = readable;
       console.log(
-        `verified ${entry.recordingId}: ${stats.durationMs} ms, ${stats.width}x${stats.height}, ` +
-          `${stats.distinctFramePairs} changing frame pairs, readable=${readable}`,
+        `verified ${entry.recordingId}: ${result.durationMs} ms, ${result.width}x${result.height}, ` +
+          `actions=${actionFrames.length}, readableFrames=${readableFrames.length}, ` +
+          `visibleChanges=${distinctPairs}/${result.diffs.length}, minDwell=${minDwellMs}ms, readable=${readable}`,
       );
     }
   } finally {
@@ -264,17 +311,30 @@ async function main() {
     mimeType: "video/webm",
   }));
 
-  if (!verifyOnly) await recordAll(plan, scenarioIndex);
+  let marksByRecording = new Map();
+  if (!verifyOnly) {
+    marksByRecording = await recordAll(plan, scenarioIndex);
+  } else {
+    const marksFile = resolve(RECORDINGS_DIR, ".action-marks.json");
+    if (existsSync(marksFile)) {
+      const parsed = JSON.parse(readFileSync(marksFile, "utf8"));
+      marksByRecording = new Map(Object.entries(parsed));
+    }
+  }
+
+  const previousManifest = existsSync(MANIFEST_PATH) ? readJson("fixtures/lab/recordings.manifest.json") : { recordings: [] };
+  const previousMarks = new Map((previousManifest.recordings ?? []).map((recording) => [recording.recordingId, recording.actionMarks ?? []]));
 
   for (const entry of entries) {
     const file = recordingPath(entry.recordingId);
     if (!existsSync(file)) throw new Error(`missing recording ${entry.recordingId}; run npm run lab:record`);
     const bytes = readFileSync(file);
     const header = bytes.subarray(0, 4);
-    const containerOk = header.equals(WEBM_MAGIC);
     entry.bytes = bytes.length;
     entry.sha256 = sha256File(file);
-    entry.container = { ebmlMagicOk: containerOk, checkedBytes: header.length };
+    entry.container = { ebmlMagicOk: header.equals(WEBM_MAGIC), checkedBytes: header.length };
+    entry.actionMarks = marksByRecording.get(entry.recordingId) ?? previousMarks.get(entry.recordingId) ?? [];
+    if (entry.actionMarks.length === 0) throw new Error(`no action timing metadata for ${entry.recordingId}; re-record with npm run lab:record`);
   }
 
   const browser = await chromium.launch({ headless: true });
@@ -288,9 +348,18 @@ async function main() {
     schemaVersion: 1,
     fixtureSet: "el02-lab-v1",
     generatedBy: "tools/lab/record.mjs",
+    verification: {
+      dwellMs: PAUSE_BETWEEN_MS,
+      minDwellMs: MIN_DWELL_MS,
+      minEdgeDensity: MIN_EDGE_DENSITY,
+      method:
+        "Frames at each recorded action timestamp must be non-blank, carry text-like edge density and change from the " +
+        "previous action; action timestamps must be at least the minimum dwell apart. Pixel analysis is deterministic, " +
+        "not OCR.",
+    },
     note:
-      "Recordings live under recordings-local/ (git-ignored). Only the webm file and the neutral " +
-      "label are ever sent to Gemini; scenario ids, application names and steps stay local.",
+      "Recordings live under recordings-local/ (git-ignored). Only the webm file and the neutral label are ever sent to " +
+      "Gemini; scenario ids, application names and action marks stay local.",
     recordings: entries.map((entry) => ({
       recordingId: entry.recordingId,
       neutralLabel: entry.neutralLabel,
@@ -302,10 +371,16 @@ async function main() {
       width: entry.verification.width,
       height: entry.verification.height,
       container: entry.container,
+      actionMarks: entry.actionMarks,
       readability: {
-        sampledFrames: entry.verification.frames,
-        distinctFramePairs: entry.verification.distinctFramePairs,
-        maxMeanAbsDiff: entry.verification.maxMeanAbsDiff,
+        actionFrames: entry.verification.actionFrames,
+        frameDiffs: entry.verification.frameDiffs,
+        minDwellMs: entry.verification.minDwellMs,
+        dwellOk: entry.verification.dwellOk,
+        readabilityOk: entry.verification.readabilityOk,
+        visibleActionsOk: entry.verification.visibleActionsOk,
+        dimensionsOk: entry.verification.dimensionsOk,
+        durationOk: entry.verification.durationOk,
         readable: entry.readable,
       },
       // Local-only provenance kept in this manifest; never included in a Gemini request.

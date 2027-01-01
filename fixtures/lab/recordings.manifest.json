@@ -2,77 +2,158 @@
   "schemaVersion": 1,
   "fixtureSet": "el02-lab-v1",
   "generatedBy": "tools/lab/record.mjs",
-  "note": "Recordings live under recordings-local/ (git-ignored). Only the webm file and the neutral label are ever sent to Gemini; scenario ids, application names and steps stay local.",
+  "verification": {
+    "dwellMs": 900,
+    "minDwellMs": 800,
+    "minEdgeDensity": 1.2,
+    "method": "Frames at each recorded action timestamp must be non-blank, carry text-like edge density and change from the previous action; action timestamps must be at least the minimum dwell apart. Pixel analysis is deterministic, not OCR."
+  },
+  "note": "Recordings live under recordings-local/ (git-ignored). Only the webm file and the neutral label are ever sent to Gemini; scenario ids, application names and action marks stay local.",
   "recordings": [
     {
       "recordingId": "application-a_recording_01",
       "neutralLabel": "shopping-1",
       "file": "recordings-local/application-a_recording_01.webm",
       "mimeType": "video/webm",
-      "bytes": 1280599,
-      "sha256": "5d4c568c794e5f1d68665544c1c80513b53f174775950e4f9ffd59be7b230ea5",
-      "durationMs": 8640,
+      "bytes": 1530370,
+      "sha256": "16bf2786dd04ff1f3d19c504e094345dc89258236169899f8f98a3d71d553dca",
+      "durationMs": 11840,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "increment:lamp",
+          "atMs": 2449
+        },
+        {
+          "index": 1,
+          "label": "increment:mug",
+          "atMs": 3385
+        },
+        {
+          "index": 2,
+          "label": "setCouponInput",
+          "atMs": 4336
+        },
+        {
+          "index": 3,
+          "label": "applyCoupon",
+          "atMs": 5274
+        },
+        {
+          "index": 4,
+          "label": "setField:fullName",
+          "atMs": 6201
+        },
+        {
+          "index": 5,
+          "label": "setField:email",
+          "atMs": 7126
+        },
+        {
+          "index": 6,
+          "label": "setField:postcode",
+          "atMs": 8060
+        },
+        {
+          "index": 7,
+          "label": "toggleReturns",
+          "atMs": 9009
+        },
+        {
+          "index": 8,
+          "label": "placeOrder",
+          "atMs": 9975
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 432,
-            "meanLuma": 239.27,
-            "stdLuma": 24.35
+            "atMs": 2449,
+            "meanLuma": 239.21,
+            "stdLuma": 24.48,
+            "edgeDensity": 7.438,
+            "action": "increment:lamp"
           },
           {
-            "atMs": 1296,
-            "meanLuma": 239.34,
-            "stdLuma": 24.36
+            "atMs": 3385,
+            "meanLuma": 239.23,
+            "stdLuma": 24.28,
+            "edgeDensity": 7.484,
+            "action": "increment:mug"
           },
           {
-            "atMs": 2160,
-            "meanLuma": 239.42,
-            "stdLuma": 24.36
+            "atMs": 4336,
+            "meanLuma": 238.6,
+            "stdLuma": 24.33,
+            "edgeDensity": 7.542,
+            "action": "setCouponInput"
           },
           {
-            "atMs": 3024,
-            "meanLuma": 238.73,
-            "stdLuma": 24.36
+            "atMs": 5274,
+            "meanLuma": 241.79,
+            "stdLuma": 23.33,
+            "edgeDensity": 6.342,
+            "action": "applyCoupon"
           },
           {
-            "atMs": 3888,
-            "meanLuma": 241.84,
-            "stdLuma": 23.59
+            "atMs": 6201,
+            "meanLuma": 241.76,
+            "stdLuma": 23.35,
+            "edgeDensity": 6.366,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 4752,
-            "meanLuma": 241.84,
-            "stdLuma": 23.62
+            "atMs": 7126,
+            "meanLuma": 242.34,
+            "stdLuma": 23.25,
+            "edgeDensity": 6.168,
+            "action": "setField:email"
           },
           {
-            "atMs": 5616,
-            "meanLuma": 242.31,
-            "stdLuma": 23.5
+            "atMs": 8060,
+            "meanLuma": 241.99,
+            "stdLuma": 23.14,
+            "edgeDensity": 6.01,
+            "action": "setField:postcode"
           },
           {
-            "atMs": 6480,
-            "meanLuma": 238.89,
-            "stdLuma": 26.29
+            "atMs": 9009,
+            "meanLuma": 238.77,
+            "stdLuma": 26.41,
+            "edgeDensity": 4.94,
+            "action": "toggleReturns"
           },
           {
-            "atMs": 7344,
-            "meanLuma": 238.88,
-            "stdLuma": 26.31
-          },
-          {
-            "atMs": 8208,
-            "meanLuma": 238.88,
-            "stdLuma": 26.31
+            "atMs": 9975,
+            "meanLuma": 238.78,
+            "stdLuma": 26.42,
+            "edgeDensity": 4.929,
+            "action": "placeOrder"
           }
         ],
-        "distinctFramePairs": 5,
-        "maxMeanAbsDiff": 14.194,
+        "frameDiffs": [
+          0.208,
+          9.574,
+          9.933,
+          11.642,
+          0.242,
+          4.991,
+          6.001,
+          15.031,
+          0.103
+        ],
+        "minDwellMs": 925,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "shop-rec-01",
@@ -83,70 +164,132 @@
       "neutralLabel": "shopping-2",
       "file": "recordings-local/application-a_recording_02.webm",
       "mimeType": "video/webm",
-      "bytes": 966188,
-      "sha256": "d70bc8bf6a522b315518eb6a39dbe8ad26f9e822a70f209a8685bf0d28dbe1f5",
-      "durationMs": 7800,
+      "bytes": 1216496,
+      "sha256": "e40b46ba5c882e7e0de969ecb6ed9b48d18241894dcdb6c7225487bf35a70e74",
+      "durationMs": 10720,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "increment:clock",
+          "atMs": 2428
+        },
+        {
+          "index": 1,
+          "label": "setDelivery:pickup",
+          "atMs": 3409
+        },
+        {
+          "index": 2,
+          "label": "setCouponInput",
+          "atMs": 4361
+        },
+        {
+          "index": 3,
+          "label": "applyCoupon",
+          "atMs": 5314
+        },
+        {
+          "index": 4,
+          "label": "setField:fullName",
+          "atMs": 6252
+        },
+        {
+          "index": 5,
+          "label": "setField:email",
+          "atMs": 7199
+        },
+        {
+          "index": 6,
+          "label": "toggleReturns",
+          "atMs": 8135
+        },
+        {
+          "index": 7,
+          "label": "placeOrder",
+          "atMs": 9105
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 390,
-            "meanLuma": 239.29,
-            "stdLuma": 24.35
+            "atMs": 2428,
+            "meanLuma": 242.39,
+            "stdLuma": 23.01,
+            "edgeDensity": 5.823,
+            "action": "increment:clock"
           },
           {
-            "atMs": 1170,
-            "meanLuma": 239.35,
-            "stdLuma": 24.35
+            "atMs": 3409,
+            "meanLuma": 242.25,
+            "stdLuma": 23.09,
+            "edgeDensity": 6.075,
+            "action": "setDelivery:pickup"
           },
           {
-            "atMs": 1950,
-            "meanLuma": 242.54,
-            "stdLuma": 22.99
+            "atMs": 4361,
+            "meanLuma": 242.25,
+            "stdLuma": 23.09,
+            "edgeDensity": 5.919,
+            "action": "setCouponInput"
           },
           {
-            "atMs": 2730,
-            "meanLuma": 242.42,
-            "stdLuma": 23.07
+            "atMs": 5314,
+            "meanLuma": 242.13,
+            "stdLuma": 23.16,
+            "edgeDensity": 6.166,
+            "action": "applyCoupon"
           },
           {
-            "atMs": 3510,
-            "meanLuma": 242.4,
-            "stdLuma": 23.08
+            "atMs": 6252,
+            "meanLuma": 242.09,
+            "stdLuma": 23.18,
+            "edgeDensity": 6.22,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 4290,
-            "meanLuma": 242.32,
-            "stdLuma": 23.13
+            "atMs": 7199,
+            "meanLuma": 242.22,
+            "stdLuma": 23.19,
+            "edgeDensity": 6.021,
+            "action": "setField:email"
           },
           {
-            "atMs": 5070,
-            "meanLuma": 242.29,
-            "stdLuma": 23.17
+            "atMs": 8135,
+            "meanLuma": 238.77,
+            "stdLuma": 26.38,
+            "edgeDensity": 4.951,
+            "action": "toggleReturns"
           },
           {
-            "atMs": 5850,
-            "meanLuma": 238.86,
-            "stdLuma": 26.26
-          },
-          {
-            "atMs": 6630,
-            "meanLuma": 238.86,
-            "stdLuma": 26.28
-          },
-          {
-            "atMs": 7410,
-            "meanLuma": 238.86,
-            "stdLuma": 26.28
+            "atMs": 9105,
+            "meanLuma": 238.77,
+            "stdLuma": 26.37,
+            "edgeDensity": 4.953,
+            "action": "placeOrder"
           }
         ],
-        "distinctFramePairs": 5,
-        "maxMeanAbsDiff": 14.94,
+        "frameDiffs": [
+          13.535,
+          0.283,
+          0.528,
+          0.427,
+          0.395,
+          0.258,
+          15.05,
+          0.042
+        ],
+        "minDwellMs": 936,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "shop-rec-02",
@@ -157,70 +300,145 @@
       "neutralLabel": "shopping-3",
       "file": "recordings-local/application-a_recording_03.webm",
       "mimeType": "video/webm",
-      "bytes": 1048300,
-      "sha256": "11d7e8d6a8bff05422e8f61b2e52936d439133accde607e5bc0d7b1ef3008f11",
-      "durationMs": 8440,
+      "bytes": 1324763,
+      "sha256": "3ff78f3b24ad12444a75b4ce2b1d5c381cf2447decd471b884604e34dc4adc56",
+      "durationMs": 11800,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "increment:apron",
+          "atMs": 2442
+        },
+        {
+          "index": 1,
+          "label": "setDelivery:express",
+          "atMs": 3384
+        },
+        {
+          "index": 2,
+          "label": "setCouponInput",
+          "atMs": 4412
+        },
+        {
+          "index": 3,
+          "label": "applyCoupon",
+          "atMs": 5351
+        },
+        {
+          "index": 4,
+          "label": "setField:fullName",
+          "atMs": 6288
+        },
+        {
+          "index": 5,
+          "label": "setField:email",
+          "atMs": 7231
+        },
+        {
+          "index": 6,
+          "label": "setField:postcode",
+          "atMs": 8167
+        },
+        {
+          "index": 7,
+          "label": "toggleReturns",
+          "atMs": 9117
+        },
+        {
+          "index": 8,
+          "label": "placeOrder",
+          "atMs": 10084
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 422,
-            "meanLuma": 239.27,
-            "stdLuma": 24.35
+            "atMs": 2442,
+            "meanLuma": 242.78,
+            "stdLuma": 23.11,
+            "edgeDensity": 5.849,
+            "action": "increment:apron"
           },
           {
-            "atMs": 1266,
-            "meanLuma": 239.32,
-            "stdLuma": 24.35
+            "atMs": 3384,
+            "meanLuma": 242.65,
+            "stdLuma": 23.16,
+            "edgeDensity": 6.024,
+            "action": "setDelivery:express"
           },
           {
-            "atMs": 2110,
-            "meanLuma": 243.01,
-            "stdLuma": 23.13
+            "atMs": 4412,
+            "meanLuma": 242.69,
+            "stdLuma": 23.21,
+            "edgeDensity": 5.938,
+            "action": "setCouponInput"
           },
           {
-            "atMs": 2954,
-            "meanLuma": 242.9,
-            "stdLuma": 23.15
+            "atMs": 5351,
+            "meanLuma": 242.55,
+            "stdLuma": 23.25,
+            "edgeDensity": 6.154,
+            "action": "applyCoupon"
           },
           {
-            "atMs": 3798,
-            "meanLuma": 242.81,
-            "stdLuma": 23.23
+            "atMs": 6288,
+            "meanLuma": 242.52,
+            "stdLuma": 23.28,
+            "edgeDensity": 6.199,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 4642,
-            "meanLuma": 242.79,
-            "stdLuma": 23.27
+            "atMs": 7231,
+            "meanLuma": 242.52,
+            "stdLuma": 23.28,
+            "edgeDensity": 6.2,
+            "action": "setField:email"
           },
           {
-            "atMs": 5486,
-            "meanLuma": 242.8,
-            "stdLuma": 23.26
+            "atMs": 8167,
+            "meanLuma": 242.02,
+            "stdLuma": 23.07,
+            "edgeDensity": 5.961,
+            "action": "setField:postcode"
           },
           {
-            "atMs": 6330,
-            "meanLuma": 242.23,
-            "stdLuma": 22.96
+            "atMs": 9117,
+            "meanLuma": 238.83,
+            "stdLuma": 26.35,
+            "edgeDensity": 4.819,
+            "action": "toggleReturns"
           },
           {
-            "atMs": 7174,
-            "meanLuma": 238.94,
-            "stdLuma": 26.25
-          },
-          {
-            "atMs": 8018,
-            "meanLuma": 238.94,
-            "stdLuma": 26.25
+            "atMs": 10084,
+            "meanLuma": 238.84,
+            "stdLuma": 26.35,
+            "edgeDensity": 4.814,
+            "action": "placeOrder"
           }
         ],
-        "distinctFramePairs": 4,
-        "maxMeanAbsDiff": 14.887,
+        "frameDiffs": [
+          13.158,
+          0.265,
+          0.48,
+          0.418,
+          0.391,
+          0.355,
+          5.477,
+          15.036,
+          0.094
+        ],
+        "minDwellMs": 936,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "shop-rec-03",
@@ -231,70 +449,145 @@
       "neutralLabel": "shopping-4",
       "file": "recordings-local/application-a_recording_04.webm",
       "mimeType": "video/webm",
-      "bytes": 1272977,
-      "sha256": "29098b1665fe15dc6195b841a5a3919d39e9f2d2f7c826fd85d339bbad6d4126",
-      "durationMs": 8600,
+      "bytes": 1568303,
+      "sha256": "4ec68a32964257b307b6e201fd4e0d4e9b58e9bd2a83cc3df72551037ea684d9",
+      "durationMs": 11840,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "increment:mug",
+          "atMs": 2420
+        },
+        {
+          "index": 1,
+          "label": "increment:lamp",
+          "atMs": 3356
+        },
+        {
+          "index": 2,
+          "label": "setCouponInput",
+          "atMs": 4308
+        },
+        {
+          "index": 3,
+          "label": "applyCoupon",
+          "atMs": 5265
+        },
+        {
+          "index": 4,
+          "label": "setField:fullName",
+          "atMs": 6194
+        },
+        {
+          "index": 5,
+          "label": "setField:email",
+          "atMs": 7129
+        },
+        {
+          "index": 6,
+          "label": "setField:postcode",
+          "atMs": 8069
+        },
+        {
+          "index": 7,
+          "label": "toggleReturns",
+          "atMs": 9008
+        },
+        {
+          "index": 8,
+          "label": "placeOrder",
+          "atMs": 9974
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 430,
-            "meanLuma": 239.27,
-            "stdLuma": 24.35
+            "atMs": 2420,
+            "meanLuma": 239.2,
+            "stdLuma": 24.48,
+            "edgeDensity": 7.452,
+            "action": "increment:mug"
           },
           {
-            "atMs": 1290,
-            "meanLuma": 239.34,
-            "stdLuma": 24.35
+            "atMs": 3356,
+            "meanLuma": 239.25,
+            "stdLuma": 24.25,
+            "edgeDensity": 7.451,
+            "action": "increment:lamp"
           },
           {
-            "atMs": 2150,
-            "meanLuma": 239.42,
-            "stdLuma": 24.36
+            "atMs": 4308,
+            "meanLuma": 238.66,
+            "stdLuma": 24.25,
+            "edgeDensity": 7.462,
+            "action": "setCouponInput"
           },
           {
-            "atMs": 3010,
-            "meanLuma": 238.8,
-            "stdLuma": 24.3
+            "atMs": 5265,
+            "meanLuma": 241.86,
+            "stdLuma": 23.27,
+            "edgeDensity": 6.25,
+            "action": "applyCoupon"
           },
           {
-            "atMs": 3870,
-            "meanLuma": 241.9,
-            "stdLuma": 23.52
+            "atMs": 6194,
+            "meanLuma": 241.83,
+            "stdLuma": 23.29,
+            "edgeDensity": 6.276,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 4730,
-            "meanLuma": 241.91,
-            "stdLuma": 23.55
+            "atMs": 7129,
+            "meanLuma": 242.41,
+            "stdLuma": 23.19,
+            "edgeDensity": 6.07,
+            "action": "setField:email"
           },
           {
-            "atMs": 5590,
-            "meanLuma": 242.38,
-            "stdLuma": 23.43
+            "atMs": 8069,
+            "meanLuma": 242.06,
+            "stdLuma": 23.08,
+            "edgeDensity": 5.903,
+            "action": "setField:postcode"
           },
           {
-            "atMs": 6450,
-            "meanLuma": 238.95,
-            "stdLuma": 26.26
+            "atMs": 9008,
+            "meanLuma": 238.82,
+            "stdLuma": 26.37,
+            "edgeDensity": 4.873,
+            "action": "toggleReturns"
           },
           {
-            "atMs": 7310,
-            "meanLuma": 238.93,
-            "stdLuma": 26.27
-          },
-          {
-            "atMs": 8170,
-            "meanLuma": 238.93,
-            "stdLuma": 26.27
+            "atMs": 9974,
+            "meanLuma": 238.83,
+            "stdLuma": 26.38,
+            "edgeDensity": 4.859,
+            "action": "placeOrder"
           }
         ],
-        "distinctFramePairs": 5,
-        "maxMeanAbsDiff": 14.159,
+        "frameDiffs": [
+          0.235,
+          9.555,
+          9.843,
+          11.609,
+          0.243,
+          4.934,
+          5.957,
+          15.027,
+          0.1
+        ],
+        "minDwellMs": 929,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "shop-rec-04",
@@ -305,70 +598,67 @@
       "neutralLabel": "shopping-5",
       "file": "recordings-local/application-a_recording_05.webm",
       "mimeType": "video/webm",
-      "bytes": 677111,
-      "sha256": "b2bd0a7fc9055e8f0af722124796aa651aafd880c0139f33ada2bff2dbe609e9",
-      "durationMs": 4360,
+      "bytes": 919565,
+      "sha256": "d5e803449ab12b038b198eed26138603ba28786b80ccf57f8ce23c50adb31dac",
+      "durationMs": 5720,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "increment:tray",
+          "atMs": 2432
+        },
+        {
+          "index": 1,
+          "label": "setCouponInput",
+          "atMs": 3381
+        },
+        {
+          "index": 2,
+          "label": "applyCoupon",
+          "atMs": 4318
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 218,
-            "meanLuma": 239.26,
-            "stdLuma": 24.34
+            "atMs": 2432,
+            "meanLuma": 239.17,
+            "stdLuma": 24.26,
+            "edgeDensity": 7.435,
+            "action": "increment:tray"
           },
           {
-            "atMs": 654,
-            "meanLuma": 239.22,
-            "stdLuma": 24.35
+            "atMs": 3381,
+            "meanLuma": 238.58,
+            "stdLuma": 24.29,
+            "edgeDensity": 7.493,
+            "action": "setCouponInput"
           },
           {
-            "atMs": 1090,
-            "meanLuma": 239.3,
-            "stdLuma": 24.34
-          },
-          {
-            "atMs": 1526,
-            "meanLuma": 239.3,
-            "stdLuma": 24.34
-          },
-          {
-            "atMs": 1962,
-            "meanLuma": 239.11,
-            "stdLuma": 24.73
-          },
-          {
-            "atMs": 2398,
-            "meanLuma": 238.68,
-            "stdLuma": 24.32
-          },
-          {
-            "atMs": 2834,
-            "meanLuma": 238.71,
-            "stdLuma": 24.32
-          },
-          {
-            "atMs": 3270,
-            "meanLuma": 238.71,
-            "stdLuma": 24.32
-          },
-          {
-            "atMs": 3706,
-            "meanLuma": 238.71,
-            "stdLuma": 24.32
-          },
-          {
-            "atMs": 4142,
-            "meanLuma": 238.71,
-            "stdLuma": 24.32
+            "atMs": 4318,
+            "meanLuma": 238.59,
+            "stdLuma": 24.29,
+            "edgeDensity": 7.486,
+            "action": "applyCoupon"
           }
         ],
-        "distinctFramePairs": 2,
-        "maxMeanAbsDiff": 9.805,
+        "frameDiffs": [
+          9.55,
+          9.947,
+          0.085
+        ],
+        "minDwellMs": 937,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "shop-rec-05",
@@ -379,70 +669,41 @@
       "neutralLabel": "shopping-6",
       "file": "recordings-local/application-a_recording_06.webm",
       "mimeType": "video/webm",
-      "bytes": 313518,
-      "sha256": "070df35854326be61c99f410832cd8005a3c1ed03abe82c810970533f5c328d3",
-      "durationMs": 2520,
+      "bytes": 478664,
+      "sha256": "50c9e715e8aeb3b77cc65d546207cf636b8983e4361a2fcf7aec97bf9e2a81c3",
+      "durationMs": 3400,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "placeOrder",
+          "atMs": 2437
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 126,
-            "meanLuma": 239.3,
-            "stdLuma": 24.36
-          },
-          {
-            "atMs": 378,
-            "meanLuma": 239.29,
-            "stdLuma": 24.35
-          },
-          {
-            "atMs": 630,
-            "meanLuma": 239.27,
-            "stdLuma": 24.35
-          },
-          {
-            "atMs": 882,
-            "meanLuma": 239.26,
-            "stdLuma": 24.36
-          },
-          {
-            "atMs": 1134,
-            "meanLuma": 238.13,
-            "stdLuma": 26.03
-          },
-          {
-            "atMs": 1386,
-            "meanLuma": 238.13,
-            "stdLuma": 26.03
-          },
-          {
-            "atMs": 1638,
-            "meanLuma": 238.13,
-            "stdLuma": 26.03
-          },
-          {
-            "atMs": 1890,
-            "meanLuma": 238.13,
-            "stdLuma": 26.03
-          },
-          {
-            "atMs": 2142,
-            "meanLuma": 238.13,
-            "stdLuma": 26.03
-          },
-          {
-            "atMs": 2394,
-            "meanLuma": 238.13,
-            "stdLuma": 26.03
+            "atMs": 2437,
+            "meanLuma": 238.02,
+            "stdLuma": 26.05,
+            "edgeDensity": 7.372,
+            "action": "placeOrder"
           }
         ],
-        "distinctFramePairs": 1,
-        "maxMeanAbsDiff": 6.273,
+        "frameDiffs": [
+          0.174
+        ],
+        "minDwellMs": 1237,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "shop-rec-06",
@@ -453,70 +714,184 @@
       "neutralLabel": "booking-1",
       "file": "recordings-local/application-b_recording_01.webm",
       "mimeType": "video/webm",
-      "bytes": 1243671,
-      "sha256": "d8d7f7f452533e638bd0813cb9b7e664f19d1f05ec231c63a7b0f552f988de6c",
-      "durationMs": 10800,
+      "bytes": 1591745,
+      "sha256": "b43e3e6f1bc7eefe768930eb791a57da5f738ddbc3652f2acd33c4db161b4a81",
+      "durationMs": 14680,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "selectService:deep-tissue",
+          "atMs": 2402
+        },
+        {
+          "index": 1,
+          "label": "continue",
+          "atMs": 3382
+        },
+        {
+          "index": 2,
+          "label": "toggleAddon:hotstones",
+          "atMs": 4329
+        },
+        {
+          "index": 3,
+          "label": "toggleAddon:aromatherapy",
+          "atMs": 5267
+        },
+        {
+          "index": 4,
+          "label": "setPromoInput",
+          "atMs": 6206
+        },
+        {
+          "index": 5,
+          "label": "applyPromo",
+          "atMs": 7142
+        },
+        {
+          "index": 6,
+          "label": "continue",
+          "atMs": 8109
+        },
+        {
+          "index": 7,
+          "label": "setField:fullName",
+          "atMs": 9047
+        },
+        {
+          "index": 8,
+          "label": "setField:email",
+          "atMs": 9983
+        },
+        {
+          "index": 9,
+          "label": "setField:phone",
+          "atMs": 10923
+        },
+        {
+          "index": 10,
+          "label": "continue",
+          "atMs": 11859
+        },
+        {
+          "index": 11,
+          "label": "confirm",
+          "atMs": 12816
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 540,
-            "meanLuma": 240.43,
-            "stdLuma": 18.5
+            "atMs": 2402,
+            "meanLuma": 242.08,
+            "stdLuma": 18.22,
+            "edgeDensity": 6.583,
+            "action": "selectService:deep-tissue"
           },
           {
-            "atMs": 1620,
-            "meanLuma": 239.18,
-            "stdLuma": 19.5
+            "atMs": 3382,
+            "meanLuma": 241.35,
+            "stdLuma": 18.51,
+            "edgeDensity": 6.946,
+            "action": "continue"
           },
           {
-            "atMs": 2700,
-            "meanLuma": 241.48,
-            "stdLuma": 18.56
+            "atMs": 4329,
+            "meanLuma": 240.58,
+            "stdLuma": 18.76,
+            "edgeDensity": 7.338,
+            "action": "toggleAddon:hotstones"
           },
           {
-            "atMs": 3780,
-            "meanLuma": 240.57,
-            "stdLuma": 18.82
+            "atMs": 5267,
+            "meanLuma": 240.44,
+            "stdLuma": 18.85,
+            "edgeDensity": 7.594,
+            "action": "toggleAddon:aromatherapy"
           },
           {
-            "atMs": 4860,
-            "meanLuma": 240.22,
-            "stdLuma": 18.32
+            "atMs": 6206,
+            "meanLuma": 240.3,
+            "stdLuma": 17.8,
+            "edgeDensity": 7.291,
+            "action": "setPromoInput"
           },
           {
-            "atMs": 5940,
-            "meanLuma": 242.16,
-            "stdLuma": 17.7
+            "atMs": 7142,
+            "meanLuma": 242.18,
+            "stdLuma": 17.74,
+            "edgeDensity": 4.937,
+            "action": "applyPromo"
           },
           {
-            "atMs": 7020,
-            "meanLuma": 242.14,
-            "stdLuma": 17.72
+            "atMs": 8109,
+            "meanLuma": 241.99,
+            "stdLuma": 17.85,
+            "edgeDensity": 5.246,
+            "action": "continue"
           },
           {
-            "atMs": 8100,
-            "meanLuma": 236.26,
-            "stdLuma": 33.08
+            "atMs": 9047,
+            "meanLuma": 241.95,
+            "stdLuma": 17.9,
+            "edgeDensity": 5.296,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 9180,
-            "meanLuma": 240.62,
-            "stdLuma": 21.05
+            "atMs": 9983,
+            "meanLuma": 241.93,
+            "stdLuma": 17.92,
+            "edgeDensity": 5.326,
+            "action": "setField:email"
           },
           {
-            "atMs": 10260,
-            "meanLuma": 240.64,
-            "stdLuma": 21.05
+            "atMs": 10923,
+            "meanLuma": 236.24,
+            "stdLuma": 33.19,
+            "edgeDensity": 7.019,
+            "action": "setField:phone"
+          },
+          {
+            "atMs": 11859,
+            "meanLuma": 240.61,
+            "stdLuma": 20.74,
+            "edgeDensity": 5.223,
+            "action": "continue"
+          },
+          {
+            "atMs": 12816,
+            "meanLuma": 240.61,
+            "stdLuma": 20.74,
+            "edgeDensity": 5.223,
+            "action": "confirm"
           }
         ],
-        "distinctFramePairs": 8,
-        "maxMeanAbsDiff": 10.202,
+        "frameDiffs": [
+          7.032,
+          0.84,
+          0.852,
+          0.293,
+          8.564,
+          9.053,
+          0.257,
+          0.445,
+          0.45,
+          9.289,
+          10.116,
+          0.042
+        ],
+        "minDwellMs": 936,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "book-rec-01",
@@ -527,70 +902,171 @@
       "neutralLabel": "booking-2",
       "file": "recordings-local/application-b_recording_02.webm",
       "mimeType": "video/webm",
-      "bytes": 1098323,
-      "sha256": "a99126cccc347d8f4b58b15e93d11fc7c596a6e4d6b98c5df4ff6a4eff911b81",
-      "durationMs": 10000,
+      "bytes": 1403540,
+      "sha256": "8d93b29b4d04ec80a370235c993bd1b9a4edd2c49d2615cb8bdc8c992c461f05",
+      "durationMs": 13680,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "selectService:facial",
+          "atMs": 2384
+        },
+        {
+          "index": 1,
+          "label": "continue",
+          "atMs": 3351
+        },
+        {
+          "index": 2,
+          "label": "toggleAddon:scalp",
+          "atMs": 4301
+        },
+        {
+          "index": 3,
+          "label": "setPromoInput",
+          "atMs": 5255
+        },
+        {
+          "index": 4,
+          "label": "applyPromo",
+          "atMs": 6196
+        },
+        {
+          "index": 5,
+          "label": "continue",
+          "atMs": 7121
+        },
+        {
+          "index": 6,
+          "label": "setField:fullName",
+          "atMs": 8059
+        },
+        {
+          "index": 7,
+          "label": "setField:email",
+          "atMs": 8982
+        },
+        {
+          "index": 8,
+          "label": "setField:phone",
+          "atMs": 9924
+        },
+        {
+          "index": 9,
+          "label": "continue",
+          "atMs": 10863
+        },
+        {
+          "index": 10,
+          "label": "confirm",
+          "atMs": 11816
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 500,
-            "meanLuma": 240.45,
-            "stdLuma": 18.5
+            "atMs": 2384,
+            "meanLuma": 242.4,
+            "stdLuma": 17.93,
+            "edgeDensity": 6.337,
+            "action": "selectService:facial"
           },
           {
-            "atMs": 1500,
-            "meanLuma": 239.48,
-            "stdLuma": 18.81
+            "atMs": 3351,
+            "meanLuma": 241.65,
+            "stdLuma": 18.25,
+            "edgeDensity": 6.735,
+            "action": "continue"
           },
           {
-            "atMs": 2500,
-            "meanLuma": 241.8,
-            "stdLuma": 18.27
+            "atMs": 4301,
+            "meanLuma": 241.48,
+            "stdLuma": 18.35,
+            "edgeDensity": 7.023,
+            "action": "toggleAddon:scalp"
           },
           {
-            "atMs": 3500,
-            "meanLuma": 241.63,
-            "stdLuma": 18.33
+            "atMs": 5255,
+            "meanLuma": 241.45,
+            "stdLuma": 17.3,
+            "edgeDensity": 6.781,
+            "action": "setPromoInput"
           },
           {
-            "atMs": 4500,
-            "meanLuma": 242.37,
-            "stdLuma": 17.56
+            "atMs": 6196,
+            "meanLuma": 242.2,
+            "stdLuma": 17.69,
+            "edgeDensity": 4.892,
+            "action": "applyPromo"
           },
           {
-            "atMs": 5500,
-            "meanLuma": 242.22,
-            "stdLuma": 17.63
+            "atMs": 7121,
+            "meanLuma": 242.04,
+            "stdLuma": 17.81,
+            "edgeDensity": 5.179,
+            "action": "continue"
           },
           {
-            "atMs": 6500,
-            "meanLuma": 242.14,
-            "stdLuma": 17.67
+            "atMs": 8059,
+            "meanLuma": 242.01,
+            "stdLuma": 17.86,
+            "edgeDensity": 5.231,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 7500,
-            "meanLuma": 236.51,
-            "stdLuma": 32.95
+            "atMs": 8982,
+            "meanLuma": 241.98,
+            "stdLuma": 17.87,
+            "edgeDensity": 5.257,
+            "action": "setField:email"
           },
           {
-            "atMs": 8500,
-            "meanLuma": 240.7,
-            "stdLuma": 20.95
+            "atMs": 9924,
+            "meanLuma": 236.49,
+            "stdLuma": 33.1,
+            "edgeDensity": 6.706,
+            "action": "setField:phone"
           },
           {
-            "atMs": 9500,
-            "meanLuma": 240.7,
-            "stdLuma": 20.95
+            "atMs": 10863,
+            "meanLuma": 240.68,
+            "stdLuma": 20.69,
+            "edgeDensity": 5.141,
+            "action": "continue"
+          },
+          {
+            "atMs": 11816,
+            "meanLuma": 240.68,
+            "stdLuma": 20.69,
+            "edgeDensity": 5.139,
+            "action": "confirm"
           }
         ],
-        "distinctFramePairs": 6,
-        "maxMeanAbsDiff": 10.019,
+        "frameDiffs": [
+          7.064,
+          0.915,
+          0.242,
+          8.204,
+          7.601,
+          0.311,
+          0.444,
+          0.429,
+          9.077,
+          9.933,
+          0.042
+        ],
+        "minDwellMs": 923,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "book-rec-02",
@@ -601,70 +1077,184 @@
       "neutralLabel": "booking-3",
       "file": "recordings-local/application-b_recording_03.webm",
       "mimeType": "video/webm",
-      "bytes": 1180412,
-      "sha256": "925709282f719b3c2517491190ec5a59752e4077e2b9215d862a832d6031a392",
-      "durationMs": 10760,
+      "bytes": 1513840,
+      "sha256": "203a1fc1329b3a925658146f8a7eda4ee731d0656b7b2bee4bbdde70698a7f99",
+      "durationMs": 14680,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "selectService:express",
+          "atMs": 2403
+        },
+        {
+          "index": 1,
+          "label": "continue",
+          "atMs": 3366
+        },
+        {
+          "index": 2,
+          "label": "toggleAddon:aromatherapy",
+          "atMs": 4306
+        },
+        {
+          "index": 3,
+          "label": "setDay:saturday",
+          "atMs": 5249
+        },
+        {
+          "index": 4,
+          "label": "setPromoInput",
+          "atMs": 6187
+        },
+        {
+          "index": 5,
+          "label": "applyPromo",
+          "atMs": 7124
+        },
+        {
+          "index": 6,
+          "label": "continue",
+          "atMs": 8063
+        },
+        {
+          "index": 7,
+          "label": "setField:fullName",
+          "atMs": 9015
+        },
+        {
+          "index": 8,
+          "label": "setField:email",
+          "atMs": 9952
+        },
+        {
+          "index": 9,
+          "label": "setField:phone",
+          "atMs": 10891
+        },
+        {
+          "index": 10,
+          "label": "continue",
+          "atMs": 11830
+        },
+        {
+          "index": 11,
+          "label": "confirm",
+          "atMs": 12797
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 538,
-            "meanLuma": 240.46,
-            "stdLuma": 18.51
+            "atMs": 2403,
+            "meanLuma": 242.65,
+            "stdLuma": 17.81,
+            "edgeDensity": 6.184,
+            "action": "selectService:express"
           },
           {
-            "atMs": 1614,
-            "meanLuma": 239.45,
-            "stdLuma": 18.88
+            "atMs": 3366,
+            "meanLuma": 241.9,
+            "stdLuma": 18.12,
+            "edgeDensity": 6.576,
+            "action": "continue"
           },
           {
-            "atMs": 2690,
-            "meanLuma": 242.02,
-            "stdLuma": 18.14
+            "atMs": 4306,
+            "meanLuma": 241.89,
+            "stdLuma": 18.1,
+            "edgeDensity": 6.573,
+            "action": "toggleAddon:aromatherapy"
           },
           {
-            "atMs": 3766,
-            "meanLuma": 241.86,
-            "stdLuma": 18.19
-          },
-          {
-            "atMs": 4842,
+            "atMs": 5249,
             "meanLuma": 241.76,
-            "stdLuma": 17.45
+            "stdLuma": 18.2,
+            "edgeDensity": 6.83,
+            "action": "setDay:saturday"
           },
           {
-            "atMs": 5918,
+            "atMs": 6187,
+            "meanLuma": 241.78,
+            "stdLuma": 17,
+            "edgeDensity": 6.543,
+            "action": "setPromoInput"
+          },
+          {
+            "atMs": 7124,
             "meanLuma": 242.27,
-            "stdLuma": 17.52
+            "stdLuma": 17.63,
+            "edgeDensity": 4.821,
+            "action": "applyPromo"
           },
           {
-            "atMs": 6994,
-            "meanLuma": 242.24,
-            "stdLuma": 17.55
+            "atMs": 8063,
+            "meanLuma": 242.09,
+            "stdLuma": 17.74,
+            "edgeDensity": 5.118,
+            "action": "continue"
           },
           {
-            "atMs": 8070,
-            "meanLuma": 236.56,
-            "stdLuma": 32.91
+            "atMs": 9015,
+            "meanLuma": 242.05,
+            "stdLuma": 17.77,
+            "edgeDensity": 5.165,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 9146,
-            "meanLuma": 240.75,
-            "stdLuma": 20.88
+            "atMs": 9952,
+            "meanLuma": 242.03,
+            "stdLuma": 17.8,
+            "edgeDensity": 5.197,
+            "action": "setField:email"
           },
           {
-            "atMs": 10222,
-            "meanLuma": 240.75,
-            "stdLuma": 20.88
+            "atMs": 10891,
+            "meanLuma": 236.52,
+            "stdLuma": 33.06,
+            "edgeDensity": 6.652,
+            "action": "setField:phone"
+          },
+          {
+            "atMs": 11830,
+            "meanLuma": 240.71,
+            "stdLuma": 20.64,
+            "edgeDensity": 5.106,
+            "action": "continue"
+          },
+          {
+            "atMs": 12797,
+            "meanLuma": 240.72,
+            "stdLuma": 20.64,
+            "edgeDensity": 5.088,
+            "action": "confirm"
           }
         ],
-        "distinctFramePairs": 8,
-        "maxMeanAbsDiff": 10.023,
+        "frameDiffs": [
+          7.22,
+          0.853,
+          0.825,
+          0.283,
+          7.984,
+          8.036,
+          0.253,
+          0.443,
+          0.45,
+          9.097,
+          9.936,
+          0.081
+        ],
+        "minDwellMs": 937,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "book-rec-03",
@@ -675,70 +1265,93 @@
       "neutralLabel": "booking-4",
       "file": "recordings-local/application-b_recording_04.webm",
       "mimeType": "video/webm",
-      "bytes": 846831,
-      "sha256": "604937f932f87a95c3a45e41725a6862233cd04ca9c6eb9ab8ee901805ac689a",
-      "durationMs": 5960,
+      "bytes": 972524,
+      "sha256": "d0ed99a9034cd97dd584490c2d6eba34fa8dafbc1cd2b9d1f04c60e4b6ccea70",
+      "durationMs": 8120,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "continue",
+          "atMs": 2385
+        },
+        {
+          "index": 1,
+          "label": "selectService:express",
+          "atMs": 3323
+        },
+        {
+          "index": 2,
+          "label": "continue",
+          "atMs": 4281
+        },
+        {
+          "index": 3,
+          "label": "continue",
+          "atMs": 5222
+        },
+        {
+          "index": 4,
+          "label": "continue",
+          "atMs": 6172
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 298,
-            "meanLuma": 240.48,
-            "stdLuma": 18.51
+            "atMs": 2385,
+            "meanLuma": 239.2,
+            "stdLuma": 19.03,
+            "edgeDensity": 6.54,
+            "action": "continue"
           },
           {
-            "atMs": 894,
-            "meanLuma": 240.44,
-            "stdLuma": 18.5
+            "atMs": 3323,
+            "meanLuma": 242.65,
+            "stdLuma": 17.81,
+            "edgeDensity": 6.192,
+            "action": "selectService:express"
           },
           {
-            "atMs": 1490,
-            "meanLuma": 240.1,
-            "stdLuma": 18.78
+            "atMs": 4281,
+            "meanLuma": 242.23,
+            "stdLuma": 17.66,
+            "edgeDensity": 4.86,
+            "action": "continue"
           },
           {
-            "atMs": 2086,
-            "meanLuma": 239.44,
-            "stdLuma": 18.88
+            "atMs": 5222,
+            "meanLuma": 242.06,
+            "stdLuma": 17.78,
+            "edgeDensity": 4.891,
+            "action": "continue"
           },
           {
-            "atMs": 2682,
-            "meanLuma": 242.75,
-            "stdLuma": 17.9
-          },
-          {
-            "atMs": 3278,
-            "meanLuma": 242.42,
-            "stdLuma": 17.48
-          },
-          {
-            "atMs": 3874,
+            "atMs": 6172,
             "meanLuma": 242.04,
-            "stdLuma": 18.03
-          },
-          {
-            "atMs": 4470,
-            "meanLuma": 242.06,
-            "stdLuma": 18.05
-          },
-          {
-            "atMs": 5066,
-            "meanLuma": 242.06,
-            "stdLuma": 18.04
-          },
-          {
-            "atMs": 5662,
-            "meanLuma": 242.08,
-            "stdLuma": 18.05
+            "stdLuma": 17.77,
+            "edgeDensity": 4.899,
+            "action": "continue"
           }
         ],
-        "distinctFramePairs": 5,
-        "maxMeanAbsDiff": 7.166,
+        "frameDiffs": [
+          7.118,
+          7.236,
+          6.243,
+          5.264,
+          0.057
+        ],
+        "minDwellMs": 938,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "book-rec-04",
@@ -749,70 +1362,184 @@
       "neutralLabel": "booking-5",
       "file": "recordings-local/application-b_recording_05.webm",
       "mimeType": "video/webm",
-      "bytes": 1250155,
-      "sha256": "c18fa9034aa342c4be24ecf375504fbb1b60e84f4b84520d56b2cbef82f3d0a5",
-      "durationMs": 10680,
+      "bytes": 1515248,
+      "sha256": "29abd20107f262108848afb4c3d08b6875f56a5693a2c62b23fc1447889d5e29",
+      "durationMs": 14640,
       "width": 1280,
       "height": 800,
       "container": {
         "ebmlMagicOk": true,
         "checkedBytes": 4
       },
+      "actionMarks": [
+        {
+          "index": 0,
+          "label": "selectService:deep-tissue",
+          "atMs": 2376
+        },
+        {
+          "index": 1,
+          "label": "continue",
+          "atMs": 3362
+        },
+        {
+          "index": 2,
+          "label": "setPromoInput",
+          "atMs": 4300
+        },
+        {
+          "index": 3,
+          "label": "applyPromo",
+          "atMs": 5249
+        },
+        {
+          "index": 4,
+          "label": "toggleAddon:hotstones",
+          "atMs": 6189
+        },
+        {
+          "index": 5,
+          "label": "toggleAddon:aromatherapy",
+          "atMs": 7127
+        },
+        {
+          "index": 6,
+          "label": "continue",
+          "atMs": 8064
+        },
+        {
+          "index": 7,
+          "label": "setField:fullName",
+          "atMs": 9000
+        },
+        {
+          "index": 8,
+          "label": "setField:email",
+          "atMs": 9926
+        },
+        {
+          "index": 9,
+          "label": "setField:phone",
+          "atMs": 10864
+        },
+        {
+          "index": 10,
+          "label": "continue",
+          "atMs": 11806
+        },
+        {
+          "index": 11,
+          "label": "confirm",
+          "atMs": 12777
+        }
+      ],
       "readability": {
-        "sampledFrames": [
+        "actionFrames": [
           {
-            "atMs": 534,
-            "meanLuma": 240.43,
-            "stdLuma": 18.5
+            "atMs": 2376,
+            "meanLuma": 242.07,
+            "stdLuma": 18.2,
+            "edgeDensity": 6.591,
+            "action": "selectService:deep-tissue"
           },
           {
-            "atMs": 1602,
-            "meanLuma": 239.17,
-            "stdLuma": 19.5
+            "atMs": 3362,
+            "meanLuma": 241.92,
+            "stdLuma": 18.32,
+            "edgeDensity": 6.863,
+            "action": "continue"
           },
           {
-            "atMs": 2670,
-            "meanLuma": 242,
-            "stdLuma": 18.46
+            "atMs": 4300,
+            "meanLuma": 241.96,
+            "stdLuma": 17.12,
+            "edgeDensity": 6.538,
+            "action": "setPromoInput"
           },
           {
-            "atMs": 3738,
-            "meanLuma": 241.08,
-            "stdLuma": 17.94
+            "atMs": 5249,
+            "meanLuma": 241.23,
+            "stdLuma": 17.4,
+            "edgeDensity": 6.814,
+            "action": "applyPromo"
           },
           {
-            "atMs": 4806,
-            "meanLuma": 240.37,
-            "stdLuma": 18.18
+            "atMs": 6189,
+            "meanLuma": 240.45,
+            "stdLuma": 17.69,
+            "edgeDensity": 7.152,
+            "action": "toggleAddon:hotstones"
           },
           {
-            "atMs": 5874,
+            "atMs": 7127,
             "meanLuma": 242.23,
-            "stdLuma": 17.6
+            "stdLuma": 17.69,
+            "edgeDensity": 4.88,
+            "action": "toggleAddon:aromatherapy"
           },
           {
-            "atMs": 6942,
-            "meanLuma": 242.19,
-            "stdLuma": 17.63
+            "atMs": 8064,
+            "meanLuma": 242.05,
+            "stdLuma": 17.8,
+            "edgeDensity": 5.178,
+            "action": "continue"
           },
           {
-            "atMs": 8010,
-            "meanLuma": 236.37,
-            "stdLuma": 33.02
+            "atMs": 9000,
+            "meanLuma": 242,
+            "stdLuma": 17.83,
+            "edgeDensity": 5.229,
+            "action": "setField:fullName"
           },
           {
-            "atMs": 9078,
-            "meanLuma": 240.68,
-            "stdLuma": 20.98
+            "atMs": 9926,
+            "meanLuma": 241.99,
+            "stdLuma": 17.87,
+            "edgeDensity": 5.259,
+            "action": "setField:email"
           },
           {
-            "atMs": 10146,
-            "meanLuma": 240.68,
-            "stdLuma": 20.98
+            "atMs": 10864,
+            "meanLuma": 236.38,
+            "stdLuma": 33.16,
+            "edgeDensity": 6.897,
+            "action": "setField:phone"
+          },
+          {
+            "atMs": 11806,
+            "meanLuma": 240.65,
+            "stdLuma": 20.69,
+            "edgeDensity": 5.177,
+            "action": "continue"
+          },
+          {
+            "atMs": 12777,
+            "meanLuma": 240.66,
+            "stdLuma": 20.7,
+            "edgeDensity": 5.166,
+            "action": "confirm"
           }
         ],
-        "distinctFramePairs": 8,
-        "maxMeanAbsDiff": 10.163,
+        "frameDiffs": [
+          7.002,
+          0.31,
+          7.104,
+          0.941,
+          0.86,
+          9.051,
+          0.252,
+          0.442,
+          0.449,
+          9.224,
+          10.058,
+          0.077
+        ],
+        "minDwellMs": 926,
+        "dwellOk": true,
+        "readabilityOk": true,
+        "visibleActionsOk": true,
+        "dimensionsOk": true,
+        "durationOk": true,
         "readable": true
       },
       "scenarioId": "book-rec-05",

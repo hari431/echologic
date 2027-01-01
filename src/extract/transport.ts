@@ -106,6 +106,7 @@ export function createGeminiTransport(apiKey: string): GeminiTransport {
     },
     async generate({ model, systemInstruction, userPrompt, file, jsonSchema, timeoutMs }) {
       const ai = await client();
+      const schemaEnabled = (process.env["GEMINI_RESPONSE_SCHEMA"] ?? "json-schema") !== "off";
       const response = await ai.models.generateContent({
         model,
         contents: [
@@ -117,7 +118,7 @@ export function createGeminiTransport(apiKey: string): GeminiTransport {
         config: {
           systemInstruction,
           responseMimeType: "application/json",
-          responseJsonSchema: jsonSchema,
+          ...(schemaEnabled ? { responseJsonSchema: jsonSchema } : {}),
           temperature: 0,
           maxOutputTokens: 16_384,
           abortSignal: AbortSignal.timeout(timeoutMs),

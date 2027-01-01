@@ -46,6 +46,7 @@ export type ExtractionServiceOptions = {
   now?: () => Date;
   rateLimiter?: ClientRateLimiter;
   concurrency?: Semaphore;
+  maxRetries?: number;
 };
 
 function countPersistedGenerations(logPath: string): number {
@@ -87,6 +88,7 @@ export class ExtractionService {
   private readonly usage: UsageRecorder;
   private readonly transport: GeminiTransport | undefined;
   private readonly now: () => Date;
+  private readonly maxRetries: number;
 
   constructor(options: ExtractionServiceOptions = {}) {
     const logPath = options.usageLogPath ?? DEFAULT_USAGE_LOG;
@@ -105,6 +107,8 @@ export class ExtractionService {
     this.usage = createUsageRecorder(options.transport === undefined ? fileUsageSink(logPath) : undefined);
     this.transport = options.transport;
     this.now = options.now ?? (() => new Date());
+    const retriesEnv = Number.parseInt(process.env["GEMINI_MAX_RETRIES"] ?? "", 10);
+    this.maxRetries = options.maxRetries ?? (Number.isInteger(retriesEnv) && retriesEnv >= 0 ? retriesEnv : EXTRACTION_LIMITS.maxRetries);
   }
 
   budgetSnapshot(): { limit: number; used: number; remaining: number } {
@@ -155,6 +159,7 @@ export class ExtractionService {
         concurrency: this.concurrency,
         usage: this.usage,
         now: this.now,
+        maxRetries: this.maxRetries,
       },
     );
     const responseBase: ServerExtractionResponse = {

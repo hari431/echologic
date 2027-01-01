@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "app": "shopping",
+  "neutralLabel": "shopping-lab-v1",
+  "endpoint": "http://127.0.0.1:3117/api/extract",
+  "recordingIds": [
+    "application-a_recording_01",
+    "application-a_recording_02",
+    "application-a_recording_03",
+    "application-a_recording_04",
+    "application-a_recording_05",
+    "application-a_recording_06"
+  ],
+  "recordingDurationsMs": [
+    11840,
+    10720,
+    11800,
+    11840,
+    5720,
+    3400
+  ],
+  "httpStatus": 422,
+  "status": "invalid-model",
+  "code": "MODEL_VALIDATION_FAILED",
+  "message": "Gemini returned a model that did not validate against the contract",
+  "attempts": 1,
+  "diagnostics": [
+    {
+      "path": "variables.0",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.1",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.2",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.3",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.4",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.5",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.6",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.7",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.8",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.9",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.10",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.11",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "variables.12",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "derived.0",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "derived.1",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "derived.2",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "derived.3",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "derived.4",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    },
+    {
+      "path": "derived.5",
+      "message": "Unrecognized key: \"id\"",
+      "code": "MODEL_SCHEMA"
+    }
+  ],
+  "usage": [
+    {
+      "requestId": "a6ba5938-6857-4c0c-9996-e8a0fcd054cf",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T12:30:25.780Z",
+      "latencyMs": 31882,
+      "attempt": 0,
+      "ok": true,
+      "inputTokens": 2575,
+      "outputTokens": 3957,
+      "totalTokens": 7343
+    }
+  ],
+  "budget": {
+    "limit": 6,
+    "used": 6,
+    "remaining": 0
+  },
+  "modelWritten": false
+}

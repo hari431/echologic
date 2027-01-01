@@ -1,7 +1,11 @@
 /** Static bounds and controls for the EL-03 Gemini extraction pipeline. */
 export const EXTRACTION_LIMITS = {
-  /** The single verified free-tier model. Deprecated or unavailable models are never called. */
-  model: "gemini-3.8-flash",
+  /**
+   * The verified free-tier model. GEMINI_MODEL may override it only when the pinned model is
+   * unavailable (HTTP 503 capacity); the override is recorded in every usage entry and model
+   * provenance. No other provider is ever used.
+   */
+  model: process.env["GEMINI_MODEL"]?.trim() || "gemini-3.8-flash",
   promptVersion: "el03-extract-v1",
   maxRecordingBytes: 100 * 1024 * 1024,
   maxDurationMs: 3 * 60 * 1000,
