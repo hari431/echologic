@@ -42,11 +42,12 @@ MODEL CONTRACT (what each field means)
   | "select" | "back"), label (the visible control label or field label). Input and select
   actions MUST also declare "variable" (the variable they write) and "inputType"
   ("number" | "string" | "boolean").
-- variables: id-named bindings with name (identifier), type ("number" | "string" | "boolean") and
-  initial (the value visible before any input: 0, "", false, or the screen's default). Optionally
-  domain { min, max, allowed } when a visible control constrains it.
+- variables: each entry is one binding identified ONLY by name (identifier); it has no id field.
+  It declares name, type ("number" | "string" | "boolean") and initial (the value visible before
+  any input: 0, "", false, or the screen's default). Optionally domain { min, max, allowed } when
+  a visible control constrains it.
 - derived: named computed values, each { name, expr } written in the expression DSL below. They
-  recompute from variables after every change and are never mutated.
+  recompute from variables after every change and are never mutated. They have no id field.
 - transitions: ordered by the priority in which the recording shows them being evaluated. Each has
   id, from (screen id), actionId, guards (array of boolean expressions; ALL must hold, and the
   array is a conjunction), to (screen id), effects ([{ target, expr }] assignments to variables),
@@ -97,6 +98,10 @@ EXPRESSION DSL (parsed to an AST; never JavaScript)
 
 OUTPUT RULES
 - Return ONLY the JSON object matching the schema. No markdown fences, no commentary.
+- The response schema uses the compact property names "initial" (= initialScreen), "vars"
+  (= variables) and "hypotheses" (= branchHypotheses). Use those exact property names.
+- Do not add fields that are not in the schema. In particular variables and derived entries carry
+  no "id" field: they are identified by "name".
 - Every id is unique within its collection and matches ^[A-Za-z][A-Za-z0-9._-]*$.
 - Every referenced screen, action, variable and recording id must be declared.
 - Every inferred transition must be backed by a branchHypothesis; every branchHypothesis that

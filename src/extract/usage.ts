@@ -12,6 +12,7 @@ export type ExtractionUsageEntry = {
   totalTokens?: number;
   errorCode?: string;
   httpStatus?: number;
+  finishReason?: string;
 };
 
 export type UsageSink = (entry: ExtractionUsageEntry) => void;

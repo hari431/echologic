@@ -49,7 +49,7 @@ controls.
 ## 4. Verification performed
 
 - `npm run typecheck` — pass.
-- `npm test` — 18 files / 230 tests pass.
+- `npm test` — 18 files / 230 tests pass at EL-08 (19 files / 250 tests after EL-03-R01).
 - `npm run build` and `npm run demo` — pass.
 - `npm run lab:verify` — 42 scenarios / 408 steps passed against the live demo apps.
 - `npm run web:build` — Next.js production build succeeds (webpack, `tsconfig.next.json`).

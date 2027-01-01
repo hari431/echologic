@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { compileModel, type CompileDiagnostic, type CompileResult } from "../compiler/compile.js";
 import type { CompiledModel } from "../model/compiled.js";
 import { behavioralModelSchema, type BehavioralModel } from "../model/schema.js";
-import { EXTRACTION_RESPONSE_JSON_SCHEMA } from "./json-schema.js";
+import { adaptGeminiModelResponse, type NormalizationNote } from "./adapter.js";
+import type { ExtractionDiagnosticsStore } from "./diagnostics-store.js";
+import { GEMINI_EXTRACTION_SCHEMA } from "./json-schema.js";
 import { EXTRACTION_LIMITS, extensionForMime, sniffVideoMime, type AllowedVideoMime } from "./limits.js";
 import { GenerationBudget, Semaphore, retryDelayMs } from "./limiter.js";
 import { EXTRACTION_SYSTEM_INSTRUCTION, buildExtractionUserPrompt, PROMPT_VERSION } from "./prompt.js";
@@ -38,6 +40,8 @@ export type ExtractionDeps = {
   processingTimeoutMs?: number;
   pollIntervalMs?: number;
   maxRetries?: number;
+  maxCapacityRetries?: number;
+  diagnostics?: ExtractionDiagnosticsStore;
 };
 
 export type ExtractionStatus =
@@ -56,6 +60,7 @@ export type ExtractionOk = {
   compiled: CompiledModel;
   compileDigest: string;
   diagnostics: CompileDiagnostic[];
+  normalization: NormalizationNote[];
   repaired: boolean;
   attempts: number;
   usage: ExtractionUsageEntry[];
@@ -74,7 +79,7 @@ export type ExtractionError = {
 export type ExtractionResult = ExtractionOk | ExtractionError;
 
 type GenerationCall =
-  | { ok: true; text: string }
+  | { ok: true; text: string; finishReason?: string }
   | { ok: false; error: ClassifiedTransportError; budgetExhausted?: boolean };
 
 const DEFAULT_NOW = (): Date => new Date();
@@ -132,7 +137,9 @@ function sniffedMime(bytes: Uint8Array): AllowedVideoMime {
   return mime;
 }
 
-function parseJsonLeniently(text: string): { ok: true; value: unknown } | { ok: false; message: string } {
+type ParsedJson = { ok: true; value: unknown } | { ok: false; message: string; truncated: boolean };
+
+function parseJsonLeniently(text: string): ParsedJson {
   let trimmed = text.trim();
   const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
   if (fence !== null) trimmed = (fence[1] as string).trim();
@@ -148,12 +155,14 @@ function parseJsonLeniently(text: string): { ok: true; value: unknown } | { ok: 
         // fall through to the original message
       }
     }
-    return { ok: false, message: error instanceof Error ? error.message : "response was not valid JSON" };
+    const message = error instanceof Error ? error.message : "response was not valid JSON";
+    const truncated = /unexpected end|unterminated|end of data/i.test(message) || (trimmed.startsWith("{") && !trimmed.endsWith("}"));
+    return { ok: false, message, truncated };
   }
 }
 
 type WrappedOutcome =
-  | { ok: true; model: BehavioralModel; compiled: CompiledModel; digest: string; diagnostics: CompileDiagnostic[] }
+  | { ok: true; model: BehavioralModel; compiled: CompiledModel; digest: string; diagnostics: CompileDiagnostic[]; notes: NormalizationNote[] }
   | { ok: false; diagnostics: Array<{ path: string; message: string; code?: string }>; raw: unknown };
 
 /** Binds server-side provenance (source, meta) and validates the model against the contract. */
@@ -167,26 +176,13 @@ export function wrapAndValidate(
     model: string;
   },
 ): WrappedOutcome {
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return { ok: false, diagnostics: [{ path: "(root)", message: "model response must be a JSON object" }], raw: body };
+  const adapted = adaptGeminiModelResponse(body);
+  const notes = adapted.notes;
+  const noteDiagnostics = notes.map((note) => ({ path: note.path, message: note.message, code: note.code }));
+  if (!adapted.ok) {
+    return { ok: false, diagnostics: [...noteDiagnostics, ...adapted.diagnostics], raw: body };
   }
-  const record = body as Record<string, unknown>;
-  const normalizedNotes: Array<{ path: string; message: string; code?: string }> = [];
-  const normalized = { ...record };
-  for (const key of ["variables", "derived"]) {
-    const entries = record[key];
-    if (Array.isArray(entries)) {
-      normalized[key] = entries.map((entry, index) => {
-        if (typeof entry === "object" && entry !== null && !Array.isArray(entry) && "id" in (entry as Record<string, unknown>)) {
-          const copy = { ...(entry as Record<string, unknown>) };
-          delete copy["id"];
-          normalizedNotes.push({ path: `${key}[${index}].id`, message: "dropped a non-contract id returned by the model", code: "EXTRACTION_NORMALIZED" });
-          return copy;
-        }
-        return entry;
-      });
-    }
-  }
+  const normalized = adapted.body;
   const wrapped = {
     schemaVersion: 1,
     source: { neutralLabel: context.neutralLabel, modelId: context.modelId, recordings: context.recordings },
@@ -208,11 +204,14 @@ export function wrapAndValidate(
   if (!zod.success) {
     return {
       ok: false,
-      diagnostics: zod.error.issues.map((issue) => ({
-        path: issue.path.length > 0 ? issue.path.join(".") : "(root)",
-        message: issue.message,
-        code: "MODEL_SCHEMA",
-      })),
+      diagnostics: [
+        ...noteDiagnostics,
+        ...zod.error.issues.map((issue) => ({
+          path: issue.path.length > 0 ? issue.path.join(".") : "(root)",
+          message: issue.message,
+          code: "MODEL_SCHEMA",
+        })),
+      ],
       raw: body,
     };
   }
@@ -220,9 +219,12 @@ export function wrapAndValidate(
   if (!compiledResult.ok) {
     return {
       ok: false,
-      diagnostics: compiledResult.diagnostics
-        .filter((diagnostic) => diagnostic.severity === "error")
-        .map((diagnostic) => ({ path: diagnostic.path, message: diagnostic.message, code: diagnostic.code })),
+      diagnostics: [
+        ...noteDiagnostics,
+        ...compiledResult.diagnostics
+          .filter((diagnostic) => diagnostic.severity === "error")
+          .map((diagnostic) => ({ path: diagnostic.path, message: diagnostic.message, code: diagnostic.code })),
+      ],
       raw: body,
     };
   }
@@ -231,8 +233,9 @@ export function wrapAndValidate(
     model: zod.data,
     compiled: compiledResult.compiled,
     digest: compiledResult.digest,
+    notes,
     diagnostics: [
-      ...normalizedNotes.map((note) => ({ severity: "warning" as const, code: note.code ?? "EXTRACTION_NORMALIZED", message: note.message, path: note.path })),
+      ...notes.map((note) => ({ severity: "warning" as const, code: note.code, message: note.message, path: note.path })),
       ...compiledResult.diagnostics,
     ],
   };
@@ -279,6 +282,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   const processingTimeoutMs = deps.processingTimeoutMs ?? EXTRACTION_LIMITS.processingTimeoutMs;
   const pollIntervalMs = deps.pollIntervalMs ?? EXTRACTION_LIMITS.pollIntervalMs;
   const maxRetries = deps.maxRetries ?? EXTRACTION_LIMITS.maxRetries;
+  const maxCapacityRetries = deps.maxCapacityRetries ?? EXTRACTION_LIMITS.maxCapacityRetries;
 
   const invalid = validateRequest(request);
   if (invalid !== null) {
@@ -324,7 +328,9 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   };
 
   const generateCall = async (purpose: "extract" | "repair", userPrompt: string): Promise<GenerationCall> => {
-    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    let retryIndex = 0;
+    let capacityRetries = 0;
+    for (;;) {
       if (!budget.tryReserve()) {
         return {
           ok: false,
@@ -342,22 +348,45 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
             systemInstruction: EXTRACTION_SYSTEM_INSTRUCTION,
             userPrompt,
             file: uploaded[0] as UploadedGeminiFile,
-            jsonSchema: EXTRACTION_RESPONSE_JSON_SCHEMA,
+            jsonSchema: GEMINI_EXTRACTION_SCHEMA,
             timeoutMs: generateTimeoutMs,
           }),
           generateTimeoutMs,
         );
+        const latencyMs = Date.now() - startedMs;
         usage.record({
           requestId,
           purpose,
           model: EXTRACTION_LIMITS.model,
           startedAt: startedAt.toISOString(),
-          latencyMs: Date.now() - startedMs,
-          attempt,
+          latencyMs,
+          attempt: retryIndex,
           ok: true,
+          ...(response.finishReason === undefined ? {} : { finishReason: response.finishReason }),
           ...response.usage,
         });
-        return { ok: true, text: response.text };
+        if (deps.diagnostics !== undefined) {
+          try {
+            deps.diagnostics.recordRawResponse({
+              requestId,
+              purpose,
+              attempt: retryIndex,
+              model: EXTRACTION_LIMITS.model,
+              receivedAt: startedAt.toISOString(),
+              latencyMs,
+              ...(response.finishReason === undefined ? {} : { finishReason: response.finishReason }),
+              text: response.text,
+              truncated: response.finishReason === "MAX_TOKENS",
+            });
+          } catch {
+            // Diagnostics are best-effort and never change the extraction outcome.
+          }
+        }
+        return {
+          ok: true,
+          text: response.text,
+          ...(response.finishReason === undefined ? {} : { finishReason: response.finishReason }),
+        };
       } catch (error) {
         const classified = classifyTransportError(error);
         usage.record({
@@ -366,20 +395,21 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
           model: EXTRACTION_LIMITS.model,
           startedAt: startedAt.toISOString(),
           latencyMs: Date.now() - startedMs,
-          attempt,
+          attempt: retryIndex,
           ok: false,
           errorCode: classified.code,
           ...(classified.httpStatus === undefined ? {} : { httpStatus: classified.httpStatus }),
         });
-        if (!classified.retryable || attempt >= maxRetries) return { ok: false, error: classified };
-        const delay = retryDelayMs(attempt, EXTRACTION_LIMITS.retryBaseDelayMs, EXTRACTION_LIMITS.retryJitterMs, random);
-        await sleep(delay);
+        if (!classified.retryable || retryIndex >= maxRetries) return { ok: false, error: classified };
+        if (classified.kind === "unavailable") {
+          if (capacityRetries >= maxCapacityRetries) return { ok: false, error: classified };
+          capacityRetries += 1;
+        }
+        const baseDelay = classified.kind === "unavailable" ? EXTRACTION_LIMITS.capacityRetryBaseDelayMs : EXTRACTION_LIMITS.retryBaseDelayMs;
+        await sleep(retryDelayMs(retryIndex, baseDelay, EXTRACTION_LIMITS.retryJitterMs, random));
+        retryIndex += 1;
       }
     }
-    return {
-      ok: false,
-      error: { kind: "other", retryable: false, code: "GEMINI_ERROR", message: "retry loop exhausted" },
-    };
   };
 
   const finishError = (error: ExtractionError): ExtractionError => ({
@@ -487,10 +517,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     const first = await generateCall("extract", userPrompt);
     if (!first.ok) return failureFromGeneration(first, finishError);
 
-    let parsed = parseJsonLeniently(first.text);
-    let outcome: WrappedOutcome = parsed.ok
-      ? wrapAndValidate(parsed.value, validateContext)
-      : { ok: false, diagnostics: [{ path: "(root)", message: `response was not valid JSON: ${parsed.message}`, code: "INVALID_JSON" }], raw: first.text };
+    let outcome: WrappedOutcome = evaluateGenerationResponse(first, validateContext);
     let repaired = false;
 
     // 4. one schema repair pass when validation failed and budget allows
@@ -498,10 +525,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       repaired = true;
       const repair = await generateCall("repair", `${userPrompt}\n\n${buildRepairPrompt(first.text, outcome.diagnostics)}`);
       if (!repair.ok) return failureFromGeneration(repair, finishError);
-      parsed = parseJsonLeniently(repair.text);
-      outcome = parsed.ok
-        ? wrapAndValidate(parsed.value, validateContext)
-        : { ok: false, diagnostics: [{ path: "(root)", message: `repair response was not valid JSON: ${parsed.message}`, code: "INVALID_JSON" }], raw: repair.text };
+      outcome = evaluateGenerationResponse(repair, validateContext, true);
     }
 
     if (!outcome.ok) {
@@ -523,29 +547,93 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       compiled: outcome.compiled,
       compileDigest: outcome.digest,
       diagnostics: outcome.diagnostics,
+      normalization: outcome.notes,
       repaired,
       attempts,
       usage: usage.entries(),
     };
   };
 
+  let result: ExtractionResult;
   try {
-    if (deps.concurrency === undefined) return await run();
-    const result = await deps.concurrency.run(run);
-    if (result === null) {
-      return finishError({
-        status: "extraction-failed",
-        requestId,
-        code: "EXTRACTION_BUSY",
-        message: "Another extraction is already in progress and the concurrency queue timed out",
-        diagnostics: [],
-        attempts: 0,
-        usage: usage.entries(),
-      });
+    if (deps.concurrency === undefined) {
+      result = await run();
+    } else {
+      const queued = await deps.concurrency.run(run);
+      result =
+        queued === null
+          ? finishError({
+              status: "extraction-failed",
+              requestId,
+              code: "EXTRACTION_BUSY",
+              message: "Another extraction is already in progress and the concurrency queue timed out",
+              diagnostics: [],
+              attempts: 0,
+              usage: usage.entries(),
+            })
+          : queued;
     }
-    return result;
   } finally {
     await cleanup();
+  }
+  recordOutcomeSafely(deps.diagnostics, requestId, result);
+  return result;
+}
+
+function evaluateGenerationResponse(
+  generation: Extract<GenerationCall, { ok: true }>,
+  validateContext: Parameters<typeof wrapAndValidate>[1],
+  isRepair = false,
+): WrappedOutcome {
+  const label = isRepair ? "repair response" : "response";
+  if (generation.finishReason === "MAX_TOKENS") {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          path: "(root)",
+          message: `Gemini stopped at the output-token limit; the ${label} may be truncated and was not accepted`,
+          code: "EXTRACTION_TRUNCATED_RESPONSE",
+        },
+      ],
+      raw: generation.text,
+    };
+  }
+  const parsed = parseJsonLeniently(generation.text);
+  if (!parsed.ok) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          path: "(root)",
+          message: parsed.truncated
+            ? `the ${label} was truncated before the JSON document closed: ${parsed.message}`
+            : `the ${label} was not valid JSON: ${parsed.message}`,
+          code: parsed.truncated ? "EXTRACTION_TRUNCATED_RESPONSE" : "INVALID_JSON",
+        },
+      ],
+      raw: generation.text,
+    };
+  }
+  return wrapAndValidate(parsed.value, validateContext);
+}
+
+function recordOutcomeSafely(store: ExtractionDiagnosticsStore | undefined, requestId: string, result: ExtractionResult): void {
+  if (store === undefined) return;
+  try {
+    store.recordOutcome({
+      requestId,
+      recordedAt: new Date().toISOString(),
+      status: result.status,
+      attempts: result.attempts,
+      repaired: result.status === "ok" ? result.repaired : false,
+      diagnostics: result.diagnostics,
+      normalization: result.status === "ok" ? result.normalization : [],
+      usage: result.usage,
+      ...(result.status === "ok" ? {} : { code: result.code, message: result.message }),
+    });
+  } catch {
+    // Diagnostics are best-effort and never change the extraction outcome.
   }
 }
 

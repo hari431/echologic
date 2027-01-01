@@ -89,6 +89,11 @@ under `recordings-local/` (git-ignored), never committed. The manifest includes 
   counted before the call. With no budget left the request is rejected before upload.
 - Bounded retries: at most two on 429/503 with exponential backoff plus jitter; non-429 4xx are not
   retried. Timeouts (upload, processing poll, generation) produce structured failures.
+- Since EL-03-R01, HTTP 503 capacity failures are capped at one retry with a longer backoff
+  (`maxCapacityRetries = 1`, 5 s base) so repeated capacity errors preserve the generation budget;
+  the live pipeline also sends the simplified `GEMINI_EXTRACTION_SCHEMA` and persists sanitized
+  raw responses for offline troubleshooting. See
+  [docs/EL-03-R01-EXTRACTION-RELIABILITY.md](EL-03-R01-EXTRACTION-RELIABILITY.md).
 - Concurrency semaphore (1 by default) and per-client sliding-window limits (3/min, 10/day).
 - The uploaded Gemini file and the local temp recording are deleted in `finally` on success and on
   every failure path (tests assert deletion for success, bad model, 500, failed processing, timeout).
@@ -105,7 +110,8 @@ the isolated lab applications. Screenshot: `docs/screenshots/el-03-extraction-ui
 ## 6. Verification performed
 
 - `npm run typecheck`, `npm run build` — clean.
-- `npm test` — 226 tests pass (28 EL-03 tests).
+- `npm test` — 226 tests passed at EL-03 (28 EL-03 tests); 250 pass after EL-03-R01 (48 extraction
+  tests).
 - `npm run web:build` — succeeds.
 - `node tools/lab/record.mjs` — 11/11 recordings: EBML magic, duration, dimensions, readable
   frames at every action timestamp (non-blank, text-like edge density), visible frame change
@@ -158,9 +164,12 @@ All versions are exact and locked in `package-lock.json`.
 
 ## 8. Known limitations
 
-- Live extraction for both applications remains unverified until a key is provided.
-- Transport tests use an in-process fake; the real SDK path is type-checked and wired but has no
-  recorded live trace. That is the single outstanding acceptance criterion for EL-03.
+- Live extraction for both applications remains unverified: a key was configured and the real SDK
+  path executed, but the 8/8 generation budget produced no valid model (see the ledger above and
+  EL-03-R01 §8 for the minimal-request validation plan).
+- The real SDK path has live transport traces (upload/get/ACTIVE, countTokens, and request #6's
+  successful 200) but no valid extraction artifact; EL-04/EL-05 scoring of a live model is still
+  outstanding.
 - The recording harness is a dev-time tool; `.webm` files are not committed (regenerable with
   `npm run lab:record`; digests in the manifest are from the recorded run).
 - The Next.js app is a device-local server (bind default); no public deployment (EL-09).

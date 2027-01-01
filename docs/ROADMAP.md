@@ -161,8 +161,14 @@ tests), typecheck, build and `npm run lab:verify` pass. EL-03 has not been start
 ### EL-03 — Gemini extraction pipeline (live runtime call)
 **Status: PARTIAL (2027-01-01).** Recording harness (11/11 verified), Next.js app, server-side
 `@google/genai` pipeline, upload caps, budgets, one repair pass, bounded retries and cleanup are
-implemented and covered by 28 tests. The live call is blocked by a missing `GEMINI_API_KEY`
-(0/6 requests); see [EL-03-EXTRACTION.md](EL-03-EXTRACTION.md).
+implemented. The live path ran with a configured `GEMINI_API_KEY` and consumed the full 8/8
+assignment generation budget (five 503 capacity failures, one technically successful 200 whose
+JSON failed strict validation on redundant `id` keys, one 503, one 400 schema-complexity
+rejection); no valid extracted model exists. EL-03-R01 (zero generation requests) added a
+simplified Gemini-facing schema, deterministic adapter, capacity-aware retries, sanitized
+raw-response diagnostics and a minimal-request live validation plan; see
+[EL-03-EXTRACTION.md](EL-03-EXTRACTION.md) and
+[EL-03-R01-EXTRACTION-RELIABILITY.md](EL-03-R01-EXTRACTION-RELIABILITY.md).
 **Goal:** the deployed request path calls Gemini live on video and returns a valid model.
 
 - Server-side Gemini client (`@google/genai`), Files API upload with a neutral label, structured

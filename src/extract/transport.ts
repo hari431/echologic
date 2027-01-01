@@ -13,6 +13,7 @@ export type GeminiGenerateRequest = {
 
 export type GeminiGenerateResponse = {
   text: string;
+  finishReason?: string;
   usage: { inputTokens?: number; outputTokens?: number; totalTokens?: number };
 };
 
@@ -126,9 +127,11 @@ export function createGeminiTransport(apiKey: string): GeminiTransport {
         },
       });
       const text = response.text ?? "";
+      const finishReason = response.candidates?.[0]?.finishReason;
       const usage = response.usageMetadata;
       return {
         text,
+        ...(finishReason === undefined || finishReason === null ? {} : { finishReason: String(finishReason) }),
         usage: {
           ...(usage?.promptTokenCount === undefined ? {} : { inputTokens: usage.promptTokenCount }),
           ...(usage?.candidatesTokenCount === undefined ? {} : { outputTokens: usage.candidatesTokenCount }),

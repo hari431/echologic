@@ -6,7 +6,7 @@ export const EXTRACTION_LIMITS = {
    * provenance. No other provider is ever used.
    */
   model: process.env["GEMINI_MODEL"]?.trim() || "gemini-3.8-flash",
-  promptVersion: "el03-extract-v1",
+  promptVersion: "el03-extract-v2",
   maxRecordingBytes: 100 * 1024 * 1024,
   maxDurationMs: 3 * 60 * 1000,
   /** Upload timeout and Files API processing poll budget. */
@@ -17,10 +17,19 @@ export const EXTRACTION_LIMITS = {
   generateTimeoutMs: 300_000,
   /** Bounded retries for 429 and 503 only. */
   maxRetries: 2,
+  /**
+   * Capacity (HTTP 503) retries are capped separately and use a longer backoff so a burst of
+   * provider capacity errors cannot consume the whole assignment budget in one extraction.
+   */
+  maxCapacityRetries: 1,
+  capacityRetryBaseDelayMs: 5_000,
   retryBaseDelayMs: 2_000,
   retryJitterMs: 1_000,
   /** Assignment-wide cap on generation requests, including retries and the repair pass. */
   defaultGenerationBudget: 6,
+  /** Offline raw-response diagnostics retention and size caps. */
+  diagnosticsRetentionDays: 14,
+  maxRawResponseBytes: 256 * 1024,
   maxConcurrentExtractions: 1,
   perClientRequestsPerMinute: 3,
   perClientRequestsPerDay: 10,

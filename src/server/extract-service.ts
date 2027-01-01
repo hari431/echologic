@@ -7,6 +7,9 @@ import {
   type ExtractionRecordingInput,
   type ExtractionResult,
 } from "../extract/pipeline.js";
+import type { ExtractionDiagnosticsStore } from "../extract/diagnostics-store.js";
+import { createFsDiagnosticsStore } from "../extract/diagnostics-store.js";
+import type { NormalizationNote } from "../extract/adapter.js";
 import type { GeminiTransport } from "../extract/transport.js";
 import { createGeminiTransport } from "../extract/transport.js";
 import { createUsageRecorder, type ExtractionUsageEntry, type UsageRecorder } from "../extract/usage.js";
@@ -32,6 +35,7 @@ export type ServerExtractionResponse = {
   model?: BehavioralModel;
   compiledDigest?: string;
   diagnostics: Array<CompileDiagnostic | { path: string; message: string; code?: string }>;
+  normalization?: NormalizationNote[];
   repaired?: boolean;
   attempts: number;
   usage: ExtractionUsageEntry[];
@@ -47,6 +51,7 @@ export type ExtractionServiceOptions = {
   rateLimiter?: ClientRateLimiter;
   concurrency?: Semaphore;
   maxRetries?: number;
+  diagnostics?: ExtractionDiagnosticsStore;
 };
 
 function countPersistedGenerations(logPath: string): number {
@@ -89,6 +94,7 @@ export class ExtractionService {
   private readonly transport: GeminiTransport | undefined;
   private readonly now: () => Date;
   private readonly maxRetries: number;
+  private readonly diagnostics: ExtractionDiagnosticsStore | undefined;
 
   constructor(options: ExtractionServiceOptions = {}) {
     const logPath = options.usageLogPath ?? DEFAULT_USAGE_LOG;
@@ -109,6 +115,17 @@ export class ExtractionService {
     this.now = options.now ?? (() => new Date());
     const retriesEnv = Number.parseInt(process.env["GEMINI_MAX_RETRIES"] ?? "", 10);
     this.maxRetries = options.maxRetries ?? (Number.isInteger(retriesEnv) && retriesEnv >= 0 ? retriesEnv : EXTRACTION_LIMITS.maxRetries);
+    const diagnosticsEnabled = (process.env["EXTRACTION_DIAGNOSTICS"] ?? "on") !== "off";
+    this.diagnostics =
+      options.diagnostics ??
+      (options.transport === undefined && diagnosticsEnabled
+        ? createFsDiagnosticsStore({
+            dir: resolve(process.cwd(), "data/extraction-diagnostics"),
+            retentionDays: EXTRACTION_LIMITS.diagnosticsRetentionDays,
+            maxRawBytes: EXTRACTION_LIMITS.maxRawResponseBytes,
+            redactSecrets: this.apiKey === undefined ? [] : [this.apiKey],
+          })
+        : undefined);
   }
 
   budgetSnapshot(): { limit: number; used: number; remaining: number } {
@@ -160,6 +177,7 @@ export class ExtractionService {
         usage: this.usage,
         now: this.now,
         maxRetries: this.maxRetries,
+        ...(this.diagnostics === undefined ? {} : { diagnostics: this.diagnostics }),
       },
     );
     const responseBase: ServerExtractionResponse = {
@@ -175,6 +193,7 @@ export class ExtractionService {
         ...responseBase,
         model: result.model,
         compiledDigest: result.compileDigest,
+        normalization: result.normalization,
         repaired: result.repaired,
       };
     }
