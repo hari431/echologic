@@ -24,6 +24,12 @@ recordings-local/
 Thumbs.db
 *.log
 
+# local agent/workspace metadata
+.commandcode/
+
+# generated documentation screenshots (regenerate locally as needed)
+docs/screenshots/
+
 # typescript incremental build info
 *.tsbuildinfo
 reports/.mutant-work/
