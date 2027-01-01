@@ -1,0 +1,213 @@
+export type UsageEntry = {
+  requestId: string;
+  purpose: string;
+  model: string;
+  startedAt: string;
+  latencyMs: number;
+  attempt: number;
+  ok: boolean;
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+  errorCode?: string;
+};
+
+export type Diagnostic = { severity?: string; code?: string; path: string; message: string; transitionId?: string };
+
+export type ExtractResponse = {
+  status: string;
+  requestId: string;
+  code?: string;
+  message?: string;
+  model?: unknown;
+  compiledDigest?: string;
+  diagnostics: Diagnostic[];
+  repaired?: boolean;
+  attempts: number;
+  usage: UsageEntry[];
+  budget: { limit: number; used: number; remaining: number };
+};
+
+export type BudgetResponse = {
+  budget: { limit: number; used: number; remaining: number };
+  usage: UsageEntry[];
+  geminiKeyConfigured: boolean;
+  model: string;
+  promptVersion?: string;
+};
+
+export type ModelEntry = {
+  id: string;
+  name: string;
+  app: string | null;
+  sourceKind: string;
+  extracted: boolean;
+  label: string;
+  path: string;
+  modelId: string | null;
+  compiledDigest: string | null;
+  compiles: boolean;
+  diagnostics: Diagnostic[];
+  model: ModelShape;
+};
+
+export type ModelShape = {
+  source: { neutralLabel: string; modelId: string; recordings: Array<{ recordingId: string; durationMs: number }> };
+  initialScreen: string;
+  screens: Array<{ id: string; title: string; kind: string; elements: unknown[] }>;
+  actions: Array<{ id: string; screenId: string; kind: string; label: string }>;
+  variables: Array<{ name: string; type: string; initial: unknown; domain?: unknown }>;
+  derived: Array<{ name: string; expr: string; unit?: string }>;
+  transitions: Array<{
+    id: string;
+    from: string;
+    actionId: string;
+    guards: string[];
+    to: string;
+    effects: unknown[];
+    message: { kind: string; text: string } | null;
+    messagePersists?: boolean;
+    evidence?: { recordingId: string; tStartMs: number; tEndMs: number };
+    status?: string;
+  }>;
+  unsupported: unknown[];
+  branchHypotheses: unknown[];
+  meta: { extractedAt: string; geminiModel: string; promptVersion: string };
+};
+
+export type ConformanceReport = {
+  app: string;
+  modelId: string;
+  compiledDigest: string;
+  sourceModelDigest: string;
+  promptVersion: string;
+  tiers: Record<string, TierMetrics>;
+  overall: TierMetrics;
+  ledger: { confirmed: string[]; refuted: string[]; unexplored: string[]; unsupported: string[] };
+  alignment: { resolved: number; ambiguous: unknown[]; missing: unknown[] };
+  refutations: Array<{ scenarioId: string; stepIndex: number; transitionId: string | null; field: string; expected: unknown; actual: unknown }>;
+  reportDigest: string;
+};
+
+export type TierMetrics = {
+  scenarios: number;
+  steps: number;
+  comparedSteps: number;
+  screenMatched: number;
+  messageCompared: number;
+  messageMatched: number;
+  valuesChecked: number;
+  valuesMatched: number;
+  stepPerfect: number;
+  stepPerfectScenarios: number;
+  nonAnswers: Record<string, number>;
+};
+
+export type ConformanceEntry = {
+  source: string;
+  kind: string;
+  extracted: boolean;
+  label: string;
+  report: ConformanceReport;
+};
+
+export type MutationResult = {
+  id: string;
+  app: string;
+  category: string;
+  title: string;
+  file: string;
+  probes: string[];
+  mutationDigest: string;
+  originalDigest: string;
+  singleOccurrenceCheck: boolean;
+  modelAgreement: { agrees: boolean; aligned: boolean; stepPerfect: boolean; comparedSteps: number; totalSteps: number; refutations: number };
+  liveMutantFailures: number;
+  mutantObservableOnProbes: boolean;
+  detected: boolean;
+  status: string;
+};
+
+export type MutationReport = {
+  generatedBy: string;
+  methodology: string;
+  totals: { mutations: number; detected: number; missed: number; inconclusive: number };
+  detectionRate: number;
+  results: MutationResult[];
+  reportDigest: string;
+};
+
+export type MutationEntry = {
+  source: string;
+  kind: string;
+  extracted: boolean;
+  label: string;
+  runnable: boolean;
+  report: MutationReport;
+};
+
+export type LibraryResponse = {
+  models: ModelEntry[];
+  reports: {
+    conformance: ConformanceEntry[];
+    mutations: MutationEntry[];
+  };
+  demoApps: Array<{ id: string; name: string; href: string; note: string }>;
+  scenarios: Record<string, Record<string, string[]>>;
+};
+
+export type TraceStep = {
+  index: number;
+  actionId: string;
+  outcome: string;
+  transitionId: string | null;
+  fromScreen: string;
+  toScreen: string;
+  message: string | null;
+  state: { screen: string; message: string | null };
+  values: Record<string, unknown>;
+  derived: Record<string, unknown>;
+};
+
+export type SimulationResponse = {
+  ok: boolean;
+  error?: string;
+  message?: string;
+  result?: {
+    modelId: string;
+    compiledDigest: string;
+    scriptDigest: string;
+    outcome: string;
+    steps: TraceStep[];
+    traceDigest: string;
+    finalState: { screen: string; message: string | null; values: Record<string, unknown>; derived: Record<string, unknown> };
+  };
+};
+
+export type ComparisonStep = {
+  index: number;
+  stepKey: string | null;
+  actionId: string | null;
+  transitionId: string | null;
+  outcome: string | null;
+  predictedScreen: string | null;
+  predictedMessage: string | null;
+  predictedDerived: Record<string, unknown>;
+  observedStep: { screen?: string; step?: string; message: { text: string } | null; summary?: Record<string, unknown> } | null;
+  screenMatched: boolean | null;
+  messageMatched: boolean | null;
+};
+
+export type ComparisonResponse = {
+  ok: boolean;
+  error?: string;
+  message?: string;
+  tier?: string;
+  comparison?: {
+    scenarioId: string;
+    compiledDigest: string;
+    alignment: { resolved: number; missing: unknown[]; ambiguous: unknown[] };
+    steps: ComparisonStep[];
+    observed: unknown[];
+  };
+};

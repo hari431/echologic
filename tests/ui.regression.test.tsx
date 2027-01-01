@@ -1,0 +1,308 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { REPO_ROOT } from "./helpers.js";
+import { NAV_SECTIONS, isSectionId, sectionById, type SectionId } from "../app/lib/navigation.js";
+import { Sidebar } from "../app/components/Sidebar.js";
+import { EmptyState, ErrorState, LoadingState, UnsupportedState, SourceBadge } from "../app/components/ui.js";
+import { HomeView } from "../app/components/views/HomeView.js";
+import { ReconstructView } from "../app/components/views/ReconstructView.js";
+import { ExplorerView } from "../app/components/views/ExplorerView.js";
+import { SimulatorView } from "../app/components/views/SimulatorView.js";
+import { VerificationView } from "../app/components/views/VerificationView.js";
+import { ChangeDetectionView } from "../app/components/views/ChangeDetectionView.js";
+import { LaboratoryView } from "../app/components/views/LaboratoryView.js";
+import { DemosView } from "../app/components/views/DemosView.js";
+import { listDemoApps, listModels, listScenarios, loadReports } from "../src/server/lab-library.js";
+import type { BudgetResponse, LibraryResponse } from "../app/lib/types.js";
+
+const library = {
+  models: listModels(),
+  reports: loadReports(),
+  demoApps: listDemoApps(),
+  scenarios: listScenarios(),
+} as unknown as LibraryResponse;
+
+const status: BudgetResponse = {
+  budget: { limit: 14, used: 14, remaining: 0 },
+  usage: [],
+  geminiKeyConfigured: false,
+  model: "gemini-3.8-flash",
+  promptVersion: "el03-extract-v3",
+};
+
+function html(element: ReactElement): string {
+  return renderToStaticMarkup(element);
+}
+
+function source(path: string): string {
+  return readFileSync(resolve(REPO_ROOT, path), "utf8");
+}
+
+describe("EL-UI-01 branding and navigation", () => {
+  it("defines exactly the eight required sections in order", () => {
+    expect(NAV_SECTIONS.map((section) => section.label)).toEqual([
+      "Home",
+      "Reconstruct",
+      "Behavior Explorer",
+      "Simulator",
+      "Verification",
+      "Change Detection",
+      "Testing Laboratory",
+      "Explore Demos",
+    ]);
+    for (const section of NAV_SECTIONS) {
+      expect(section.eyebrow.length).toBeGreaterThan(0);
+      expect(section.title.length).toBeGreaterThan(0);
+      expect(section.description.length).toBeGreaterThan(0);
+    }
+    expect(isSectionId("explorer")).toBe(true);
+    expect(isSectionId("testing-laboratory")).toBe(false);
+    expect(sectionById("home").label).toBe("Home");
+  });
+
+  it("renders the sidebar with the Software Behavior Intelligence brand and all eight nav items", () => {
+    const markup = html(<Sidebar active="home" open={false} status={null} onNavigate={() => undefined} onClose={() => undefined} />);
+    expect(markup).toContain("EchoLogic");
+    expect(markup).toContain("Software Behavior Intelligence");
+    for (const section of NAV_SECTIONS) {
+      expect(markup).toContain(`>${section.label}<`);
+    }
+    expect(markup).toContain('aria-current="page"');
+    expect(markup).toContain("Reading runtime status");
+  });
+
+  it("shows live runtime state in the sidebar without hardcoding budget numbers", () => {
+    const markup = html(<Sidebar active="explorer" open status={status} onNavigate={() => undefined} onClose={() => undefined} />);
+    expect(markup).toContain("Gemini key missing");
+    expect(markup).toContain("14/14 used");
+    expect(markup).toContain('class="sidebar open"');
+  });
+
+  it("brands the document metadata as Software Behavior Intelligence and not a testing laboratory", () => {
+    const layout = source("app/layout.tsx");
+    expect(layout).toContain("EchoLogic — Software Behavior Intelligence");
+    expect(layout).not.toContain("Testing Laboratory");
+    const page = source("app/page.tsx");
+    expect(page).not.toContain("Testing Laboratory</span>");
+    expect(page).not.toContain("— Testing Laboratory");
+  });
+
+  it("keeps centralized design tokens with violet, blue, teal and amber accents and reduced-motion support", () => {
+    const css = source("app/globals.css");
+    for (const token of ["--violet:", "--blue:", "--teal:", "--amber:", "--primary:", "--bg:", "--surface:", "--radius:", "--sidebar-width:"]) {
+      expect(css).toContain(token);
+    }
+    expect(css).toContain("prefers-reduced-motion");
+    expect(css).toContain("@media (max-width: 980px)");
+    expect(css).toContain("@media (max-width: 720px)");
+    expect(css).toContain("focus-visible");
+  });
+});
+
+describe("EL-UI-01 homepage is capability-focused, not benchmark-focused", () => {
+  it("leads with capability cards and pipeline stages", () => {
+    const markup = html(<HomeView library={library} status={status} onNavigate={() => undefined} />);
+    expect(markup).toContain("Software behavior lives");
+    for (const label of ["Reconstruct", "Behavior Explorer", "Simulator", "Verification", "Change Detection", "Explore Demos"]) {
+      expect(markup).toContain(label);
+    }
+    for (const stage of ["Video", "Gemini", "Logic", "Verify"]) {
+      expect(markup).toContain(`>${stage}<`);
+    }
+  });
+
+  it("reports library counts from the API data rather than illustrative numbers", () => {
+    const markup = html(<HomeView library={library} status={status} onNavigate={() => undefined} />);
+    expect(markup).toContain(`<span class="snapshot-value">${library.models.length}</span>`);
+    expect(markup).toContain("2 synthetic reference");
+    expect(markup).toContain("2 live Gemini");
+    expect(markup).not.toContain("3/6");
+    expect(markup).not.toContain("16/16");
+  });
+
+  it("renders a loading state instead of fabricated content before the library arrives", () => {
+    const markup = html(<HomeView library={null} status={null} onNavigate={() => undefined} />);
+    expect(markup).toContain("Loading library");
+    expect(markup).toContain('role="status"');
+    expect(markup).not.toContain("snapshot-value");
+  });
+});
+
+describe("EL-UI-01 reusable states and evidence labels", () => {
+  it("distinguishes live Gemini extractions from synthetic reference models", () => {
+    const live = html(<SourceBadge extracted />);
+    const synthetic = html(<SourceBadge extracted={false} />);
+    expect(live).toContain("Live Gemini extraction");
+    expect(synthetic).toContain("Synthetic reference — not Gemini");
+    expect(live).toContain("badge live");
+    expect(synthetic).toContain("badge synthetic");
+  });
+
+  it("provides loading, empty, error and unsupported state components", () => {
+    expect(html(<LoadingState label="Working" />)).toContain('role="status"');
+    expect(html(<EmptyState title="Nothing here">Explain why</EmptyState>)).toContain("Nothing here");
+    expect(html(<ErrorState title="Failed" message="Upstream 503" />)).toContain('role="alert"');
+    expect(html(<UnsupportedState title="Not supported">No oracle</UnsupportedState>)).toContain("Not supported");
+  });
+
+  it("renders proper loading and error states in the views", () => {
+    expect(html(<ExplorerView library={null} />)).toContain("Loading model library");
+    expect(html(<SimulatorView library={null} />)).toContain("Loading simulator");
+    expect(html(<VerificationView library={null} />)).toContain("Loading verification reports");
+    expect(html(<ChangeDetectionView library={null} />)).toContain("Loading change detection");
+    expect(html(<LaboratoryView library={null} status={null} lastResult={null} refreshStatus={async () => undefined} />)).toContain("Loading laboratory");
+    expect(html(<DemosView library={null} />)).toContain("Loading demos");
+    const emptyLibrary = { models: [], reports: { conformance: [], mutations: [] }, demoApps: [], scenarios: {} } as unknown as LibraryResponse;
+    expect(html(<ExplorerView library={emptyLibrary} />)).toContain("No behavioral models in the library");
+    expect(html(<VerificationView library={emptyLibrary} />)).toContain("No conformance reports available");
+    expect(html(<ChangeDetectionView library={emptyLibrary} />)).toContain("No mutation report available");
+    expect(html(<DemosView library={emptyLibrary} />)).toContain("No demo applications available");
+  });
+});
+
+describe("EL-UI-01 functional surfaces keep their real data", () => {
+  it("Reconstruct keeps upload warnings when the key is missing and budget is exhausted", () => {
+    const markup = html(<ReconstructView status={status} result={null} onResult={() => undefined} onNavigate={() => undefined} />);
+    expect(markup).toContain("Gemini key missing");
+    expect(markup).toContain("Generation budget exhausted");
+    expect(markup).toContain("I am authorized to record this application");
+    expect(markup).toContain("No extraction in this session");
+  });
+
+  it("Reconstruct reports a returned model and delegates diagnostics to the laboratory", () => {
+    const markup = html(
+      <ReconstructView
+        status={status}
+        result={{
+          status: "ok",
+          requestId: "abcdef1234567890",
+          compiledDigest: "digest-123",
+          diagnostics: [{ severity: "warning", code: "EXPR_ESCAPE_NORMALIZED", path: "transitions[1]", message: "normalized" }],
+          attempts: 1,
+          repaired: true,
+          usage: [],
+          budget: { limit: 14, used: 14, remaining: 0 },
+          model: { screens: [] },
+        }}
+        onResult={() => undefined}
+        onNavigate={() => undefined}
+      />,
+    );
+    expect(markup).toContain("Extraction complete");
+    expect(markup).toContain("1 diagnostic reported");
+    expect(markup).toContain("Open diagnostics");
+    expect(markup).toContain("Export model JSON");
+  });
+
+  it("Explorer and Simulator keep the model library selector with evidence badges", () => {
+    const explorer = html(<ExplorerView library={library} />);
+    expect(explorer).toContain("Select a model to inspect");
+    const simulator = html(<SimulatorView library={library} />);
+    expect(simulator).toContain("sim-model-select");
+    expect(simulator).toContain("Shopper&#x27;s Corner — synthetic reference model");
+    expect(simulator).toContain("Shopper&#x27;s Corner — live Gemini extraction (recovered offline)");
+    expect(simulator).toContain("No model selected");
+  });
+
+  it("Verification lists all four reports including the live recovered shopping model", () => {
+    const markup = html(<VerificationView library={library} />);
+    expect(markup).toContain("reports/reference-shopping.verify.json");
+    expect(markup).toContain("reports/reference-booking.verify.json");
+    expect(markup).toContain("reports/live/shopping.verify.json");
+    expect(markup).toContain("reports/tip-calculator.verify.json");
+    expect(markup).toContain("Confirmed (");
+    expect(markup).toContain("Refutations (");
+  });
+
+  it("Change Detection lists synthetic 16/16 and live 3/6 and 0/8 reports with correct labels", () => {
+    const markup = html(<ChangeDetectionView library={library} />);
+    expect(markup).toContain("16/16 detected");
+    expect(markup).toContain("3/6 detected");
+    expect(markup).toContain("0/8 detected");
+    expect(markup).toContain("synthetic reference demo models (not a Gemini accuracy claim)");
+    expect(markup).toContain("live Gemini tip-calculator model");
+    expect(markup).toContain("live Gemini recovered shopping model");
+    expect(markup).toContain("Runnable in this session");
+  });
+
+  it("Laboratory lists every mutation report separately and keeps diagnostics and budget details", () => {
+    const markup = html(
+      <LaboratoryView
+        library={library}
+        status={status}
+        lastResult={{
+          status: "extraction-failed",
+          requestId: "abcdef1234567890",
+          code: "GEMINI_UNAVAILABLE",
+          message: "503",
+          diagnostics: [{ severity: "error", code: "EXTRACT_FAILED", path: "response", message: "upstream 503" }],
+          attempts: 2,
+          usage: [
+            {
+              requestId: "abcdef1234567890",
+              purpose: "extract",
+              model: "gemini-3.8-flash",
+              startedAt: "2027-01-01T00:00:00Z",
+              latencyMs: 6400,
+              attempt: 0,
+              ok: false,
+              errorCode: "GEMINI_UNAVAILABLE",
+            },
+          ],
+          budget: { limit: 14, used: 14, remaining: 0 },
+        }}
+        refreshStatus={async () => undefined}
+      />,
+    );
+    expect(markup).toContain("16 / 16 detected");
+    expect(markup).toContain("3 / 6 detected");
+    expect(markup).toContain("0 / 8 detected");
+    expect(markup).toContain("Diagnostics &amp; budget");
+    expect(markup).toContain("Latest extraction diagnostics");
+    expect(markup).toContain("upstream 503");
+    expect(markup).toContain("Generation usage");
+    expect(markup).toContain("Gemini key missing");
+    expect(markup).toContain("14 / 14");
+  });
+
+  it("Demos lists every model's provenance distinction", () => {
+    const markup = html(<DemosView library={library} />);
+    expect(markup).toContain("Model provenance");
+    expect(markup).toContain("Live Gemini extraction");
+    expect(markup).toContain("Synthetic reference — not Gemini");
+    expect(markup).toContain("/lab/shopping/index.html");
+    expect(markup).toContain("Willow &amp; Stone booking wizard");
+  });
+});
+
+describe("EL-UI-01 no fabricated results in the UI", () => {
+  it("does not hardcode mutation or conformance results in view sources", () => {
+    const files = [
+      "app/components/views/HomeView.tsx",
+      "app/components/views/ReconstructView.tsx",
+      "app/components/views/ExplorerView.tsx",
+      "app/components/views/SimulatorView.tsx",
+      "app/components/views/VerificationView.tsx",
+      "app/components/views/ChangeDetectionView.tsx",
+      "app/components/views/LaboratoryView.tsx",
+      "app/components/views/DemosView.tsx",
+    ];
+    for (const file of files) {
+      const text = source(file);
+      expect(text, file).not.toMatch(/\b16\s*\/\s*16\b/);
+      expect(text, file).not.toMatch(/\b3\s*\/\s*6\b/);
+      expect(text, file).not.toMatch(/\b0\s*\/\s*8\b/);
+      expect(text, file).not.toMatch(/\d+% accuracy/);
+    }
+  });
+
+  it("Left navigation ids are all covered by the page switch", () => {
+    const page = source("app/page.tsx");
+    for (const id of NAV_SECTIONS.map((section) => section.id) as SectionId[]) {
+      expect(page).toContain(`section === "${id}"`);
+    }
+  });
+});

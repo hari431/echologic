@@ -1,0 +1,235 @@
+/**
+ * EL-UI-01 browser verification: validates all eight redesigned navigation sections,
+ * existing workflows and desktop / tablet / mobile layouts, and captures screenshots.
+ * Usage: node tools/web/verify-ui.mjs [baseUrl]
+ */
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
+const baseUrl = process.argv[2] ?? "http://127.0.0.1:3117";
+const outputDir = resolve(ROOT, "docs/screenshots");
+mkdirSync(outputDir, { recursive: true });
+
+const SECTIONS = [
+  { id: "home", label: "Home", heading: "Discover software behavior" },
+  { id: "reconstruct", label: "Reconstruct", heading: "Reconstruct an application" },
+  { id: "explorer", label: "Behavior Explorer", heading: "Explore the behavioral model" },
+  { id: "simulator", label: "Simulator", heading: "Execute reconstructed behavior" },
+  { id: "verification", label: "Verification", heading: "Verify behavioral evidence" },
+  { id: "changes", label: "Change Detection", heading: "Detect meaningful behavior changes" },
+  { id: "laboratory", label: "Testing Laboratory", heading: "Benchmarks and diagnostics" },
+  { id: "demos", label: "Explore Demos", heading: "Explore demo applications" },
+];
+
+const VIEWPORTS = [
+  { name: "desktop", width: 1366, height: 1024 },
+  { name: "tablet", width: 834, height: 1112 },
+  { name: "mobile", width: 390, height: 844 },
+];
+
+const problems = [];
+const checks = [];
+
+function check(condition, message) {
+  if (condition) {
+    checks.push(`ok   ${message}`);
+  } else {
+    problems.push(message);
+    checks.push(`FAIL ${message}`);
+  }
+}
+
+async function openSection(page, section, viewport) {
+  const menuButton = page.locator('button[aria-label="Open navigation"]');
+  if (viewport.width < 980) {
+    await menuButton.click();
+    await page.locator("aside.sidebar.open").waitFor();
+  }
+  await page.locator("aside.sidebar nav button.nav-item", { hasText: section.label }).first().click();
+  await page.locator("main h1", { hasText: section.heading }).waitFor();
+  await page.waitForTimeout(250);
+}
+
+async function assertLayout(page, section, viewport) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(overflow <= 1, `${viewport.name}/${section.label}: no horizontal page overflow (overflow=${overflow}px)`);
+  const heading = await page.locator("main h1").innerText();
+  check(heading === section.heading, `${viewport.name}/${section.label}: heading "${heading}"`);
+}
+
+const browser = await chromium.launch({ headless: true });
+const pages = [];
+try {
+  for (const viewport of VIEWPORTS) {
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    pages.push(page);
+    page.on("pageerror", (error) => problems.push(`${viewport.name}: pageerror ${error.message}`));
+    page.on("console", (message) => {
+      if (message.type() === "error") problems.push(`${viewport.name}: console error ${message.text()}`);
+    });
+
+    await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.waitForSelector("text=Behavioral library");
+    const title = await page.title();
+    check(title.includes("Software Behavior Intelligence"), `${viewport.name}: document title "${title}"`);
+
+    for (const section of SECTIONS) {
+      await openSection(page, section, viewport);
+      await assertLayout(page, section, viewport);
+      if (section.id === "explorer") {
+        await page.waitForSelector("svg.graph");
+        await page.getByRole("tab", { name: "Graph", exact: true }).click();
+        await page.waitForSelector("svg.graph");
+      }
+      if (section.id === "verification") {
+        await page.waitForSelector("text=Metrics by tier");
+      }
+      if (section.id === "changes") {
+        await page.waitForSelector("text=Mutants detected");
+      }
+      if (section.id === "laboratory") {
+        await page.waitForSelector("text=Diagnostics & budget");
+      }
+      if (section.id === "demos") {
+        await page.waitForSelector("iframe.lab-frame");
+      }
+      const filename = viewport.name === "desktop" ? `el-ui-01-${section.id}.png` : `el-ui-01-${section.id}-${viewport.name}.png`;
+      await page.screenshot({ path: resolve(outputDir, filename), fullPage: true });
+      checks.push(`shot ${filename}`);
+    }
+    await context.close();
+  }
+
+  // Functional workflows on desktop.
+  const context = await browser.newContext({ viewport: { width: 1366, height: 1024 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => problems.push(`workflow: pageerror ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(`workflow: console error ${message.text()}`);
+  });
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=Behavioral library");
+
+  // Home -> capability card to Reconstruct
+  await page.getByRole("button", { name: /Behavior Explorer/ }).first().click();
+  await page.locator("main h1", { hasText: "Explore the behavioral model" }).waitFor();
+  check(true, "home capability card navigates to Behavior Explorer");
+
+  // Explorer: graph interaction, zoom, transitions filter and JSON view
+  await page.waitForSelector("svg.graph");
+  await page.locator("g.node").first().click();
+  await page.waitForSelector(".graph-detail");
+  check(await page.locator(".graph-detail").isVisible(), "explorer: selecting a graph node opens its transition detail");
+  const zoomBefore = await page.locator(".zoom-value").innerText();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  const zoomAfter = await page.locator(".zoom-value").innerText();
+  check(zoomBefore !== zoomAfter, `explorer: graph zoom changes (${zoomBefore} -> ${zoomAfter})`);
+  await page.getByRole("button", { name: "Clear focus" }).click();
+  await page.getByRole("tab", { name: "Transitions & evidence" }).click();
+  await page.getByLabel("Filter transitions").fill("zzz-no-match");
+  await page.waitForSelector("text=No transitions match the current filter");
+  await page.getByLabel("Filter transitions").fill("");
+  check((await page.locator("table.data tbody tr").count()) > 0, "explorer: transitions table renders rows");
+  await page.getByRole("tab", { name: "Raw JSON" }).click();
+  check(await page.locator("pre.json").first().isVisible(), "explorer: raw JSON view renders");
+  await page.getByRole("tab", { name: "Graph", exact: true }).click();
+
+  // Simulator: action script, deterministic trace, oracle comparison, live model badge
+  await openSection(page, SECTIONS[3], VIEWPORTS[0]);
+  await page.waitForSelector("button.action-btn");
+  await page.locator("button.action-btn").first().click();
+  await page.locator("button.action-btn").first().click();
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.waitForSelector("text=Predicted trace");
+  check(true, "simulator: deterministic prediction trace renders");
+  await page.getByRole("button", { name: "Compare with frozen oracle" }).click();
+  await page.waitForSelector("table.compare-table");
+  check(true, "simulator: predicted vs observed comparison renders");
+  await page.selectOption("#sim-model-select", "live-shopping-recovered");
+  await page.waitForSelector(".badge.live");
+  check(
+    (await page.locator("section.card").first().innerText()).includes("Live Gemini extraction"),
+    "simulator: recovered shopping model shows the live Gemini badge",
+  );
+  await page.screenshot({ path: resolve(outputDir, "el-ui-01-simulator-workflow.png"), fullPage: true });
+  checks.push("shot el-ui-01-simulator-workflow.png");
+
+  // Verification: switch to the live recovered shopping report
+  await openSection(page, SECTIONS[4], VIEWPORTS[0]);
+  await page.selectOption("#report-select", "reports/live/shopping.verify.json");
+  await page.waitForTimeout(200);
+  const verificationText = await page.locator("main").innerText();
+  check(verificationText.includes("185"), "verification: live recovered shopping report shows its 185-step denominator");
+  check(verificationText.includes("Live Gemini extraction"), "verification: live report carries its evidence badge");
+
+  // Change detection: three reports, correct labels, read-only behaviour
+  await openSection(page, SECTIONS[5], VIEWPORTS[0]);
+  const mutationOptions = await page.locator("#mutation-report-select option").allInnerTexts();
+  check(mutationOptions.length === 3, `change detection: three mutation reports listed (${mutationOptions.length})`);
+  check(mutationOptions.some((text) => text.includes("16/16 detected")), "change detection: synthetic 16/16 report listed");
+  check(mutationOptions.some((text) => text.includes("3/6 detected")), "change detection: live 3/6 report listed");
+  check(mutationOptions.some((text) => text.includes("0/8 detected")), "change detection: live 0/8 report listed");
+  await page.selectOption("#mutation-report-select", "reports/tip-calculator.mutations.json");
+  await page.waitForTimeout(200);
+  const tipText = await page.locator("main").innerText();
+  check(tipText.includes("3 / 6"), "change detection: live tip report displays 3 / 6");
+  check(tipText.includes("Live Gemini extraction"), "change detection: live tip report is labelled live Gemini");
+  check(tipText.includes("Synthetic reference") === false, "change detection: live tip report is not labelled synthetic");
+  await page.selectOption("#mutation-report-select", "reports/mutations.verify.json");
+  await page.waitForTimeout(200);
+  const syntheticText = await page.locator("main").innerText();
+  check(syntheticText.includes("16 / 16"), "change detection: synthetic report displays 16 / 16");
+  check(syntheticText.includes("Run selected (16)"), "change detection: synthetic report exposes the runnable mutants");
+
+  // Laboratory: diagnostics, budget and mutation summary
+  await openSection(page, SECTIONS[6], VIEWPORTS[0]);
+  const labText = await page.locator("main").innerText();
+  check(labText.includes("16 / 16 detected"), "laboratory: synthetic mutation summary is 16 / 16");
+  check(labText.includes("3 / 6 detected"), "laboratory: live tip mutation summary is 3 / 6");
+  check(labText.includes("0 / 8 detected"), "laboratory: live shopping mutation summary is 0 / 8");
+  check(labText.includes("Diagnostics & budget"), "laboratory: diagnostics and budget section present");
+  check(labText.includes("Generation usage"), "laboratory: generation usage table present");
+
+  // Reconstruct: upload warnings and empty state, without calling Gemini
+  await openSection(page, SECTIONS[1], VIEWPORTS[0]);
+  const reconstructText = await page.locator("main").innerText();
+  check(
+    reconstructText.includes("Generation budget exhausted") || reconstructText.includes("Gemini key missing"),
+    "reconstruct: upload blocker warning is shown when the runtime cannot extract",
+  );
+  check(reconstructText.includes("No extraction in this session"), "reconstruct: empty state shown before any upload");
+  check((await page.locator("#label").count()) === 1, "reconstruct: neutral label field present");
+  check((await page.locator("#consent").count()) === 1, "reconstruct: consent control present");
+
+  // Demos: embedded lab app responds
+  await openSection(page, SECTIONS[7], VIEWPORTS[0]);
+  const demoResponse = await page.request.get(`${baseUrl}/lab/shopping/index.html`);
+  check(demoResponse.status() === 200, `demos: embedded shopping app responds (${demoResponse.status()})`);
+  check((await page.locator("main").innerText()).includes("Model provenance"), "demos: model provenance panel present");
+
+  // Library API keeps four models and three labelled mutation reports
+  const libraryResponse = await page.request.get(`${baseUrl}/api/library`);
+  const library = await libraryResponse.json();
+  check(library.models.length === 4, `api: library returns four models (${library.models.length})`);
+  check(
+    library.reports.mutations.length === 3 &&
+      library.reports.mutations.filter((entry) => entry.extracted).every((entry) => entry.kind === "live-gemini"),
+    "api: mutation reports keep their evidence kind",
+  );
+
+  await context.close();
+} finally {
+  await browser.close();
+}
+
+console.log(checks.join("\n"));
+console.log(`\n${checks.length - problems.length}/${checks.length} checks passed`);
+if (problems.length > 0) {
+  console.error("Problems:");
+  for (const problem of problems) console.error(`  - ${problem}`);
+  process.exitCode = 1;
+}

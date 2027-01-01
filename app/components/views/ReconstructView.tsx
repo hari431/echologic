@@ -1,0 +1,253 @@
+import { useMemo, useRef, useState } from "react";
+import type { BudgetResponse, ExtractResponse } from "../../lib/types";
+import type { SectionId } from "../../lib/navigation";
+import { downloadJson, probeDurationMs, STATUS_LABELS } from "../../lib/client";
+import { Badge, Button, Card, EmptyState, LoadingState, SectionHead, WarningNote } from "../ui";
+import { Icon } from "../Icon";
+
+type Tone = "ok" | "warn" | "err";
+
+function resultTone(status: string): Tone {
+  if (status === "ok") return "ok";
+  if (["key-missing", "budget-exhausted", "consent-required", "rate-limited"].includes(status)) return "warn";
+  return "err";
+}
+
+export function ReconstructView({
+  status,
+  result,
+  onResult,
+  onNavigate,
+}: {
+  status: BudgetResponse | null;
+  result: ExtractResponse | null;
+  onResult: (result: ExtractResponse | null) => void;
+  onNavigate: (section: SectionId) => void;
+}) {
+  const [neutralLabel, setNeutralLabel] = useState("application-a-recording");
+  const [files, setFiles] = useState<File[]>([]);
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement | null>(null);
+  const totalBytes = useMemo(() => files.reduce((sum, file) => sum + file.size, 0), [files]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (files.length === 0) {
+      setRequestError("Choose at least one webm or mp4 recording.");
+      return;
+    }
+    if (!consent) {
+      setRequestError("Confirm you are authorized to record and upload this application.");
+      return;
+    }
+    setBusy(true);
+    setRequestError(null);
+    onResult(null);
+    try {
+      const durations = await Promise.all(files.map((file) => probeDurationMs(file)));
+      const form = new FormData();
+      form.set("neutralLabel", neutralLabel);
+      form.set("consent", "true");
+      form.set("durations", JSON.stringify(durations));
+      for (const file of files) form.append("recordings", file, file.name);
+      const response = await fetch("/api/extract", { method: "POST", body: form });
+      const payload = (await response.json()) as ExtractResponse;
+      onResult(payload);
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const keyMissing = status !== null && !status.geminiKeyConfigured;
+  const budgetExhausted = status !== null && status.budget.remaining <= 0;
+  const diagnostics = result?.diagnostics ?? [];
+
+  return (
+    <div className="grid">
+      <div className="stack">
+        <Card accent="violet">
+          <SectionHead title="Record or upload a recording" subtitle="One live Gemini extraction per authorized upload." />
+          <p className="note">
+            One or more authorized recordings (webm or mp4, up to 6 files, 100 MB each) of the same small application.
+            Only the videos and the neutral label are sent to Gemini. Cached output is never returned.
+          </p>
+          {keyMissing && (
+            <WarningNote title="Gemini key missing">
+              The server has no <code>GEMINI_API_KEY</code> configured. Uploads are rejected with <code>key-missing</code>{" "}
+              until a key is set in the server environment.
+            </WarningNote>
+          )}
+          {budgetExhausted && (
+            <WarningNote title="Generation budget exhausted">
+              {status?.budget.used} of {status?.budget.limit} generation requests are already used. A new live extraction
+              cannot run until the server budget is raised.
+            </WarningNote>
+          )}
+          <form onSubmit={submit}>
+            <div className="row">
+              <label className="field" htmlFor="label">
+                Neutral label (no customer or product names)
+              </label>
+              <input
+                id="label"
+                type="text"
+                value={neutralLabel}
+                onChange={(event) => setNeutralLabel(event.target.value)}
+                required
+                maxLength={60}
+              />
+            </div>
+            <div className="row">
+              <label className="field" htmlFor="files">
+                Recordings (webm or mp4, up to 6 files, 100 MB each)
+              </label>
+              <input
+                id="files"
+                ref={fileInput}
+                type="file"
+                accept="video/webm,video/mp4"
+                multiple
+                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 6))}
+              />
+              {files.length > 0 && (
+                <p className="note">
+                  {files.length} file{files.length === 1 ? "" : "s"}, {(totalBytes / (1024 * 1024)).toFixed(1)} MB total
+                </p>
+              )}
+            </div>
+            <div className="row checkline">
+              <input id="consent" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              <label htmlFor="consent">
+                I am authorized to record this application, and the recording contains no personal or confidential data. I
+                understand the free Gemini tier may use prompts to improve Google products.
+              </label>
+            </div>
+            <div className="button-row">
+              <Button type="submit" variant="primary" icon="upload" disabled={busy}>
+                {busy ? "Extracting with Gemini…" : "Upload and extract"}
+              </Button>
+              {status !== null && !budgetExhausted && (
+                <span className="note">
+                  {status.budget.remaining} of {status.budget.limit} generation requests remaining.
+                </span>
+              )}
+            </div>
+            {requestError !== null && <p className="badge err">{requestError}</p>}
+            {busy && (
+              <p className="progress-line" role="status">
+                <span className="spinner" aria-hidden="true" /> Sending recording(s) to Gemini and validating the returned
+                model. This can take up to 90 seconds.
+              </p>
+            )}
+          </form>
+        </Card>
+        <Card accent="blue">
+          <SectionHead title="How reconstruction works" />
+          <ol className="process-list">
+            <li>
+              <strong>Record</strong> an authorized application flow.
+            </li>
+            <li>
+              <strong>Extract</strong> a typed behavioral model from the video with live Gemini.
+            </li>
+            <li>
+              <strong>Compile</strong> deterministic checks and a stable digest.
+            </li>
+            <li>
+              <strong>Explore &amp; simulate</strong> the model in Behavior Explorer and Simulator.
+            </li>
+          </ol>
+        </Card>
+      </div>
+
+      <div className="stack">
+        <Card accent="teal">
+          <SectionHead title="Extraction result" subtitle="Response summary for this session." />
+          {busy && <LoadingState label="Waiting for Gemini and validating the returned model." title="Extraction in progress" />}
+          {!busy && result === null && requestError === null && (
+            <EmptyState title="No extraction in this session" icon="record">
+              Upload a recording to see the extraction status, compile digest and model export here. Detailed diagnostics
+              and usage statements are kept in Testing Laboratory.
+            </EmptyState>
+          )}
+          {!busy && requestError !== null && (
+            <div className="state-panel error" role="alert">
+              <span className="state-icon" aria-hidden="true">
+                <Icon name="alert" size={20} />
+              </span>
+              <div>
+                <strong>Upload failed</strong>
+                <p className="note">{requestError}</p>
+              </div>
+            </div>
+          )}
+          {!busy && result !== null && (
+            <div className="stack-tight">
+              <p className="result-head">
+                <Badge tone={resultTone(result.status)}>{STATUS_LABELS[result.status] ?? result.status}</Badge>
+                {result.code !== undefined && <code>{result.code}</code>}
+              </p>
+              {result.message !== undefined && <p className="note">{result.message}</p>}
+              <p className="usage-line">
+                Request <code>{result.requestId.slice(0, 8)}</code> · attempts {result.attempts} · repaired{" "}
+                {String(result.repaired ?? false)}
+                {result.compiledDigest !== undefined && (
+                  <>
+                    {" "}
+                    · compiled digest <code>{result.compiledDigest}</code>
+                  </>
+                )}
+              </p>
+              {diagnostics.length > 0 && (
+                <WarningNote title={`${diagnostics.length} diagnostic${diagnostics.length === 1 ? "" : "s"} reported`}>
+                  {diagnostics.filter((item) => item.severity === "error").length} error(s),{" "}
+                  {diagnostics.filter((item) => item.severity !== "error").length} warning(s). The full list is in Testing
+                  Laboratory → Diagnostics and budget.{" "}
+                  <button type="button" className="link-btn" onClick={() => onNavigate("laboratory")}>
+                    Open diagnostics
+                  </button>
+                </WarningNote>
+              )}
+              <div className="button-row">
+                {result.model !== undefined && (
+                  <Button variant="secondary" icon="download" onClick={() => downloadJson("echologic-extracted-model.json", result.model)}>
+                    Export model JSON
+                  </Button>
+                )}
+                <Button variant="ghost" icon="graph" onClick={() => onNavigate("explorer")}>
+                  Open Behavior Explorer
+                </Button>
+              </div>
+              {result.model === undefined && (
+                <EmptyState title="No model was returned" icon="alert">
+                  The upstream failure is reported above; no cached or synthetic model is substituted.
+                </EmptyState>
+              )}
+            </div>
+          )}
+        </Card>
+        <Card accent="amber">
+          <SectionHead title="States this panel reports" />
+          <ul className="state-list">
+            <li>
+              <Badge tone="neutral">Empty</Badge> no extraction in this session yet.
+            </li>
+            <li>
+              <Badge tone="info">Loading</Badge> upload progress while Gemini extracts and validates.
+            </li>
+            <li>
+              <Badge tone="err">Error</Badge> the exact upstream error code and message.
+            </li>
+            <li>
+              <Badge tone="warn">Blocked</Badge> quota or budget exhaustion is reported as a blocker, never simulated.
+            </li>
+          </ul>
+        </Card>
+      </div>
+    </div>
+  );
+}

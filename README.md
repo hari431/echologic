@@ -1,6 +1,7 @@
 # EchoLogic
 
-**Turn authorized screen recordings of software into executable, verifiable behavioral models.**
+**Software Behavior Intelligence — turn authorized screen recordings of software into executable,
+verifiable behavioral models.**
 
 EchoLogic takes recordings of a web application being used, asks Gemini to reconstruct what the
 application *does* from the pixels and on-screen text alone, compiles that reconstruction into a
@@ -9,8 +10,15 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-01, EL-02, EL-04, EL-06 and EL-08 complete; EL-03, EL-05 and EL-07 partial with one
-> valid live Gemini model.** 266 tests pass. The append-only usage ledger holds 14 generation
+> **Status: EL-01, EL-02, EL-04, EL-06, EL-08 and EL-UI-01 complete; EL-03, EL-05 and EL-07
+> partial with live extracted models.** 291 tests pass (266 baseline preserved + 25 UI regression
+> tests). EL-UI-01 rebranded the product as *Software Behavior Intelligence* with a responsive
+> sidebar (Home, Reconstruct, Behavior Explorer, Simulator, Verification, Change Detection,
+> Testing Laboratory, Explore Demos), centralized design tokens, reusable components and an
+> upgraded interactive graph; it restored the recovered shopping live model to the library (four
+> models: two synthetic references and two live Gemini extractions) and reconciled the mutation
+> labels (16/16 synthetic reference, 3/6 live tip model, 0/8 live recovered shopping model) with
+> zero Gemini generation requests — see [docs/EL-UI-01.md](docs/EL-UI-01.md). The append-only usage ledger holds 14 generation
 > records (13 historical + the single authorized EL-03-R04 attempt, which the free-tier provider
 > rejected with HTTP 503). EL-03-R04 added the revised 6-recording/41-action tip-calculator set
 > (2.2 s dwell, visible cursor, every preset/input/split/people control), reviewed prompt v3,
@@ -54,21 +62,26 @@ Video → Gemini extraction → Typed behavioral model → Deterministic compile
    predicted-but-unseen branches and one-line application mutants are executed against a
    ground-truth oracle written independently of both the demo application source and Gemini.
 
-The integrated **Testing Laboratory** ships two isolated demo applications (shopping checkout and
-booking wizard), unseen test scenarios, mutation testing and benchmarks in the same application.
+The product UI is a responsive eight-section workspace — Home, Reconstruct, Behavior Explorer,
+Simulator, Verification, Change Detection, Testing Laboratory and Explore Demos — built from
+centralized design tokens and reusable components. The **Testing Laboratory** section ships two
+isolated demo applications (shopping checkout and booking wizard), unseen test scenarios, mutation
+testing, benchmarks and extraction diagnostics in the same application.
 
 ## Quick start (EL-01 core)
 
 ```bash
 npm ci            # pinned dependencies from package-lock.json
-npm test          # 261 tests: core, EL-02 oracle/apps, EL-03 extraction reliability, env loader, durable budget, escape normalization and pipeline, EL-04 hardening, EL-05 harness, EL-06 mutations
+npm test          # 291 tests: core, EL-02 oracle/apps, EL-03 extraction reliability, env loader, durable budget, escape normalization and pipeline, EL-04 hardening, EL-05 harness, EL-06 mutations, EL-UI-01 UI regression
 npm run build     # strict TypeScript build to dist/
 npm run demo      # compile + simulate the booking fixture twice; digests must be identical
 npm run lab:serve # demo apps at http://127.0.0.1:4317/shopping/ and /booking/
 npm run lab:verify # Playwright: 42 scenarios / 408 steps against the live apps
 npm run lab:record # record the 11 recording-tier scenarios to neutral webm files + manifest
-npm run web:build  # Next.js Testing Laboratory (UI + /api/extract, /api/status, /api/library, /api/simulate, /api/scenario, /api/mutations/run + /lab/*)
-npm run web:start  # serve the lab UI on http://127.0.0.1:3117
+npm run web:build  # Next.js product UI (eight sections + /api/extract, /api/status, /api/library, /api/simulate, /api/scenario, /api/mutations/run + /lab/*)
+npm run web:start  # serve the UI on http://127.0.0.1:3117
+npm run web:screenshot # desktop screenshots of every section to docs/screenshots/
+node tools/web/verify-ui.mjs http://127.0.0.1:3117 # browser verification of all sections, workflows and responsive layouts
 ```
 
 Other commands:
@@ -114,6 +127,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) | EL-03-R03: durable cross-process budget, offline shopping recovery, extraction quality vs E02, corrected benchmark audit |
 | [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md) | EL-03-R04: reference gap analysis, revised recordings/manifest, prompt v3 review, durable budget verification, one authorized request (503), comparative analysis |
 | [docs/EL-08-LABORATORY-UI.md](docs/EL-08-LABORATORY-UI.md) | EL-08 record: unified Testing Laboratory UI, API routes, evidence labels, screenshots and verification |
+| [docs/EL-UI-01.md](docs/EL-UI-01.md) | EL-UI-01 record: Software Behavior Intelligence branding, responsive sidebar and eight sections, design tokens, reusable components, interactive graph, library/mutation label reconciliation, UI regression tests and responsive screenshots |
 
 ## Project status
 
@@ -128,6 +142,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | EL-06 Mutation laboratory | **Complete (offline); actual-model target missed** | 16 demo mutants detected 16/16 by synthetic reference models. Third-party tip suite with actual Gemini model: 3/6 (50%). Recovered shopping model: 0/8 detected, 8 inconclusive. Inconclusives included |
 | EL-07 Third-party validation | **Partial** | MIT Hasalawa/tip-calculator vendored and recorded (3 recordings), 10 scenarios / 34 oracle steps verified; live Gemini extraction succeeded and compiled; corrected step accuracy 10/34 (29.4%); 1 predicted branch confirmed live; mutation 3/6 |
 | EL-08 Unified Laboratory UI | **Complete (live-verified with extracted model)** | Eight-tab Testing Laboratory: upload, model graph/inspector, simulator, comparison, conformance, mutation lab, benchmarks, demo apps; actual Gemini-extracted tip model visible and executable; screenshots captured with no browser errors |
+| EL-UI-01 Product UI transformation | **Complete** | "Software Behavior Intelligence" branding, responsive sidebar with the eight product sections, centralized design tokens and reusable components, capability-focused homepage, upgraded interactive graph, library reconciled to 4 models (2 synthetic + 2 live Gemini) and mutation labels corrected (16/16 synthetic · 3/6 live tip · 0/8 live recovered shopping); 291 tests pass, browser verification 108/108, desktop/tablet/mobile screenshots, zero Gemini requests — see [docs/EL-UI-01.md](docs/EL-UI-01.md) |
 | EL-09 Hardening, deployment, submission | Not started | Deployment, demo video, submission pack |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,

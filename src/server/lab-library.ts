@@ -19,9 +19,19 @@ export type LabModelSummary = {
   model: unknown;
 };
 
+export type LabReportEntry = {
+  source: string;
+  kind: ModelSourceKind;
+  extracted: boolean;
+  label: string;
+  report: unknown;
+};
+
+export type LabMutationEntry = LabReportEntry & { runnable: boolean };
+
 export type LabReports = {
-  conformance: Array<{ source: string; kind: ModelSourceKind; extracted: boolean; label: string; report: unknown }>;
-  mutations: { source: string; extracted: boolean; label: string; report: unknown } | null;
+  conformance: LabReportEntry[];
+  mutations: LabMutationEntry[];
 };
 
 export type DemoApp = { id: string; name: string; href: string; note: string };
@@ -94,6 +104,15 @@ export function listModels(): LabModelSummary[] {
       resolve(root, "fixtures/reference/booking.model.json"),
     ),
     summarizeModel(
+      "live-shopping-recovered",
+      "Shopper's Corner — live Gemini extraction (recovered offline)",
+      "shopping",
+      "live-gemini",
+      true,
+      "Live Gemini extraction recovered offline from the preserved request #12 response",
+      resolve(root, "fixtures/extract/shopping.live.json"),
+    ),
+    summarizeModel(
       "tip-calculator-extracted",
       "Tip Calculator — live Gemini extraction",
       "tip-calculator",
@@ -122,6 +141,16 @@ export function loadReports(): LabReports {
       });
     }
   }
+  const liveShoppingReport = readJson(resolve(root, "reports/live/shopping.verify.json"));
+  if (liveShoppingReport !== null) {
+    conformance.push({
+      source: "reports/live/shopping.verify.json",
+      kind: "live-gemini",
+      extracted: true,
+      label: "Live Gemini extraction (recovered offline) — shopping conformance",
+      report: liveShoppingReport,
+    });
+  }
   const liveReport = readJson(resolve(root, "reports/tip-calculator.verify.json"));
   if (liveReport !== null) {
     conformance.push({
@@ -132,23 +161,40 @@ export function loadReports(): LabReports {
       report: liveReport,
     });
   }
-  const mutationsReport = readJson(resolve(root, "reports/mutations.verify.json"));
-  const tipMutationsReport = readJson(resolve(root, "reports/tip-calculator.mutations.json"));
-  const mutations = tipMutationsReport !== null
-    ? {
-        source: "reports/tip-calculator.mutations.json",
-        extracted: true,
-        label: "Mutation lab — live Gemini extracted tip-calculator model (third-party)",
-        report: tipMutationsReport,
-      }
-    : mutationsReport === null
-      ? null
-      : {
-          source: "reports/mutations.verify.json",
-          extracted: false,
-          label: "Mutation lab — synthetic reference models (not Gemini accuracy)",
-          report: mutationsReport,
-        };
+  const mutations: LabMutationEntry[] = [];
+  const syntheticMutations = readJson(resolve(root, "reports/mutations.verify.json"));
+  if (syntheticMutations !== null) {
+    mutations.push({
+      source: "reports/mutations.verify.json",
+      kind: "synthetic-reference",
+      extracted: false,
+      label: "Mutation lab — synthetic reference demo models (not a Gemini accuracy claim)",
+      runnable: true,
+      report: syntheticMutations,
+    });
+  }
+  const shoppingMutations = readJson(resolve(root, "reports/mutations.shopping-live.json"));
+  if (shoppingMutations !== null) {
+    mutations.push({
+      source: "reports/mutations.shopping-live.json",
+      kind: "live-gemini",
+      extracted: true,
+      label: "Mutation lab — live Gemini recovered shopping model",
+      runnable: false,
+      report: shoppingMutations,
+    });
+  }
+  const tipMutations = readJson(resolve(root, "reports/tip-calculator.mutations.json"));
+  if (tipMutations !== null) {
+    mutations.push({
+      source: "reports/tip-calculator.mutations.json",
+      kind: "live-gemini",
+      extracted: true,
+      label: "Mutation lab — live Gemini tip-calculator model (third-party)",
+      runnable: false,
+      report: tipMutations,
+    });
+  }
   return { conformance, mutations };
 }
 

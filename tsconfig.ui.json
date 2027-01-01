@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.next.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "types": ["node"]
+  },
+  "include": ["app", "tests/ui.regression.test.tsx", "tests/helpers.ts", "next-env.d.ts"]
+}

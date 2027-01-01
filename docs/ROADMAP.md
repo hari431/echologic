@@ -259,6 +259,23 @@ for an extracted model because EL-03 live extraction is blocked.
   keyboard-accessible.
 - **Demo contribution:** the 60-second story — record in, verified model out.
 
+### EL-UI-01 — Product UI transformation
+**Status: complete (2027-01-01) — “Software Behavior Intelligence” branding, responsive sidebar with eight sections (Home, Reconstruct, Behavior Explorer, Simulator, Verification, Change Detection, Testing Laboratory, Explore Demos), centralized design tokens and reusable components, capability-focused homepage, upgraded interactive graph; library reconciled to 4 models (2 synthetic references + 2 live Gemini extractions) and mutation labels corrected (16/16 synthetic · 3/6 live tip · 0/8 live recovered shopping); 291 tests (266 baseline preserved + 25 UI regression), typecheck/build/web build pass, browser verification 108/108, desktop/tablet/mobile screenshots, zero Gemini generation requests — see [EL-UI-01.md](EL-UI-01.md).**
+
+**Goal:** a bright, professional product surface that shows software behavior intelligence at a
+glance while preserving every existing capability and honest evidence label.
+
+- Visual system per the provided static reference: violet/blue/teal/amber accents, rounded cards,
+  responsive sidebar, subtle motion with reduced-motion support, keyboard-accessible controls.
+- Move technical diagnostics and generation budget details into Testing Laboratory while retaining
+  the necessary upload warnings in Reconstruct.
+- Reconcile the recovered shopping model and the mutation evidence labels in the library API; never
+  present synthetic reference results as Gemini accuracy or vice versa.
+- **Acceptance:** all eight sections render and work at desktop, tablet and mobile widths; existing
+  workflows (upload form, graph inspection, simulation, oracle comparison, verification reports,
+  change detection, laboratory, demos) behave as before; no hardcoded metrics; no console errors.
+- **Demo contribution:** the judge-facing product shell and navigation.
+
 ### EL-09 — Hardening, deployment, submission pack
 **Goal:** submit.
 
