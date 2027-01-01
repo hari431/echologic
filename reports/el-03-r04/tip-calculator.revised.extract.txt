@@ -1,0 +1,34 @@
+status: extraction-failed
+code: GEMINI_UNAVAILABLE
+message: {"error":{"code":503,"message":"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.","status":"UNAVAILABLE"}}
+request: 63992a08-cc42-4e8b-9b83-f6d6e2da6083
+attempts: 1, repaired: false
+budget: 14/14 used (0 remaining)
+usage:
+  extract attempt=0 ok=false latencyMs=1880 tokens=? error=GEMINI_UNAVAILABLE
+{
+  "status": "extraction-failed",
+  "requestId": "63992a08-cc42-4e8b-9b83-f6d6e2da6083",
+  "diagnostics": [],
+  "attempts": 1,
+  "usage": [
+    {
+      "requestId": "63992a08-cc42-4e8b-9b83-f6d6e2da6083",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T14:49:10.281Z",
+      "latencyMs": 1880,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
+    }
+  ],
+  "budget": {
+    "limit": 14,
+    "used": 14,
+    "remaining": 0
+  },
+  "code": "GEMINI_UNAVAILABLE",
+  "message": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+}
