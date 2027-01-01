@@ -1,9 +1,11 @@
 # EL-05 — Offline Verification Harness and Conformance Ledger
 
-**Status: harness implemented and offline-validated; full conformance metrics await an extracted
-model.** EL-03 live extraction is blocked by the missing `GEMINI_API_KEY`, so no model extracted
-from video exists yet. The harness is complete, tested against deliberately valid and broken models,
-and ready to score an extracted artifact with no additional Gemini call.
+**Status: harness implemented and offline-validated on a clearly labelled reference model; no
+Gemini-extracted model exists.** Phase A live extraction did not produce a valid model within the
+six-request budget (see [EL-03-EXTRACTION.md](EL-03-EXTRACTION.md)), so the conformance numbers
+below come from hand-authored **offline synthetic reference models**
+(`fixtures/reference/*.model.json`, `geminiModel: "offline-synthetic-reference"`) and are not
+reported as Gemini extraction accuracy.
 
 ## 1. What exists
 
@@ -59,3 +61,31 @@ npm run verify -- --model fixtures/extract/booking.model.json --app booking --ou
 
 - Mutation testing (EL-06) and third-party validation (EL-07) are out of scope.
 - The frozen ground truth (`fixtures/lab/expected`, `fixtures/lab/frozen.json`) was not modified.
+
+
+## 5. Reference-model conformance run (synthetic, not Gemini extraction)
+
+```bash
+node dist/cli/main.js verify --model fixtures/reference/shopping.model.json --app shopping --out reports/reference-shopping.verify.json
+node dist/cli/main.js verify --model fixtures/reference/booking.model.json --app booking --out reports/reference-booking.verify.json
+```
+
+| App | Tier | Scenarios | Steps | Compared | Screen matched | Message matched | Value matched | Step-perfect | Flows perfect |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| shopping | recording | 6 | 39 | 39 | 39 | 39/39 | 39/39 | 39 | 6 |
+| shopping | heldout | 6 | 61 | 61 | 61 | 60/61 | 49/61 | 49 | 4 |
+| shopping | unseen | 4 | 42 | 42 | 42 | 42/42 | 42/42 | 42 | 4 |
+| shopping | boundary | 7 | 43 | 43 | 43 | 43/43 | 43/43 | 43 | 7 |
+| booking | recording | 5 | 52 | 47 | 47 | 47/47 | 47/47 | 47 | 4 |
+| booking | heldout | 5 | 72 | 72 | 72 | 71/72 | 65/72 | 65 | 4 |
+| booking | unseen | 4 | 41 | 41 | 39 | 37/39 | 24/39 | 24 | 1 |
+| booking | boundary | 5 | 58 | 58 | 58 | 57/58 | 58/58 | 57 | 4 |
+
+Ledgers: shopping confirmed 26 / refuted 7 / unexplored 20 / unsupported 0; booking confirmed 19 /
+refuted 11 / unexplored 6 / unsupported 0. Refutations are reference-model gaps (auto coupon
+withdrawal, add-on removal on service change, reset flows), not harness problems. The harness now
+disambiguates repeated labels such as "Continue" by expected screen state; remaining ambiguity is
+reported, never guessed. Report digests are in the two JSON files.
+
+**Interpretation:** these results validate the verification harness, alignment, ledger honesty and
+report reproducibility. They are **not** extraction-quality metrics.

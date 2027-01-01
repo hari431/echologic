@@ -137,7 +137,7 @@ type Resolution =
   | { kind: "ambiguous"; candidates: string[] }
   | { kind: "missing"; reason: string };
 
-function resolveAction(compiled: CompiledModel, alignment: AppAlignment, key: string): Resolution {
+function resolveAction(compiled: CompiledModel, alignment: AppAlignment, key: string, expectedScreenState: string | null = null): Resolution {
   const aliases = (alignment.actionAliases[key] ?? []).map(normalizeLabel);
   if (aliases.length === 0) return { kind: "missing", reason: "no alias is defined for this scenario action" };
   const exact: string[] = [];
@@ -147,7 +147,14 @@ function resolveAction(compiled: CompiledModel, alignment: AppAlignment, key: st
     if (aliases.includes(label)) exact.push(action.id);
     else if (aliases.some((alias) => alias !== "" && (label.includes(alias) || alias.includes(label)))) partial.push(action.id);
   }
-  const candidates = exact.length > 0 ? exact : partial;
+  let candidates = exact.length > 0 ? exact : partial;
+  if (candidates.length > 1 && expectedScreenState !== null) {
+    const byScreen = candidates.filter((actionId) => {
+      const action = compiled.actions.find((entry) => entry.id === actionId);
+      return action !== undefined && screenStateOf(compiled, alignment, action.screenId) === expectedScreenState;
+    });
+    if (byScreen.length > 0) candidates = byScreen;
+  }
   if (candidates.length === 1) return { kind: "resolved", actionId: candidates[0] as string };
   if (candidates.length > 1) return { kind: "ambiguous", candidates };
   return { kind: "missing", reason: "no model action label matches the scenario step aliases" };
@@ -248,7 +255,8 @@ export function verifyModel(input: VerifyInput): VerificationReport {
       let stopReason: string | null = null;
       for (const [stepIndex, step] of scenario.steps.entries()) {
         const key = stepKey(input.app, step);
-        const resolution = resolveAction(compiled, input.alignment, key);
+        const previousExpected = stepIndex === 0 ? null : (expectedSteps[stepIndex - 1]?.screen ?? expectedSteps[stepIndex - 1]?.step ?? null);
+        const resolution = resolveAction(compiled, input.alignment, key, previousExpected);
         if (resolution.kind === "missing") {
           alignment.missing.push({ scenarioId: scenario.id, stepIndex, key, reason: resolution.reason });
           stopReason = "missing";

@@ -1,0 +1,1062 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "reference-booking",
+    "modelId": "reference-booking-v1",
+    "recordings": [
+      {
+        "recordingId": "rec-reference-01",
+        "durationMs": 60000
+      }
+    ]
+  },
+  "initialScreen": "service",
+  "screens": [
+    {
+      "id": "service",
+      "title": "Choose your service",
+      "kind": "form",
+      "elements": []
+    },
+    {
+      "id": "options",
+      "title": "Options",
+      "kind": "form",
+      "elements": []
+    },
+    {
+      "id": "details",
+      "title": "Your details",
+      "kind": "form",
+      "elements": []
+    },
+    {
+      "id": "review",
+      "title": "Review booking",
+      "kind": "review",
+      "elements": []
+    },
+    {
+      "id": "confirmation",
+      "title": "Booking confirmed",
+      "kind": "confirm",
+      "elements": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "act-service-deep-tissue",
+      "screenId": "service",
+      "kind": "click",
+      "label": "Deep Tissue Massage"
+    },
+    {
+      "id": "act-service-express",
+      "screenId": "service",
+      "kind": "click",
+      "label": "Express Massage"
+    },
+    {
+      "id": "act-service-facial",
+      "screenId": "service",
+      "kind": "click",
+      "label": "Radiance Facial"
+    },
+    {
+      "id": "act-continue",
+      "screenId": "service",
+      "kind": "click",
+      "label": "Continue"
+    },
+    {
+      "id": "act-continue-options",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Continue"
+    },
+    {
+      "id": "act-addon-aromatherapy",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Aromatherapy Oils"
+    },
+    {
+      "id": "act-addon-hotstones",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Hot Stone Therapy"
+    },
+    {
+      "id": "act-addon-scalp",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Scalp Renewal"
+    },
+    {
+      "id": "act-day-weekday",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Weekday"
+    },
+    {
+      "id": "act-day-saturday",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Saturday"
+    },
+    {
+      "id": "act-promo-input",
+      "screenId": "options",
+      "kind": "input",
+      "label": "Promo code",
+      "variable": "promoInput",
+      "inputType": "string"
+    },
+    {
+      "id": "act-apply-promo",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Apply"
+    },
+    {
+      "id": "act-remove-promo",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Remove"
+    },
+    {
+      "id": "act-back-options",
+      "screenId": "options",
+      "kind": "click",
+      "label": "Back"
+    },
+    {
+      "id": "act-back-details",
+      "screenId": "details",
+      "kind": "click",
+      "label": "Back"
+    },
+    {
+      "id": "act-back-review",
+      "screenId": "review",
+      "kind": "click",
+      "label": "Back"
+    },
+    {
+      "id": "act-field-fullName",
+      "screenId": "details",
+      "kind": "input",
+      "label": "Full name",
+      "variable": "fullName",
+      "inputType": "string"
+    },
+    {
+      "id": "act-field-email",
+      "screenId": "details",
+      "kind": "input",
+      "label": "Email",
+      "variable": "email",
+      "inputType": "string"
+    },
+    {
+      "id": "act-field-phone",
+      "screenId": "details",
+      "kind": "input",
+      "label": "Phone",
+      "variable": "phone",
+      "inputType": "string"
+    },
+    {
+      "id": "act-field-notes",
+      "screenId": "details",
+      "kind": "input",
+      "label": "Notes",
+      "variable": "notes",
+      "inputType": "string"
+    },
+    {
+      "id": "act-continue-review",
+      "screenId": "details",
+      "kind": "click",
+      "label": "Continue"
+    },
+    {
+      "id": "act-confirm",
+      "screenId": "review",
+      "kind": "click",
+      "label": "Confirm booking"
+    },
+    {
+      "id": "act-reset",
+      "screenId": "service",
+      "kind": "click",
+      "label": "Reset demo"
+    }
+  ],
+  "variables": [
+    {
+      "name": "service",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "has_aromatherapy",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "name": "has_hotstones",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "name": "has_scalp",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "name": "day",
+      "type": "string",
+      "initial": "weekday"
+    },
+    {
+      "name": "promoInput",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "appliedPromo",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "fullName",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "notes",
+      "type": "string",
+      "initial": ""
+    }
+  ],
+  "derived": [
+    {
+      "name": "serviceBase",
+      "expr": "service == \"deep-tissue\" ? 9500 : (service == \"express\" ? 5500 : (service == \"facial\" ? 7000 : 0))"
+    },
+    {
+      "name": "addonsTotalCents",
+      "expr": "(has_aromatherapy ? 1200 : 0) + (has_hotstones ? 1800 : 0) + (has_scalp ? 1500 : 0)"
+    },
+    {
+      "name": "addonCount",
+      "expr": "(has_aromatherapy ? 1 : 0) + (has_hotstones ? 1 : 0) + (has_scalp ? 1 : 0)"
+    },
+    {
+      "name": "surchargeCents",
+      "expr": "day == \"saturday\" && service != \"\" ? roundHalfUp(serviceBase * 15, 100) : 0"
+    },
+    {
+      "name": "preDiscountCents",
+      "expr": "serviceBase + addonsTotalCents + surchargeCents"
+    },
+    {
+      "name": "discountCents",
+      "expr": "appliedPromo == \"WELCOME15\" ? (roundHalfUp(serviceBase * 15, 100) > 1200 ? 1200 : roundHalfUp(serviceBase * 15, 100)) : (appliedPromo == \"STUDENT20\" ? (roundHalfUp(serviceBase * 20, 100) > 1500 ? 1500 : roundHalfUp(serviceBase * 20, 100)) : (appliedPromo == \"ADDON5\" ? 500 : 0))"
+    },
+    {
+      "name": "discountedCents",
+      "expr": "preDiscountCents - discountCents"
+    },
+    {
+      "name": "taxCents",
+      "expr": "roundHalfUp(discountedCents * 825, 10000)"
+    },
+    {
+      "name": "totalCents",
+      "expr": "discountedCents + taxCents"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr-service-deep-tissue",
+      "from": "service",
+      "actionId": "act-service-deep-tissue",
+      "guards": [],
+      "to": "service",
+      "effects": [
+        {
+          "target": "service",
+          "expr": "\"deep-tissue\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5500,
+        "tEndMs": 5580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-service-express",
+      "from": "service",
+      "actionId": "act-service-express",
+      "guards": [],
+      "to": "service",
+      "effects": [
+        {
+          "target": "service",
+          "expr": "\"express\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5600,
+        "tEndMs": 5680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-service-facial",
+      "from": "service",
+      "actionId": "act-service-facial",
+      "guards": [],
+      "to": "service",
+      "effects": [
+        {
+          "target": "service",
+          "expr": "\"facial\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5700,
+        "tEndMs": 5780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-continue-service-none",
+      "from": "service",
+      "actionId": "act-continue",
+      "guards": [
+        "service == \"\""
+      ],
+      "to": "service",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Choose a service to continue."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5800,
+        "tEndMs": 5880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-continue-service",
+      "from": "service",
+      "actionId": "act-continue",
+      "guards": [
+        "service != \"\""
+      ],
+      "to": "options",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5900,
+        "tEndMs": 5980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-continue-options",
+      "from": "options",
+      "actionId": "act-continue-options",
+      "guards": [],
+      "to": "details",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6000,
+        "tEndMs": 6080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-addon-aromatherapy",
+      "from": "options",
+      "actionId": "act-addon-aromatherapy",
+      "guards": [],
+      "to": "options",
+      "effects": [
+        {
+          "target": "has_aromatherapy",
+          "expr": "has_aromatherapy ? false : true"
+        }
+      ],
+      "message": null,
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6100,
+        "tEndMs": 6180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-addon-hotstones",
+      "from": "options",
+      "actionId": "act-addon-hotstones",
+      "guards": [],
+      "to": "options",
+      "effects": [
+        {
+          "target": "has_hotstones",
+          "expr": "has_hotstones ? false : true"
+        }
+      ],
+      "message": null,
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6200,
+        "tEndMs": 6280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-addon-scalp",
+      "from": "options",
+      "actionId": "act-addon-scalp",
+      "guards": [],
+      "to": "options",
+      "effects": [
+        {
+          "target": "has_scalp",
+          "expr": "has_scalp ? false : true"
+        }
+      ],
+      "message": null,
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6300,
+        "tEndMs": 6380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-day-weekday",
+      "from": "options",
+      "actionId": "act-day-weekday",
+      "guards": [],
+      "to": "options",
+      "effects": [
+        {
+          "target": "day",
+          "expr": "\"weekday\""
+        }
+      ],
+      "message": null,
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6400,
+        "tEndMs": 6480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-day-saturday",
+      "from": "options",
+      "actionId": "act-day-saturday",
+      "guards": [],
+      "to": "options",
+      "effects": [
+        {
+          "target": "day",
+          "expr": "\"saturday\""
+        }
+      ],
+      "message": null,
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6500,
+        "tEndMs": 6580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-input",
+      "from": "options",
+      "actionId": "act-promo-input",
+      "guards": [],
+      "to": "options",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6600,
+        "tEndMs": 6680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-empty",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "len(promoInput) == 0"
+      ],
+      "to": "options",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter a promo code."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6700,
+        "tEndMs": 6780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-unknown",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput != \"WELCOME15\" && promoInput != \"STUDENT20\" && promoInput != \"ADDON5\""
+      ],
+      "to": "options",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "That promo code is not recognised."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6800,
+        "tEndMs": 6880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-w15-min",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"WELCOME15\" && serviceBase < 6000"
+      ],
+      "to": "options",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "WELCOME15 requires a service priced at $60.00 or more."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 6900,
+        "tEndMs": 6980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-w15-ok",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"WELCOME15\" && serviceBase >= 6000"
+      ],
+      "to": "options",
+      "effects": [
+        {
+          "target": "appliedPromo",
+          "expr": "\"WELCOME15\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Promo WELCOME15 applied."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7000,
+        "tEndMs": 7080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-s20-day",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"STUDENT20\" && day != \"weekday\""
+      ],
+      "to": "options",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "STUDENT20 is only available on weekdays."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7100,
+        "tEndMs": 7180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-s20-min",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"STUDENT20\" && day == \"weekday\" && serviceBase < 6000"
+      ],
+      "to": "options",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "STUDENT20 requires a service priced at $60.00 or more."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7200,
+        "tEndMs": 7280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-s20-ok",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"STUDENT20\" && day == \"weekday\" && serviceBase >= 6000"
+      ],
+      "to": "options",
+      "effects": [
+        {
+          "target": "appliedPromo",
+          "expr": "\"STUDENT20\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Promo STUDENT20 applied."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7300,
+        "tEndMs": 7380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-addon5-min",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"ADDON5\" && addonCount < 2"
+      ],
+      "to": "options",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "ADDON5 requires at least two add-ons."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7400,
+        "tEndMs": 7480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-addon5-ok",
+      "from": "options",
+      "actionId": "act-apply-promo",
+      "guards": [
+        "promoInput == \"ADDON5\" && addonCount >= 2"
+      ],
+      "to": "options",
+      "effects": [
+        {
+          "target": "appliedPromo",
+          "expr": "\"ADDON5\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Promo ADDON5 applied."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7500,
+        "tEndMs": 7580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-remove-promo",
+      "from": "options",
+      "actionId": "act-remove-promo",
+      "guards": [],
+      "to": "options",
+      "effects": [
+        {
+          "target": "appliedPromo",
+          "expr": "\"\""
+        },
+        {
+          "target": "promoInput",
+          "expr": "\"\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Promo removed."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7600,
+        "tEndMs": 7680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-back-options",
+      "from": "options",
+      "actionId": "act-back-options",
+      "guards": [],
+      "to": "service",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7700,
+        "tEndMs": 7780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-back-details",
+      "from": "details",
+      "actionId": "act-back-details",
+      "guards": [],
+      "to": "options",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7800,
+        "tEndMs": 7880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-back-review",
+      "from": "review",
+      "actionId": "act-back-review",
+      "guards": [],
+      "to": "details",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 7900,
+        "tEndMs": 7980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-fullName",
+      "from": "details",
+      "actionId": "act-field-fullName",
+      "guards": [],
+      "to": "details",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8000,
+        "tEndMs": 8080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-email",
+      "from": "details",
+      "actionId": "act-field-email",
+      "guards": [],
+      "to": "details",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8100,
+        "tEndMs": 8180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-phone",
+      "from": "details",
+      "actionId": "act-field-phone",
+      "guards": [],
+      "to": "details",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8200,
+        "tEndMs": 8280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-notes",
+      "from": "details",
+      "actionId": "act-field-notes",
+      "guards": [],
+      "to": "details",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8300,
+        "tEndMs": 8380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-details-name",
+      "from": "details",
+      "actionId": "act-continue-review",
+      "guards": [
+        "len(fullName) < 2"
+      ],
+      "to": "details",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter your full name."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8400,
+        "tEndMs": 8480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-details-email",
+      "from": "details",
+      "actionId": "act-continue-review",
+      "guards": [
+        "len(fullName) >= 2 && !matches(email, \"^[^@]+@[^@]+\\\\.[A-Za-z]{2,}$\")"
+      ],
+      "to": "details",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter a valid email address."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8500,
+        "tEndMs": 8580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-details-phone",
+      "from": "details",
+      "actionId": "act-continue-review",
+      "guards": [
+        "len(fullName) >= 2 && matches(email, \"^[^@]+@[^@]+\\\\.[A-Za-z]{2,}$\") && !matches(phone, \"^[0-9]{10}$\")"
+      ],
+      "to": "details",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter a 10-digit phone number."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8600,
+        "tEndMs": 8680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-details-notes",
+      "from": "details",
+      "actionId": "act-continue-review",
+      "guards": [
+        "len(fullName) >= 2 && matches(email, \"^[^@]+@[^@]+\\\\.[A-Za-z]{2,}$\") && matches(phone, \"^[0-9]{10}$\") && len(notes) > 120"
+      ],
+      "to": "details",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Notes must be 120 characters or fewer."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8700,
+        "tEndMs": 8780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-details-ok",
+      "from": "details",
+      "actionId": "act-continue-review",
+      "guards": [
+        "len(fullName) >= 2 && matches(email, \"^[^@]+@[^@]+\\\\.[A-Za-z]{2,}$\") && matches(phone, \"^[0-9]{10}$\") && len(notes) <= 120"
+      ],
+      "to": "review",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8800,
+        "tEndMs": 8880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-confirm",
+      "from": "review",
+      "actionId": "act-confirm",
+      "guards": [],
+      "to": "confirmation",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 8900,
+        "tEndMs": 8980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-reset",
+      "from": "service",
+      "actionId": "act-reset",
+      "guards": [],
+      "to": "service",
+      "effects": [
+        {
+          "target": "service",
+          "expr": "\"\""
+        },
+        {
+          "target": "has_aromatherapy",
+          "expr": "false"
+        },
+        {
+          "target": "has_hotstones",
+          "expr": "false"
+        },
+        {
+          "target": "has_scalp",
+          "expr": "false"
+        },
+        {
+          "target": "day",
+          "expr": "\"weekday\""
+        },
+        {
+          "target": "promoInput",
+          "expr": "\"\""
+        },
+        {
+          "target": "appliedPromo",
+          "expr": "\"\""
+        },
+        {
+          "target": "fullName",
+          "expr": "\"\""
+        },
+        {
+          "target": "email",
+          "expr": "\"\""
+        },
+        {
+          "target": "phone",
+          "expr": "\"\""
+        },
+        {
+          "target": "notes",
+          "expr": "\"\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 9000,
+        "tEndMs": 9080
+      },
+      "status": "observed"
+    }
+  ],
+  "unsupported": [],
+  "branchHypotheses": [],
+  "meta": {
+    "extractedAt": "2027-01-01T00:00:00.000Z",
+    "geminiModel": "offline-synthetic-reference",
+    "promptVersion": "el06-reference-v1"
+  }
+}

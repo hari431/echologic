@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "app": "shopping",
+  "modelId": "reference-shopping-v1",
+  "compiledDigest": "7d93af238a96293a7b49d16ecf4072a2d77d7b7c1f68778b9157dee87ade6f6d",
+  "sourceModelDigest": "efd0bd1ef908eb10a8b15dcd6ffc6b4af7be5cfccb94a5be1bf0217111fa31da",
+  "promptVersion": "el06-reference-v1",
+  "tiers": {
+    "recording": {
+      "scenarios": 6,
+      "steps": 39,
+      "comparedSteps": 39,
+      "screenMatched": 39,
+      "messageCompared": 39,
+      "messageMatched": 39,
+      "valuesChecked": 39,
+      "valuesMatched": 39,
+      "stepPerfect": 39,
+      "stepPerfectScenarios": 6,
+      "nonAnswers": {}
+    },
+    "heldout": {
+      "scenarios": 6,
+      "steps": 61,
+      "comparedSteps": 61,
+      "screenMatched": 61,
+      "messageCompared": 61,
+      "messageMatched": 60,
+      "valuesChecked": 61,
+      "valuesMatched": 49,
+      "stepPerfect": 49,
+      "stepPerfectScenarios": 4,
+      "nonAnswers": {}
+    },
+    "unseen": {
+      "scenarios": 4,
+      "steps": 42,
+      "comparedSteps": 42,
+      "screenMatched": 42,
+      "messageCompared": 42,
+      "messageMatched": 42,
+      "valuesChecked": 42,
+      "valuesMatched": 42,
+      "stepPerfect": 42,
+      "stepPerfectScenarios": 4,
+      "nonAnswers": {}
+    },
+    "boundary": {
+      "scenarios": 7,
+      "steps": 43,
+      "comparedSteps": 43,
+      "screenMatched": 43,
+      "messageCompared": 43,
+      "messageMatched": 43,
+      "valuesChecked": 43,
+      "valuesMatched": 43,
+      "stepPerfect": 43,
+      "stepPerfectScenarios": 7,
+      "nonAnswers": {}
+    }
+  },
+  "overall": {
+    "scenarios": 23,
+    "steps": 185,
+    "comparedSteps": 185,
+    "screenMatched": 185,
+    "messageCompared": 185,
+    "messageMatched": 184,
+    "valuesChecked": 185,
+    "valuesMatched": 173,
+    "stepPerfect": 173,
+    "stepPerfectScenarios": 21,
+    "nonAnswers": {}
+  },
+  "ledger": {
+    "confirmed": [
+      "tr-inc-lamp-max",
+      "tr-inc-lamp",
+      "tr-inc-mug",
+      "tr-inc-apron",
+      "tr-inc-clock",
+      "tr-inc-tray",
+      "tr-inc-planter",
+      "tr-reset",
+      "tr-coupon-input",
+      "tr-coupon-unknown",
+      "tr-coupon-w10-min",
+      "tr-coupon-w10-ok",
+      "tr-coupon-free-pickup",
+      "tr-coupon-save5-distinct",
+      "tr-coupon-save5-min",
+      "tr-coupon-save5-ok",
+      "tr-remove-coupon",
+      "tr-delivery-standard",
+      "tr-delivery-express",
+      "tr-delivery-pickup-free-withdrawn",
+      "tr-delivery-pickup",
+      "tr-place-empty",
+      "tr-place-email",
+      "tr-place-postcode-empty",
+      "tr-place-postcode-invalid",
+      "tr-place-returns"
+    ],
+    "refuted": [
+      "tr-dec-mug",
+      "tr-coupon-free-ok",
+      "tr-field-fullName",
+      "tr-field-email",
+      "tr-field-postcode",
+      "tr-returns",
+      "tr-place-ok"
+    ],
+    "unexplored": [
+      "tr-dec-lamp-none",
+      "tr-dec-lamp",
+      "tr-inc-mug-max",
+      "tr-dec-mug-none",
+      "tr-inc-apron-max",
+      "tr-dec-apron-none",
+      "tr-dec-apron",
+      "tr-inc-clock-max",
+      "tr-dec-clock-none",
+      "tr-dec-clock",
+      "tr-inc-tray-max",
+      "tr-dec-tray-none",
+      "tr-dec-tray",
+      "tr-inc-planter-max",
+      "tr-dec-planter-none",
+      "tr-dec-planter",
+      "tr-coupon-free-min",
+      "tr-delivery-standard-free-withdrawn",
+      "tr-delivery-express-free-withdrawn",
+      "tr-place-name"
+    ],
+    "unsupported": []
+  },
+  "predictedBranches": [],
+  "alignment": {
+    "resolved": 185,
+    "ambiguous": [],
+    "missing": [],
+    "screenMappingMissing": [],
+    "valueMappingMissing": 0,
+    "valueMappingAmbiguous": 0
+  },
+  "refutations": [
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 4,
+      "transitionId": "tr-dec-mug",
+      "field": "message",
+      "expected": "Coupon WELCOME10 was removed because it no longer applies.",
+      "actual": null
+    },
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 4,
+      "transitionId": "tr-dec-mug",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 5,
+      "transitionId": "tr-field-fullName",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 6,
+      "transitionId": "tr-field-email",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 7,
+      "transitionId": "tr-field-postcode",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 8,
+      "transitionId": "tr-returns",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-held-02",
+      "stepIndex": 9,
+      "transitionId": "tr-place-ok",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-held-03",
+      "stepIndex": 5,
+      "transitionId": "tr-coupon-free-ok",
+      "field": "value",
+      "expected": 5242,
+      "actual": 4547
+    },
+    {
+      "scenarioId": "shop-held-03",
+      "stepIndex": 6,
+      "transitionId": "tr-field-fullName",
+      "field": "value",
+      "expected": 5242,
+      "actual": 4547
+    },
+    {
+      "scenarioId": "shop-held-03",
+      "stepIndex": 7,
+      "transitionId": "tr-field-email",
+      "field": "value",
+      "expected": 5242,
+      "actual": 4547
+    },
+    {
+      "scenarioId": "shop-held-03",
+      "stepIndex": 8,
+      "transitionId": "tr-field-postcode",
+      "field": "value",
+      "expected": 5242,
+      "actual": 4547
+    },
+    {
+      "scenarioId": "shop-held-03",
+      "stepIndex": 9,
+      "transitionId": "tr-returns",
+      "field": "value",
+      "expected": 5242,
+      "actual": 4547
+    },
+    {
+      "scenarioId": "shop-held-03",
+      "stepIndex": 10,
+      "transitionId": "tr-place-ok",
+      "field": "value",
+      "expected": 5242,
+      "actual": 4547
+    }
+  ],
+  "reportDigest": "b47390b44e140f61601727d715c8087e8db5a7cbd7afa48d11707581fbe12823"
+}

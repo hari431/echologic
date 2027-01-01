@@ -1,0 +1,1500 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "reference-shopping",
+    "modelId": "reference-shopping-v1",
+    "recordings": [
+      {
+        "recordingId": "rec-reference-01",
+        "durationMs": 60000
+      }
+    ]
+  },
+  "initialScreen": "checkout",
+  "screens": [
+    {
+      "id": "checkout",
+      "title": "Your cart",
+      "kind": "form",
+      "elements": []
+    },
+    {
+      "id": "confirmation",
+      "title": "Order confirmed",
+      "kind": "confirm",
+      "elements": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "act-inc-lamp",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Add one Aster Desk Lamp"
+    },
+    {
+      "id": "act-dec-lamp",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove one Aster Desk Lamp"
+    },
+    {
+      "id": "act-inc-mug",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Add one Kiln Ceramic Mug"
+    },
+    {
+      "id": "act-dec-mug",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove one Kiln Ceramic Mug"
+    },
+    {
+      "id": "act-inc-apron",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Add one Field Linen Apron"
+    },
+    {
+      "id": "act-dec-apron",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove one Field Linen Apron"
+    },
+    {
+      "id": "act-inc-clock",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Add one Oak Wall Clock"
+    },
+    {
+      "id": "act-dec-clock",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove one Oak Wall Clock"
+    },
+    {
+      "id": "act-inc-tray",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Add one Walnut Serving Tray"
+    },
+    {
+      "id": "act-dec-tray",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove one Walnut Serving Tray"
+    },
+    {
+      "id": "act-inc-planter",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Add one Glazed Planter"
+    },
+    {
+      "id": "act-dec-planter",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove one Glazed Planter"
+    },
+    {
+      "id": "act-reset",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Reset demo"
+    },
+    {
+      "id": "act-coupon-input",
+      "screenId": "checkout",
+      "kind": "input",
+      "label": "Coupon code",
+      "variable": "coupon",
+      "inputType": "string"
+    },
+    {
+      "id": "act-apply-coupon",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Apply coupon"
+    },
+    {
+      "id": "act-remove-coupon",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Remove coupon"
+    },
+    {
+      "id": "act-delivery-standard",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Standard delivery"
+    },
+    {
+      "id": "act-delivery-express",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Express delivery"
+    },
+    {
+      "id": "act-delivery-pickup",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Pickup"
+    },
+    {
+      "id": "act-field-fullName",
+      "screenId": "checkout",
+      "kind": "input",
+      "label": "Full name",
+      "variable": "fullName",
+      "inputType": "string"
+    },
+    {
+      "id": "act-field-email",
+      "screenId": "checkout",
+      "kind": "input",
+      "label": "Email",
+      "variable": "email",
+      "inputType": "string"
+    },
+    {
+      "id": "act-field-postcode",
+      "screenId": "checkout",
+      "kind": "input",
+      "label": "Delivery postcode",
+      "variable": "postcode",
+      "inputType": "string"
+    },
+    {
+      "id": "act-returns",
+      "screenId": "checkout",
+      "kind": "input",
+      "label": "I accept the returns policy",
+      "variable": "acceptsReturns",
+      "inputType": "boolean"
+    },
+    {
+      "id": "act-place-order",
+      "screenId": "checkout",
+      "kind": "click",
+      "label": "Place order"
+    }
+  ],
+  "variables": [
+    {
+      "name": "q_lamp",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "q_mug",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "q_apron",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "q_clock",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "q_tray",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "q_planter",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "coupon",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "appliedCoupon",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "delivery",
+      "type": "string",
+      "initial": "standard"
+    },
+    {
+      "name": "fullName",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "postcode",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "acceptsReturns",
+      "type": "boolean",
+      "initial": false
+    }
+  ],
+  "derived": [
+    {
+      "name": "subtotalCents",
+      "expr": "q_lamp * 4800 + q_mug * 1200 + q_apron * 3500 + q_clock * 7500 + q_tray * 5000 + q_planter * 4200"
+    },
+    {
+      "name": "distinctCount",
+      "expr": "(q_lamp > 0 ? 1 : 0) + (q_mug > 0 ? 1 : 0) + (q_apron > 0 ? 1 : 0) + (q_clock > 0 ? 1 : 0) + (q_tray > 0 ? 1 : 0) + (q_planter > 0 ? 1 : 0)"
+    },
+    {
+      "name": "discountCents",
+      "expr": "appliedCoupon == \"WELCOME10\" ? (roundHalfUp(subtotalCents * 10, 100) > 2000 ? 2000 : roundHalfUp(subtotalCents * 10, 100)) : (appliedCoupon == \"SAVE5\" ? 500 : 0)"
+    },
+    {
+      "name": "discountedCents",
+      "expr": "subtotalCents - discountCents"
+    },
+    {
+      "name": "shippingCents",
+      "expr": "subtotalCents == 0 ? 0 : (delivery == \"pickup\" ? 0 : (delivery == \"express\" ? (appliedCoupon == \"FREESHIP\" ? 0 : 1495) : (appliedCoupon == \"FREESHIP\" ? 0 : (discountedCents >= 7500 ? 0 : 695))))"
+    },
+    {
+      "name": "taxCents",
+      "expr": "roundHalfUp(discountedCents * 825, 10000)"
+    },
+    {
+      "name": "totalCents",
+      "expr": "discountedCents + shippingCents + taxCents"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr-inc-lamp-max",
+      "from": "checkout",
+      "actionId": "act-inc-lamp",
+      "guards": [
+        "q_lamp >= 9"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Maximum quantity for Aster Desk Lamp is 9."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 200,
+        "tEndMs": 280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-lamp",
+      "from": "checkout",
+      "actionId": "act-inc-lamp",
+      "guards": [
+        "q_lamp < 9"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_lamp",
+          "expr": "q_lamp + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 300,
+        "tEndMs": 380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-lamp-none",
+      "from": "checkout",
+      "actionId": "act-dec-lamp",
+      "guards": [
+        "q_lamp <= 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 400,
+        "tEndMs": 480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-lamp",
+      "from": "checkout",
+      "actionId": "act-dec-lamp",
+      "guards": [
+        "q_lamp > 0"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_lamp",
+          "expr": "q_lamp - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 500,
+        "tEndMs": 580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-mug-max",
+      "from": "checkout",
+      "actionId": "act-inc-mug",
+      "guards": [
+        "q_mug >= 9"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Maximum quantity for Kiln Ceramic Mug is 9."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 600,
+        "tEndMs": 680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-mug",
+      "from": "checkout",
+      "actionId": "act-inc-mug",
+      "guards": [
+        "q_mug < 9"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_mug",
+          "expr": "q_mug + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 700,
+        "tEndMs": 780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-mug-none",
+      "from": "checkout",
+      "actionId": "act-dec-mug",
+      "guards": [
+        "q_mug <= 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 800,
+        "tEndMs": 880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-mug",
+      "from": "checkout",
+      "actionId": "act-dec-mug",
+      "guards": [
+        "q_mug > 0"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_mug",
+          "expr": "q_mug - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 900,
+        "tEndMs": 980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-apron-max",
+      "from": "checkout",
+      "actionId": "act-inc-apron",
+      "guards": [
+        "q_apron >= 9"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Maximum quantity for Field Linen Apron is 9."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1000,
+        "tEndMs": 1080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-apron",
+      "from": "checkout",
+      "actionId": "act-inc-apron",
+      "guards": [
+        "q_apron < 9"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_apron",
+          "expr": "q_apron + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1100,
+        "tEndMs": 1180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-apron-none",
+      "from": "checkout",
+      "actionId": "act-dec-apron",
+      "guards": [
+        "q_apron <= 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1200,
+        "tEndMs": 1280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-apron",
+      "from": "checkout",
+      "actionId": "act-dec-apron",
+      "guards": [
+        "q_apron > 0"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_apron",
+          "expr": "q_apron - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1300,
+        "tEndMs": 1380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-clock-max",
+      "from": "checkout",
+      "actionId": "act-inc-clock",
+      "guards": [
+        "q_clock >= 9"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Maximum quantity for Oak Wall Clock is 9."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1400,
+        "tEndMs": 1480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-clock",
+      "from": "checkout",
+      "actionId": "act-inc-clock",
+      "guards": [
+        "q_clock < 9"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_clock",
+          "expr": "q_clock + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1500,
+        "tEndMs": 1580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-clock-none",
+      "from": "checkout",
+      "actionId": "act-dec-clock",
+      "guards": [
+        "q_clock <= 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1600,
+        "tEndMs": 1680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-clock",
+      "from": "checkout",
+      "actionId": "act-dec-clock",
+      "guards": [
+        "q_clock > 0"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_clock",
+          "expr": "q_clock - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1700,
+        "tEndMs": 1780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-tray-max",
+      "from": "checkout",
+      "actionId": "act-inc-tray",
+      "guards": [
+        "q_tray >= 9"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Maximum quantity for Walnut Serving Tray is 9."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1800,
+        "tEndMs": 1880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-tray",
+      "from": "checkout",
+      "actionId": "act-inc-tray",
+      "guards": [
+        "q_tray < 9"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_tray",
+          "expr": "q_tray + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 1900,
+        "tEndMs": 1980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-tray-none",
+      "from": "checkout",
+      "actionId": "act-dec-tray",
+      "guards": [
+        "q_tray <= 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2000,
+        "tEndMs": 2080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-tray",
+      "from": "checkout",
+      "actionId": "act-dec-tray",
+      "guards": [
+        "q_tray > 0"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_tray",
+          "expr": "q_tray - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2100,
+        "tEndMs": 2180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-planter-max",
+      "from": "checkout",
+      "actionId": "act-inc-planter",
+      "guards": [
+        "q_planter >= 9"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Maximum quantity for Glazed Planter is 9."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2200,
+        "tEndMs": 2280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-inc-planter",
+      "from": "checkout",
+      "actionId": "act-inc-planter",
+      "guards": [
+        "q_planter < 9"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_planter",
+          "expr": "q_planter + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2300,
+        "tEndMs": 2380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-planter-none",
+      "from": "checkout",
+      "actionId": "act-dec-planter",
+      "guards": [
+        "q_planter <= 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2400,
+        "tEndMs": 2480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dec-planter",
+      "from": "checkout",
+      "actionId": "act-dec-planter",
+      "guards": [
+        "q_planter > 0"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_planter",
+          "expr": "q_planter - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2500,
+        "tEndMs": 2580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-reset",
+      "from": "checkout",
+      "actionId": "act-reset",
+      "guards": [],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "q_lamp",
+          "expr": "0"
+        },
+        {
+          "target": "q_mug",
+          "expr": "0"
+        },
+        {
+          "target": "q_apron",
+          "expr": "0"
+        },
+        {
+          "target": "q_clock",
+          "expr": "0"
+        },
+        {
+          "target": "q_tray",
+          "expr": "0"
+        },
+        {
+          "target": "q_planter",
+          "expr": "0"
+        },
+        {
+          "target": "coupon",
+          "expr": "\"\""
+        },
+        {
+          "target": "appliedCoupon",
+          "expr": "\"\""
+        },
+        {
+          "target": "delivery",
+          "expr": "\"standard\""
+        },
+        {
+          "target": "fullName",
+          "expr": "\"\""
+        },
+        {
+          "target": "email",
+          "expr": "\"\""
+        },
+        {
+          "target": "postcode",
+          "expr": "\"\""
+        },
+        {
+          "target": "acceptsReturns",
+          "expr": "false"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2600,
+        "tEndMs": 2680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-input",
+      "from": "checkout",
+      "actionId": "act-coupon-input",
+      "guards": [],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2700,
+        "tEndMs": 2780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-unknown",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon != \"WELCOME10\" && coupon != \"FREESHIP\" && coupon != \"SAVE5\""
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "That coupon code is not recognised."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2800,
+        "tEndMs": 2880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-w10-min",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"WELCOME10\" && subtotalCents < 5000"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "WELCOME10 requires a merchandise subtotal of $50.00 or more."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 2900,
+        "tEndMs": 2980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-w10-ok",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"WELCOME10\" && subtotalCents >= 5000"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "appliedCoupon",
+          "expr": "\"WELCOME10\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon WELCOME10 applied."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3000,
+        "tEndMs": 3080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-free-pickup",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"FREESHIP\" && delivery == \"pickup\""
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "FREESHIP applies to delivery orders only."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3100,
+        "tEndMs": 3180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-free-min",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"FREESHIP\" && delivery != \"pickup\" && subtotalCents < 3500"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "FREESHIP requires a merchandise subtotal of $35.00 or more."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3200,
+        "tEndMs": 3280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-free-ok",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"FREESHIP\" && delivery != \"pickup\" && subtotalCents >= 3500"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "appliedCoupon",
+          "expr": "\"FREESHIP\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon FREESHIP applied."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3300,
+        "tEndMs": 3380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-save5-distinct",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"SAVE5\" && distinctCount < 2"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "SAVE5 requires at least two different products in your cart."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3400,
+        "tEndMs": 3480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-save5-min",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"SAVE5\" && distinctCount >= 2 && subtotalCents < 6000"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "SAVE5 requires a merchandise subtotal of $60.00 or more."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3500,
+        "tEndMs": 3580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-save5-ok",
+      "from": "checkout",
+      "actionId": "act-apply-coupon",
+      "guards": [
+        "coupon == \"SAVE5\" && distinctCount >= 2 && subtotalCents >= 6000"
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "appliedCoupon",
+          "expr": "\"SAVE5\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon SAVE5 applied."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3600,
+        "tEndMs": 3680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-remove-coupon",
+      "from": "checkout",
+      "actionId": "act-remove-coupon",
+      "guards": [],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "appliedCoupon",
+          "expr": "\"\""
+        },
+        {
+          "target": "coupon",
+          "expr": "\"\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon removed."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3700,
+        "tEndMs": 3780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-delivery-standard-free-withdrawn",
+      "from": "checkout",
+      "actionId": "act-delivery-standard",
+      "guards": [
+        "appliedCoupon == \"FREESHIP\" && \"standard\" == \"pickup\""
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "delivery",
+          "expr": "\"standard\""
+        },
+        {
+          "target": "appliedCoupon",
+          "expr": "\"\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon FREESHIP was removed because it no longer applies."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3800,
+        "tEndMs": 3880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-delivery-standard",
+      "from": "checkout",
+      "actionId": "act-delivery-standard",
+      "guards": [],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "delivery",
+          "expr": "\"standard\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 3900,
+        "tEndMs": 3980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-delivery-express-free-withdrawn",
+      "from": "checkout",
+      "actionId": "act-delivery-express",
+      "guards": [
+        "appliedCoupon == \"FREESHIP\" && \"express\" == \"pickup\""
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "delivery",
+          "expr": "\"express\""
+        },
+        {
+          "target": "appliedCoupon",
+          "expr": "\"\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon FREESHIP was removed because it no longer applies."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4000,
+        "tEndMs": 4080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-delivery-express",
+      "from": "checkout",
+      "actionId": "act-delivery-express",
+      "guards": [],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "delivery",
+          "expr": "\"express\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4100,
+        "tEndMs": 4180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-delivery-pickup-free-withdrawn",
+      "from": "checkout",
+      "actionId": "act-delivery-pickup",
+      "guards": [
+        "appliedCoupon == \"FREESHIP\" && \"pickup\" == \"pickup\""
+      ],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "delivery",
+          "expr": "\"pickup\""
+        },
+        {
+          "target": "appliedCoupon",
+          "expr": "\"\""
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon FREESHIP was removed because it no longer applies."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4200,
+        "tEndMs": 4280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-delivery-pickup",
+      "from": "checkout",
+      "actionId": "act-delivery-pickup",
+      "guards": [],
+      "to": "checkout",
+      "effects": [
+        {
+          "target": "delivery",
+          "expr": "\"pickup\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4300,
+        "tEndMs": 4380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-fullName",
+      "from": "checkout",
+      "actionId": "act-field-fullName",
+      "guards": [],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4400,
+        "tEndMs": 4480
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-email",
+      "from": "checkout",
+      "actionId": "act-field-email",
+      "guards": [],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4500,
+        "tEndMs": 4580
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-field-postcode",
+      "from": "checkout",
+      "actionId": "act-field-postcode",
+      "guards": [],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4600,
+        "tEndMs": 4680
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-returns",
+      "from": "checkout",
+      "actionId": "act-returns",
+      "guards": [],
+      "to": "checkout",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4700,
+        "tEndMs": 4780
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-empty",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [
+        "subtotalCents == 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Your cart is empty."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4800,
+        "tEndMs": 4880
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-name",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [
+        "len(fullName) == 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter your full name."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 4900,
+        "tEndMs": 4980
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-email",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [
+        "!matches(email, \"^[^@]+@[^@]+\\\\.[A-Za-z]{2,}$\")"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter a valid email address."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5000,
+        "tEndMs": 5080
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-postcode-empty",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [
+        "delivery != \"pickup\" && len(postcode) == 0"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter a delivery postcode."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5100,
+        "tEndMs": 5180
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-postcode-invalid",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [
+        "delivery != \"pickup\" && !matches(postcode, \"^[0-9]{4,6}$\")"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Enter a valid delivery postcode (4-6 digits)."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5200,
+        "tEndMs": 5280
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-returns",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [
+        "!acceptsReturns"
+      ],
+      "to": "checkout",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Please accept the returns policy to place your order."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5300,
+        "tEndMs": 5380
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-ok",
+      "from": "checkout",
+      "actionId": "act-place-order",
+      "guards": [],
+      "to": "confirmation",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "rec-reference-01",
+        "tStartMs": 5400,
+        "tEndMs": 5480
+      },
+      "status": "observed"
+    }
+  ],
+  "unsupported": [],
+  "branchHypotheses": [],
+  "meta": {
+    "extractedAt": "2027-01-01T00:00:00.000Z",
+    "geminiModel": "offline-synthetic-reference",
+    "promptVersion": "el06-reference-v1"
+  }
+}

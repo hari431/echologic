@@ -25,7 +25,8 @@
     "web:build": "next build --webpack",
     "web:start": "next start -p 3117",
     "verify": "node dist/cli/main.js verify",
-    "web:screenshot": "node tools/web/screenshot.mjs"
+    "web:screenshot": "node tools/web/screenshot.mjs",
+    "mutate": "node tools/lab/mutate.mjs"
   },
   "dependencies": {
     "@google/genai": "3.12.0",

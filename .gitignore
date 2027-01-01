@@ -26,3 +26,4 @@ Thumbs.db
 
 # typescript incremental build info
 *.tsbuildinfo
+reports/.mutant-work/

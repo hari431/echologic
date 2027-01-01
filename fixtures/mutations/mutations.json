@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "note": "Controlled one-line mutations of isolated copies of the EL-02 demo applications. Every mutation is applied to a temporary copy under reports/.mutant-work; the original files in public/lab are never modified. Probe scenarios are chosen to exercise the mutated behaviour.",
+  "mutations": [
+    {
+      "id": "SH-01",
+      "app": "shopping",
+      "category": "tax",
+      "title": "Tax rate 8.25% becomes 8.00%",
+      "file": "core.js",
+      "find": "const TAX_BASIS_POINTS = 825;",
+      "replace": "const TAX_BASIS_POINTS = 800;",
+      "probes": ["shop-bound-05"]
+    },
+    {
+      "id": "SH-02",
+      "app": "shopping",
+      "category": "shipping",
+      "title": "Standard shipping fee $6.95 becomes $7.95",
+      "file": "core.js",
+      "find": "const STANDARD_SHIPPING_CENTS = 695;",
+      "replace": "const STANDARD_SHIPPING_CENTS = 795;",
+      "probes": ["shop-rec-01"]
+    },
+    {
+      "id": "SH-03",
+      "app": "shopping",
+      "category": "shipping-threshold",
+      "title": "Free-shipping threshold $75.00 becomes $65.00",
+      "file": "core.js",
+      "find": "const FREE_SHIPPING_THRESHOLD_CENTS = 7500;",
+      "replace": "const FREE_SHIPPING_THRESHOLD_CENTS = 6500;",
+      "probes": ["shop-held-01"]
+    },
+    {
+      "id": "SH-04",
+      "app": "shopping",
+      "category": "discount",
+      "title": "WELCOME10 percentage 10% becomes 12%",
+      "file": "core.js",
+      "find": "WELCOME10: { minSubtotalCents: 5000, percent: 10, maxDiscountCents: 2000 },",
+      "replace": "WELCOME10: { minSubtotalCents: 5000, percent: 12, maxDiscountCents: 2000 },",
+      "probes": ["shop-rec-01"]
+    },
+    {
+      "id": "SH-05",
+      "app": "shopping",
+      "category": "discount-cap",
+      "title": "WELCOME10 discount cap $20.00 becomes $25.00",
+      "file": "core.js",
+      "find": "WELCOME10: { minSubtotalCents: 5000, percent: 10, maxDiscountCents: 2000 },",
+      "replace": "WELCOME10: { minSubtotalCents: 5000, percent: 10, maxDiscountCents: 2500 },",
+      "probes": ["shop-held-04"]
+    },
+    {
+      "id": "SH-06",
+      "app": "shopping",
+      "category": "input-validation",
+      "title": "Maximum quantity 9 becomes 8",
+      "file": "core.js",
+      "find": "export const MAX_QUANTITY = 9;",
+      "replace": "export const MAX_QUANTITY = 8;",
+      "probes": ["shop-unseen-04"]
+    },
+    {
+      "id": "SH-07",
+      "app": "shopping",
+      "category": "input-validation",
+      "title": "Returns policy validation removed",
+      "file": "core.js",
+      "find": "if (!state.acceptsReturns) {",
+      "replace": "if (false) {",
+      "probes": ["shop-held-05"]
+    },
+    {
+      "id": "SH-08",
+      "app": "shopping",
+      "category": "threshold",
+      "title": "SAVE5 minimum $60.00 becomes $50.00",
+      "file": "core.js",
+      "find": "SAVE5: { minSubtotalCents: 6000, minDistinctProducts: 2, amountCents: 500 },",
+      "replace": "SAVE5: { minSubtotalCents: 5000, minDistinctProducts: 2, amountCents: 500 },",
+      "probes": ["shop-unseen-02"]
+    },
+    {
+      "id": "BK-01",
+      "app": "booking",
+      "category": "surcharge",
+      "title": "Saturday surcharge 15% becomes 10%",
+      "file": "core.js",
+      "find": "percentOfCents(serviceBaseCents, 15) : 0;",
+      "replace": "percentOfCents(serviceBaseCents, 10) : 0;",
+      "probes": ["book-rec-03"]
+    },
+    {
+      "id": "BK-02",
+      "app": "booking",
+      "category": "tax",
+      "title": "Tax rate 8.25% becomes 8.50%",
+      "file": "core.js",
+      "find": "const TAX_BASIS_POINTS = 825;",
+      "replace": "const TAX_BASIS_POINTS = 850;",
+      "probes": ["book-rec-02"]
+    },
+    {
+      "id": "BK-03",
+      "app": "booking",
+      "category": "discount-cap",
+      "title": "WELCOME15 cap $12.00 becomes $15.00",
+      "file": "core.js",
+      "find": "WELCOME15: { minServiceCents: 6000, percent: 15, maxDiscountCents: 1200 },",
+      "replace": "WELCOME15: { minServiceCents: 6000, percent: 15, maxDiscountCents: 1500 },",
+      "probes": ["book-bound-02"]
+    },
+    {
+      "id": "BK-04",
+      "app": "booking",
+      "category": "discount-cap",
+      "title": "STUDENT20 cap $15.00 becomes $18.00",
+      "file": "core.js",
+      "find": "STUDENT20: { minServiceCents: 6000, percent: 20, maxDiscountCents: 1500, weekdayOnly: true },",
+      "replace": "STUDENT20: { minServiceCents: 6000, percent: 20, maxDiscountCents: 1800, weekdayOnly: true },",
+      "probes": ["book-bound-05"]
+    },
+    {
+      "id": "BK-05",
+      "app": "booking",
+      "category": "input-validation",
+      "title": "Phone pattern accepts 9 digits instead of 10",
+      "file": "core.js",
+      "find": "const PHONE_PATTERN = /^\\d{10}$/;",
+      "replace": "const PHONE_PATTERN = /^\\d{9}$/;",
+      "probes": ["book-held-04"]
+    },
+    {
+      "id": "BK-06",
+      "app": "booking",
+      "category": "price",
+      "title": "Hot Stone Therapy price $18.00 becomes $20.00",
+      "file": "core.js",
+      "find": "priceCents: 1800",
+      "replace": "priceCents: 2000",
+      "probes": ["book-rec-01"]
+    },
+    {
+      "id": "BK-07",
+      "app": "booking",
+      "category": "navigation",
+      "title": "Back from Details jumps to Service instead of Options",
+      "file": "core.js",
+      "find": "if (state.step === \"details\") return { ...state, step: \"options\", message: null };",
+      "replace": "if (state.step === \"details\") return { ...state, step: \"service\", message: null };",
+      "probes": ["book-held-05"]
+    },
+    {
+      "id": "BK-08",
+      "app": "booking",
+      "category": "message-persistence",
+      "title": "Toggling an add-on clears the current message",
+      "file": "core.js",
+      "find": "return reconciled;",
+      "replace": "return { ...reconciled, message: null };",
+      "probes": ["book-rec-05"]
+    }
+  ]
+}
