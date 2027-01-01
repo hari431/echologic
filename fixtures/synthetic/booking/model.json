@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "booking-wizard-synthetic",
+    "modelId": "synthetic-booking-v1",
+    "recordings": [{ "recordingId": "rec-booking-01", "durationMs": 45000 }]
+  },
+  "initialScreen": "scr-dates",
+  "screens": [
+    {
+      "id": "scr-dates",
+      "title": "Stay details",
+      "kind": "form",
+      "elements": [
+        { "id": "el-guests", "label": "Guests", "kind": "number", "variable": "guests" },
+        { "id": "el-nights", "label": "Nights", "kind": "number", "variable": "nights" },
+        { "id": "el-continue", "label": "Continue", "kind": "button" }
+      ]
+    },
+    {
+      "id": "scr-extras",
+      "title": "Extras",
+      "kind": "form",
+      "elements": [
+        { "id": "el-promo", "label": "Promo code", "kind": "text", "variable": "promo" },
+        { "id": "el-insurance", "label": "Travel insurance", "kind": "select", "variable": "insurance" },
+        { "id": "el-review", "label": "Review booking", "kind": "button" }
+      ]
+    },
+    {
+      "id": "scr-review",
+      "title": "Review booking",
+      "kind": "review",
+      "elements": [
+        { "id": "el-total", "label": "Total", "kind": "readonly", "variable": "total" },
+        { "id": "el-confirm", "label": "Confirm booking", "kind": "button" },
+        { "id": "el-back", "label": "Back", "kind": "button" }
+      ]
+    },
+    {
+      "id": "scr-done",
+      "title": "Booking confirmed",
+      "kind": "confirm",
+      "elements": [{ "id": "el-message", "label": "Confirmation", "kind": "message" }]
+    }
+  ],
+  "actions": [
+    { "id": "act-guests", "screenId": "scr-dates", "kind": "input", "label": "Guests", "variable": "guests", "inputType": "number" },
+    { "id": "act-nights", "screenId": "scr-dates", "kind": "input", "label": "Nights", "variable": "nights", "inputType": "number" },
+    { "id": "act-continue", "screenId": "scr-dates", "kind": "click", "label": "Continue" },
+    { "id": "act-promo", "screenId": "scr-extras", "kind": "input", "label": "Promo code", "variable": "promo", "inputType": "string" },
+    { "id": "act-insurance", "screenId": "scr-extras", "kind": "select", "label": "Travel insurance", "variable": "insurance", "inputType": "boolean" },
+    { "id": "act-review", "screenId": "scr-extras", "kind": "click", "label": "Review booking" },
+    { "id": "act-back", "screenId": "scr-review", "kind": "back", "label": "Back" },
+    { "id": "act-confirm", "screenId": "scr-review", "kind": "click", "label": "Confirm booking" }
+  ],
+  "variables": [
+    { "name": "guests", "type": "number", "initial": 2, "domain": { "min": 1, "max": 6 } },
+    { "name": "nights", "type": "number", "initial": 3, "domain": { "min": 1, "max": 14 } },
+    { "name": "baseRate", "type": "number", "initial": 95 },
+    { "name": "promo", "type": "string", "initial": "" },
+    { "name": "insurance", "type": "boolean", "initial": false }
+  ],
+  "derived": [
+    { "name": "roomTotal", "expr": "round2(guests * nights * baseRate)" },
+    { "name": "promoDiscount", "expr": "promo == \"STAY10\" ? round2(roomTotal * 0.10) : (promo == \"GROUP\" && guests >= 4 ? round2(roomTotal * 0.20) : 0)" },
+    { "name": "insuranceFee", "expr": "insurance ? round2(guests * 4.5) : 0" },
+    { "name": "total", "expr": "round2(roomTotal - promoDiscount + insuranceFee)" }
+  ],
+  "transitions": [
+    {
+      "id": "tr-guests-input",
+      "from": "scr-dates",
+      "actionId": "act-guests",
+      "guards": [],
+      "to": "scr-dates",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 1200, "tEndMs": 2100 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-nights-input",
+      "from": "scr-dates",
+      "actionId": "act-nights",
+      "guards": [],
+      "to": "scr-dates",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 2200, "tEndMs": 3100 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dates-invalid",
+      "from": "scr-dates",
+      "actionId": "act-continue",
+      "guards": ["!(guests >= 1 && guests <= 6 && nights >= 1 && nights <= 14)"],
+      "to": "scr-dates",
+      "effects": [],
+      "message": { "kind": "error", "text": "Enter 1 to 6 guests and 1 to 14 nights." },
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 6100, "tEndMs": 7800 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-dates-valid",
+      "from": "scr-dates",
+      "actionId": "act-continue",
+      "guards": ["guests >= 1 && guests <= 6 && nights >= 1 && nights <= 14"],
+      "to": "scr-extras",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 9000, "tEndMs": 10200 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-promo-input",
+      "from": "scr-extras",
+      "actionId": "act-promo",
+      "guards": [],
+      "to": "scr-extras",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 11000, "tEndMs": 11800 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-insurance-select",
+      "from": "scr-extras",
+      "actionId": "act-insurance",
+      "guards": [],
+      "to": "scr-extras",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 12000, "tEndMs": 12900 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-review-invalid",
+      "from": "scr-extras",
+      "actionId": "act-review",
+      "guards": ["!(promo == \"\" || promo == \"STAY10\" || (promo == \"GROUP\" && guests >= 4))"],
+      "to": "scr-extras",
+      "effects": [],
+      "message": { "kind": "error", "text": "Promo code not recognised." },
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 13200, "tEndMs": 14500 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-review-group",
+      "from": "scr-extras",
+      "actionId": "act-review",
+      "guards": ["promo == \"GROUP\" && guests >= 4"],
+      "to": "scr-review",
+      "effects": [],
+      "message": { "kind": "info", "text": "Group discount applied." },
+      "messagePersists": true,
+      "evidence": null,
+      "status": "inferred"
+    },
+    {
+      "id": "tr-review-ok",
+      "from": "scr-extras",
+      "actionId": "act-review",
+      "guards": ["promo == \"\" || promo == \"STAY10\""],
+      "to": "scr-review",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 15000, "tEndMs": 16000 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-back",
+      "from": "scr-review",
+      "actionId": "act-back",
+      "guards": [],
+      "to": "scr-extras",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 17000, "tEndMs": 17600 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-confirm",
+      "from": "scr-review",
+      "actionId": "act-confirm",
+      "guards": [],
+      "to": "scr-done",
+      "effects": [],
+      "message": { "kind": "confirmation", "text": "Booking confirmed. A confirmation has been sent." },
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-booking-01", "tStartMs": 18000, "tEndMs": 19500 },
+      "status": "observed"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "unsup-weekend-availability",
+      "description": "Whether a weekend stay is checked against room availability after the dates step",
+      "reason": "no-evidence"
+    }
+  ],
+  "branchHypotheses": [
+    {
+      "id": "hyp-group-discount",
+      "description": "A group promo code is accepted only for parties of four or more guests",
+      "expr": "promo == \"GROUP\" && guests >= 4",
+      "status": "predicted",
+      "transitionId": "tr-review-group"
+    }
+  ],
+  "meta": {
+    "extractedAt": "2027-01-01T00:00:00.000Z",
+    "geminiModel": "none-synthetic-fixture",
+    "promptVersion": "el-01-synthetic-1"
+  }
+}

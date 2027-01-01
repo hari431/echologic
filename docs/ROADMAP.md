@@ -115,6 +115,11 @@ Each milestone ends with: tests green, build green, relevant docs updated, and o
 demo narrative.
 
 ### EL-01 — Deterministic model core and executable contract
+**Status: complete (2027-01-01).** Delivered: `src/model`, `src/compiler`, `src/simulator`,
+`src/cli`, `fixtures/synthetic/{booking,checkout}`, `docs/EXPRESSION-DSL.md`,
+`docs/EL-01-DETERMINISTIC-CORE.md`. `npm test` (111 tests) and `npm run build` pass; two runs of
+the CLI produce identical trace digests.
+
 **Goal:** the model contract, the expression language and the offline executor exist and are
 proven on synthetic fixtures, with no Gemini call.
 

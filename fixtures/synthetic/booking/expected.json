@@ -1,0 +1,141 @@
+{
+  "modelId": "synthetic-booking-v1",
+  "script": "booking/script.json",
+  "outcome": "ok",
+  "note": "Expected trace authored by hand from the fixture definition, independent of the simulator implementation.",
+  "traceDigest": "2dce53003e12a748e865fa48f628f0b5e4b9d3ae0bd296030cee2d247f9ca816",
+  "finalScreen": "scr-done",
+  "finalMessage": "Booking confirmed. A confirmation has been sent.",
+  "steps": [
+    {
+      "actionId": "act-nights",
+      "outcome": "ok",
+      "transitionId": "tr-nights-input",
+      "screen": "scr-dates",
+      "message": null,
+      "stateMessage": null,
+      "values": { "baseRate": 95, "guests": 2, "insurance": false, "nights": 40, "promo": "" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 7600, "total": 7600 }
+    },
+    {
+      "actionId": "act-continue",
+      "outcome": "ok",
+      "transitionId": "tr-dates-invalid",
+      "screen": "scr-dates",
+      "message": "Enter 1 to 6 guests and 1 to 14 nights.",
+      "stateMessage": null,
+      "values": { "baseRate": 95, "guests": 2, "insurance": false, "nights": 40, "promo": "" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 7600, "total": 7600 }
+    },
+    {
+      "actionId": "act-nights",
+      "outcome": "ok",
+      "transitionId": "tr-nights-input",
+      "screen": "scr-dates",
+      "message": null,
+      "stateMessage": null,
+      "values": { "baseRate": 95, "guests": 2, "insurance": false, "nights": 3, "promo": "" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 570, "total": 570 }
+    },
+    {
+      "actionId": "act-guests",
+      "outcome": "ok",
+      "transitionId": "tr-guests-input",
+      "screen": "scr-dates",
+      "message": null,
+      "stateMessage": null,
+      "values": { "baseRate": 95, "guests": 4, "insurance": false, "nights": 3, "promo": "" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 1140, "total": 1140 }
+    },
+    {
+      "actionId": "act-continue",
+      "outcome": "ok",
+      "transitionId": "tr-dates-valid",
+      "screen": "scr-extras",
+      "message": null,
+      "stateMessage": null,
+      "values": { "baseRate": 95, "guests": 4, "insurance": false, "nights": 3, "promo": "" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 1140, "total": 1140 }
+    },
+    {
+      "actionId": "act-promo",
+      "outcome": "ok",
+      "transitionId": "tr-promo-input",
+      "screen": "scr-extras",
+      "message": null,
+      "stateMessage": null,
+      "values": { "baseRate": 95, "guests": 4, "insurance": false, "nights": 3, "promo": "BOGUS" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 1140, "total": 1140 }
+    },
+    {
+      "actionId": "act-review",
+      "outcome": "ok",
+      "transitionId": "tr-review-invalid",
+      "screen": "scr-extras",
+      "message": "Promo code not recognised.",
+      "stateMessage": "Promo code not recognised.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": false, "nights": 3, "promo": "BOGUS" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 0, "roomTotal": 1140, "total": 1140 }
+    },
+    {
+      "actionId": "act-promo",
+      "outcome": "ok",
+      "transitionId": "tr-promo-input",
+      "screen": "scr-extras",
+      "message": "Promo code not recognised.",
+      "stateMessage": "Promo code not recognised.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": false, "nights": 3, "promo": "GROUP" },
+      "derived": { "insuranceFee": 0, "promoDiscount": 228, "roomTotal": 1140, "total": 912 }
+    },
+    {
+      "actionId": "act-insurance",
+      "outcome": "ok",
+      "transitionId": "tr-insurance-select",
+      "screen": "scr-extras",
+      "message": "Promo code not recognised.",
+      "stateMessage": "Promo code not recognised.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": true, "nights": 3, "promo": "GROUP" },
+      "derived": { "insuranceFee": 18, "promoDiscount": 228, "roomTotal": 1140, "total": 930 }
+    },
+    {
+      "actionId": "act-review",
+      "outcome": "ok",
+      "transitionId": "tr-review-group",
+      "screen": "scr-review",
+      "message": "Group discount applied.",
+      "stateMessage": "Group discount applied.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": true, "nights": 3, "promo": "GROUP" },
+      "derived": { "insuranceFee": 18, "promoDiscount": 228, "roomTotal": 1140, "total": 930 }
+    },
+    {
+      "actionId": "act-back",
+      "outcome": "ok",
+      "transitionId": "tr-back",
+      "screen": "scr-extras",
+      "message": "Group discount applied.",
+      "stateMessage": "Group discount applied.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": true, "nights": 3, "promo": "GROUP" },
+      "derived": { "insuranceFee": 18, "promoDiscount": 228, "roomTotal": 1140, "total": 930 }
+    },
+    {
+      "actionId": "act-review",
+      "outcome": "ok",
+      "transitionId": "tr-review-group",
+      "screen": "scr-review",
+      "message": "Group discount applied.",
+      "stateMessage": "Group discount applied.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": true, "nights": 3, "promo": "GROUP" },
+      "derived": { "insuranceFee": 18, "promoDiscount": 228, "roomTotal": 1140, "total": 930 }
+    },
+    {
+      "actionId": "act-confirm",
+      "outcome": "ok",
+      "transitionId": "tr-confirm",
+      "screen": "scr-done",
+      "message": "Booking confirmed. A confirmation has been sent.",
+      "stateMessage": "Booking confirmed. A confirmation has been sent.",
+      "values": { "baseRate": 95, "guests": 4, "insurance": true, "nights": 3, "promo": "GROUP" },
+      "derived": { "insuranceFee": 18, "promoDiscount": 228, "roomTotal": 1140, "total": 930 }
+    }
+  ]
+}

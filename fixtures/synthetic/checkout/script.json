@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "checkout-validation-coupon-express-and-order",
+  "steps": [
+    { "actionId": "act-quantity", "value": 15 },
+    { "actionId": "act-continue" },
+    { "actionId": "act-quantity", "value": 2 },
+    { "actionId": "act-continue" },
+    { "actionId": "act-coupon", "value": "save10" },
+    { "actionId": "act-pay" },
+    { "actionId": "act-coupon", "value": "SAVE10" },
+    { "actionId": "act-pay" },
+    { "actionId": "act-express", "value": true },
+    { "actionId": "act-pay" },
+    { "actionId": "act-back" },
+    { "actionId": "act-pay" },
+    { "actionId": "act-place" }
+  ]
+}

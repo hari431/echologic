@@ -1,0 +1,141 @@
+{
+  "modelId": "synthetic-checkout-v1",
+  "script": "checkout/script.json",
+  "outcome": "ok",
+  "note": "Expected trace authored by hand from the fixture definition, independent of the simulator implementation.",
+  "traceDigest": "7cbc47c69d3cbb66adf4d5c0dd8b7539ebf6e8dd83df72a4ccbd08895aaea322",
+  "finalScreen": "scr-receipt",
+  "finalMessage": "Order placed. Thank you.",
+  "steps": [
+    {
+      "actionId": "act-quantity",
+      "outcome": "ok",
+      "transitionId": "tr-quantity-input",
+      "screen": "scr-cart",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "", "express": false, "quantity": 15, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 0, "shipping": 0, "subtotal": 187.5, "tax": 15.47, "total": 202.97 }
+    },
+    {
+      "actionId": "act-continue",
+      "outcome": "ok",
+      "transitionId": "tr-continue-invalid",
+      "screen": "scr-cart",
+      "message": "Quantity must be between 1 and 10.",
+      "stateMessage": null,
+      "values": { "coupon": "", "express": false, "quantity": 15, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 0, "shipping": 0, "subtotal": 187.5, "tax": 15.47, "total": 202.97 }
+    },
+    {
+      "actionId": "act-quantity",
+      "outcome": "ok",
+      "transitionId": "tr-quantity-input",
+      "screen": "scr-cart",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "", "express": false, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 0, "shipping": 0, "subtotal": 25, "tax": 2.06, "total": 27.06 }
+    },
+    {
+      "actionId": "act-continue",
+      "outcome": "ok",
+      "transitionId": "tr-continue-valid",
+      "screen": "scr-delivery",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "", "express": false, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 0, "shipping": 0, "subtotal": 25, "tax": 2.06, "total": 27.06 }
+    },
+    {
+      "actionId": "act-coupon",
+      "outcome": "ok",
+      "transitionId": "tr-coupon-input",
+      "screen": "scr-delivery",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "save10", "express": false, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 0, "shipping": 0, "subtotal": 25, "tax": 2.06, "total": 27.06 }
+    },
+    {
+      "actionId": "act-pay",
+      "outcome": "ok",
+      "transitionId": "tr-pay-coupon-format",
+      "screen": "scr-delivery",
+      "message": "Coupon codes are at most 10 uppercase letters or digits.",
+      "stateMessage": null,
+      "values": { "coupon": "save10", "express": false, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 0, "shipping": 0, "subtotal": 25, "tax": 2.06, "total": 27.06 }
+    },
+    {
+      "actionId": "act-coupon",
+      "outcome": "ok",
+      "transitionId": "tr-coupon-input",
+      "screen": "scr-delivery",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "SAVE10", "express": false, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 0, "subtotal": 25, "tax": 1.86, "total": 24.36 }
+    },
+    {
+      "actionId": "act-pay",
+      "outcome": "ok",
+      "transitionId": "tr-pay-minimum",
+      "screen": "scr-delivery",
+      "message": "Add $25 of items or choose express delivery.",
+      "stateMessage": "Add $25 of items or choose express delivery.",
+      "values": { "coupon": "SAVE10", "express": false, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 0, "subtotal": 25, "tax": 1.86, "total": 24.36 }
+    },
+    {
+      "actionId": "act-express",
+      "outcome": "ok",
+      "transitionId": "tr-express-select",
+      "screen": "scr-delivery",
+      "message": "Add $25 of items or choose express delivery.",
+      "stateMessage": "Add $25 of items or choose express delivery.",
+      "values": { "coupon": "SAVE10", "express": true, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 9.99, "subtotal": 25, "tax": 1.86, "total": 34.35 }
+    },
+    {
+      "actionId": "act-pay",
+      "outcome": "ok",
+      "transitionId": "tr-pay-ok",
+      "screen": "scr-payment",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "SAVE10", "express": true, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 9.99, "subtotal": 25, "tax": 1.86, "total": 34.35 }
+    },
+    {
+      "actionId": "act-back",
+      "outcome": "ok",
+      "transitionId": "tr-back",
+      "screen": "scr-delivery",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "SAVE10", "express": true, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 9.99, "subtotal": 25, "tax": 1.86, "total": 34.35 }
+    },
+    {
+      "actionId": "act-pay",
+      "outcome": "ok",
+      "transitionId": "tr-pay-ok",
+      "screen": "scr-payment",
+      "message": null,
+      "stateMessage": null,
+      "values": { "coupon": "SAVE10", "express": true, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 9.99, "subtotal": 25, "tax": 1.86, "total": 34.35 }
+    },
+    {
+      "actionId": "act-place",
+      "outcome": "ok",
+      "transitionId": "tr-place-order",
+      "screen": "scr-receipt",
+      "message": "Order placed. Thank you.",
+      "stateMessage": "Order placed. Thank you.",
+      "values": { "coupon": "SAVE10", "express": true, "quantity": 2, "unitPrice": 12.5 },
+      "derived": { "couponDiscount": 2.5, "shipping": 9.99, "subtotal": 25, "tax": 1.86, "total": 34.35 }
+    }
+  ]
+}

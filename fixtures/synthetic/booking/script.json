@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "booking-happy-path-with-validation-and-group-promo",
+  "steps": [
+    { "actionId": "act-nights", "value": 40 },
+    { "actionId": "act-continue" },
+    { "actionId": "act-nights", "value": 3 },
+    { "actionId": "act-guests", "value": 4 },
+    { "actionId": "act-continue" },
+    { "actionId": "act-promo", "value": "BOGUS" },
+    { "actionId": "act-review" },
+    { "actionId": "act-promo", "value": "GROUP" },
+    { "actionId": "act-insurance", "value": true },
+    { "actionId": "act-review" },
+    { "actionId": "act-back" },
+    { "actionId": "act-review" },
+    { "actionId": "act-confirm" }
+  ]
+}

@@ -1,6 +1,7 @@
 # EchoLogic — Architecture
 
-**Status:** design fixed at EL-00; implementation starts at EL-01.
+**Status:** design fixed at EL-00; EL-01 (contract, expression DSL, compiler, simulator) implemented
+and recorded in [EL-01-DETERMINISTIC-CORE.md](EL-01-DETERMINISTIC-CORE.md).
 **Scope:** one repository, one unified application, with an integrated Testing Laboratory.
 
 ---
@@ -89,8 +90,9 @@ versioned (`schemaVersion`). Its shape:
 type BehavioralModel = {
   schemaVersion: 1
   source: { neutralLabel: string; recordings: RecordingRef[]; modelId: string }
+  initialScreen: string       // entry screen (added in EL-01; see docs/EL-01-DETERMINISTIC-CORE.md)
   screens: Screen[]           // { id, title, kind: 'form'|'review'|'confirm', elements: Element[] }
-  actions: Action[]           // { id, screenId, kind: 'click'|'input'|'select'|'back', label, inputType? }
+  actions: Action[]           // { id, screenId, kind: 'click'|'input'|'select'|'back', label, variable?, inputType? }
   variables: Variable[]       // { name, type: 'number'|'string'|'boolean', initial, domain? }
   derived: Derived[]          // { name, expr: ExprSource }  (fees, subtotal, discount, tax, total)
   transitions: Transition[]   // { id, from, actionId, guards: ExprSource[], to, effects, message?, evidence, status }

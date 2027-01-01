@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "checkout-synthetic",
+    "modelId": "synthetic-checkout-v1",
+    "recordings": [{ "recordingId": "rec-checkout-01", "durationMs": 30000 }]
+  },
+  "initialScreen": "scr-cart",
+  "screens": [
+    {
+      "id": "scr-cart",
+      "title": "Cart",
+      "kind": "form",
+      "elements": [
+        { "id": "el-quantity", "label": "Quantity", "kind": "number", "variable": "quantity" },
+        { "id": "el-continue", "label": "Continue to delivery", "kind": "button" }
+      ]
+    },
+    {
+      "id": "scr-delivery",
+      "title": "Delivery",
+      "kind": "form",
+      "elements": [
+        { "id": "el-coupon", "label": "Coupon code", "kind": "text", "variable": "coupon" },
+        { "id": "el-express", "label": "Express delivery", "kind": "select", "variable": "express" },
+        { "id": "el-check-coupon", "label": "Check coupon", "kind": "button" },
+        { "id": "el-pay", "label": "Continue to payment", "kind": "button" }
+      ]
+    },
+    {
+      "id": "scr-payment",
+      "title": "Payment",
+      "kind": "review",
+      "elements": [
+        { "id": "el-total", "label": "Total", "kind": "readonly", "variable": "total" },
+        { "id": "el-place", "label": "Place order", "kind": "button" },
+        { "id": "el-back", "label": "Back", "kind": "button" }
+      ]
+    },
+    {
+      "id": "scr-receipt",
+      "title": "Receipt",
+      "kind": "confirm",
+      "elements": [{ "id": "el-message", "label": "Order status", "kind": "message" }]
+    }
+  ],
+  "actions": [
+    { "id": "act-quantity", "screenId": "scr-cart", "kind": "input", "label": "Quantity", "variable": "quantity", "inputType": "number" },
+    { "id": "act-continue", "screenId": "scr-cart", "kind": "click", "label": "Continue to delivery" },
+    { "id": "act-coupon", "screenId": "scr-delivery", "kind": "input", "label": "Coupon code", "variable": "coupon", "inputType": "string" },
+    { "id": "act-express", "screenId": "scr-delivery", "kind": "select", "label": "Express delivery", "variable": "express", "inputType": "boolean" },
+    { "id": "act-check-coupon", "screenId": "scr-delivery", "kind": "click", "label": "Check coupon" },
+    { "id": "act-pay", "screenId": "scr-delivery", "kind": "click", "label": "Continue to payment" },
+    { "id": "act-back", "screenId": "scr-payment", "kind": "back", "label": "Back" },
+    { "id": "act-place", "screenId": "scr-payment", "kind": "click", "label": "Place order" }
+  ],
+  "variables": [
+    { "name": "quantity", "type": "number", "initial": 1, "domain": { "min": 1, "max": 10 } },
+    { "name": "unitPrice", "type": "number", "initial": 12.5 },
+    { "name": "coupon", "type": "string", "initial": "" },
+    { "name": "express", "type": "boolean", "initial": false }
+  ],
+  "derived": [
+    { "name": "subtotal", "expr": "round2(quantity * unitPrice)" },
+    { "name": "couponDiscount", "expr": "coupon == \"SAVE10\" ? round2(subtotal * 0.10) : 0" },
+    { "name": "shipping", "expr": "express ? 9.99 : 0" },
+    { "name": "tax", "expr": "round2((subtotal - couponDiscount) * 0.0825)" },
+    { "name": "total", "expr": "round2(subtotal - couponDiscount + shipping + tax)" }
+  ],
+  "transitions": [
+    {
+      "id": "tr-quantity-input",
+      "from": "scr-cart",
+      "actionId": "act-quantity",
+      "guards": [],
+      "to": "scr-cart",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 1000, "tEndMs": 1900 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-continue-invalid",
+      "from": "scr-cart",
+      "actionId": "act-continue",
+      "guards": ["quantity < 1 || quantity > 10"],
+      "to": "scr-cart",
+      "effects": [],
+      "message": { "kind": "error", "text": "Quantity must be between 1 and 10." },
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 2100, "tEndMs": 3400 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-continue-valid",
+      "from": "scr-cart",
+      "actionId": "act-continue",
+      "guards": ["quantity >= 1 && quantity <= 10"],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 3600, "tEndMs": 4500 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-input",
+      "from": "scr-delivery",
+      "actionId": "act-coupon",
+      "guards": [],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 5000, "tEndMs": 5800 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-express-select",
+      "from": "scr-delivery",
+      "actionId": "act-express",
+      "guards": [],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": null,
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 6000, "tEndMs": 6900 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-coupon-format",
+      "from": "scr-delivery",
+      "actionId": "act-check-coupon",
+      "guards": ["matches(coupon, \"^(?=.*[0-9])(?=[A-Z0-9]{4,10}$).*$\")"],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": { "kind": "error", "text": "Coupon codes are 4 to 10 uppercase letters or digits and include a digit." },
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 7000, "tEndMs": 7900 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-pay-coupon-format",
+      "from": "scr-delivery",
+      "actionId": "act-pay",
+      "guards": ["!matches(coupon, \"^[A-Z0-9]{0,10}$\")"],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": { "kind": "error", "text": "Coupon codes are at most 10 uppercase letters or digits." },
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 8000, "tEndMs": 9000 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-pay-minimum",
+      "from": "scr-delivery",
+      "actionId": "act-pay",
+      "guards": ["subtotal - couponDiscount < 25 && !express"],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": { "kind": "error", "text": "Add $25 of items or choose express delivery." },
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 9200, "tEndMs": 10500 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-pay-ok",
+      "from": "scr-delivery",
+      "actionId": "act-pay",
+      "guards": ["subtotal - couponDiscount >= 25 || express"],
+      "to": "scr-payment",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 10800, "tEndMs": 11800 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-back",
+      "from": "scr-payment",
+      "actionId": "act-back",
+      "guards": [],
+      "to": "scr-delivery",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 12000, "tEndMs": 12600 },
+      "status": "observed"
+    },
+    {
+      "id": "tr-place-order",
+      "from": "scr-payment",
+      "actionId": "act-place",
+      "guards": [],
+      "to": "scr-receipt",
+      "effects": [],
+      "message": { "kind": "confirmation", "text": "Order placed. Thank you." },
+      "messagePersists": true,
+      "evidence": { "recordingId": "rec-checkout-01", "tStartMs": 12800, "tEndMs": 14100 },
+      "status": "observed"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "unsup-coupon-format",
+      "description": "Coupon code format rules beyond a character-class check (the format check needs lookahead)",
+      "reason": "out-of-dsl",
+      "relatedTransitionId": "tr-coupon-format"
+    }
+  ],
+  "branchHypotheses": [],
+  "meta": {
+    "extractedAt": "2027-01-01T00:00:00.000Z",
+    "geminiModel": "none-synthetic-fixture",
+    "promptVersion": "el-01-synthetic-1"
+  }
+}

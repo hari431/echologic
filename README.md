@@ -9,10 +9,11 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-00 complete — documentation only.** No application code exists yet. This
-> repository currently contains the readiness assessment, architecture, roadmap and reuse
-> assessment for the hackathon build. Implementation begins at EL-01 (see
-> [docs/ROADMAP.md](docs/ROADMAP.md)).
+> **Status: EL-01 complete — deterministic model core.** The versioned model contract, the
+> expression language, the compiler and the offline simulator exist and are proven on two
+> synthetic fixtures, with no Gemini call and no API key. Extraction, demo applications and the
+> Testing Laboratory are next (see [docs/ROADMAP.md](docs/ROADMAP.md) and
+> [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md)).
 
 ## The pipeline
 
@@ -39,6 +40,27 @@ Video → Gemini extraction → Typed behavioral model → Deterministic compile
 The integrated **Testing Laboratory** ships two isolated demo applications (shopping checkout and
 booking wizard), unseen test scenarios, mutation testing and benchmarks in the same application.
 
+## Quick start (EL-01 core)
+
+```bash
+npm ci            # pinned dependencies from package-lock.json
+npm test          # 111 tests: contract, expression DSL, compiler, simulator, fixtures, purity
+npm run build     # strict TypeScript build to dist/
+npm run demo      # compile + simulate the booking fixture twice; digests must be identical
+```
+
+Other commands:
+
+```bash
+node dist/cli/main.js simulate --model fixtures/synthetic/checkout/model.json \
+                               --script fixtures/synthetic/checkout/script.json
+node dist/cli/main.js compile  --model fixtures/synthetic/booking/model.json --json
+```
+
+The core is TypeScript + Zod + Vitest only. Model execution uses no network, no clock, no
+randomness and no `eval`: expressions are parsed into an AST, type-checked, and evaluated by a
+total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
+
 ## What EchoLogic is not
 
 - It is **not** a claim of complete software equivalence from video. Behaviour with no evidence
@@ -56,13 +78,15 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, evidence boundary, model contract, compiler, simulator, verifier, stack, security controls |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | MVP scope, supported/unsupported behaviour, measurement methodology, milestones EL-01 onward |
 | [docs/REUSE-ASSESSMENT.md](docs/REUSE-ASSESSMENT.md) | Read-only assessment of the prior E01/E02 experiments: techniques, defects, provenance, eligibility |
+| [docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md) | Normative expression-language semantics: grammar, types, `round2`, safe regex subset, bounds, malformed vs unsupported |
+| [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) | EL-01 milestone record: contracts, validation rules, simulator semantics, CLI, fixtures, tests, limitations |
 
 ## Project status
 
 | Milestone | Status | Notes |
 |---|---|---|
 | EL-00 Readiness & architecture | **Complete** | Docs only, no product code |
-| EL-01 Deterministic model core | Not started | Next — see [docs/ROADMAP.md](docs/ROADMAP.md) |
+| EL-01 Deterministic model core | **Complete** | Contract, expression DSL, compiler, pure simulator, two synthetic fixtures, CLI; 111 tests; no Gemini call — see [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) |
 | EL-02 … EL-09 | Not started | Labs, extraction, verification, live-app mutation, third-party validation, UI, submission |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,
