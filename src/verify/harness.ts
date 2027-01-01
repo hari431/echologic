@@ -447,3 +447,102 @@ export function verifyModel(input: VerifyInput): VerificationReport {
   const reportDigest = digestOf(reportWithoutDigest as unknown as JsonValue);
   return { ...reportWithoutDigest, reportDigest };
 }
+
+export type ScenarioComparisonStep = {
+  index: number;
+  stepKey: string | null;
+  actionId: string | null;
+  transitionId: string | null;
+  outcome: string | null;
+  predictedScreen: string | null;
+  predictedMessage: string | null;
+  predictedDerived: Record<string, string | number | boolean | null>;
+  observedStep: ExpectedStepLike | null;
+  screenMatched: boolean | null;
+  messageMatched: boolean | null;
+};
+
+export type ScenarioComparison = {
+  scenarioId: string;
+  compiledDigest: string;
+  alignment: { resolved: number; missing: Array<{ stepIndex: number; key: string; reason: string }>; ambiguous: Array<{ stepIndex: number; key: string; candidates: string[] }> };
+  steps: ScenarioComparisonStep[];
+  predictedBranch: string | null;
+  observed: ExpectedStepLike[];
+};
+
+export function compareScenario(input: {
+  app: "shopping" | "booking";
+  model: unknown;
+  alignment: AppAlignment;
+  scenario: ScenarioLike;
+  expectedScenario?: ExpectedScenarioLike;
+}): ScenarioComparison {
+  const compiledResult = compileModel(input.model);
+  if (!compiledResult.ok) throw new VerificationError("model did not compile", compiledResult.diagnostics);
+  const compiled = compiledResult.compiled;
+  const expectedSteps = input.expectedScenario?.steps ?? [];
+  const alignment: ScenarioComparison["alignment"] = { resolved: 0, missing: [], ambiguous: [] };
+  const scriptSteps: Array<{ actionId: string; value?: string | number | boolean }> = [];
+  const keys: string[] = [];
+  for (const [stepIndex, step] of input.scenario.steps.entries()) {
+    const key = stepKey(input.app, step);
+    keys.push(`${key}${step.value === undefined ? "" : `=${String(step.value)}`}`);
+    const previousExpected = stepIndex === 0 ? null : (expectedSteps[stepIndex - 1]?.screen ?? expectedSteps[stepIndex - 1]?.step ?? null);
+    const resolution = resolveAction(compiled, input.alignment, key, previousExpected);
+    if (resolution.kind === "missing") {
+      alignment.missing.push({ stepIndex, key, reason: resolution.reason });
+      break;
+    }
+    if (resolution.kind === "ambiguous") {
+      alignment.ambiguous.push({ stepIndex, key, candidates: resolution.candidates });
+      break;
+    }
+    alignment.resolved += 1;
+    scriptSteps.push({ actionId: resolution.actionId, ...(step.value === undefined ? {} : { value: step.value }) });
+  }
+  const parsed = actionScriptSchema.safeParse({ schemaVersion: 1, name: input.scenario.id, steps: scriptSteps });
+  let trace: ReturnType<typeof simulate> | null = null;
+  if (parsed.success) {
+    try {
+      trace = simulate(compiled, parsed.data);
+    } catch (error) {
+      if (error instanceof SimulationScriptError) {
+        alignment.missing.push({ stepIndex: scriptSteps.length - 1, key: "script", reason: `action kind incompatible: ${error.message}` });
+      } else {
+        throw error;
+      }
+    }
+  }
+  const total = Math.max(input.scenario.steps.length, trace?.steps.length ?? 0, expectedSteps.length);
+  const steps: ScenarioComparisonStep[] = [];
+  for (let index = 0; index < total; index += 1) {
+    const traceStep = trace?.steps[index];
+    const observedStep = expectedSteps[index] ?? null;
+    const predictedScreen = traceStep === undefined ? null : screenStateOf(compiled, input.alignment, traceStep.toScreen);
+    const predictedMessage = traceStep?.message ?? null;
+    const expectedScreen = observedStep === null ? null : (observedStep.screen ?? observedStep.step ?? null);
+    const expectedMessage = observedStep === null ? null : (observedStep.message === null ? null : observedStep.message.text);
+    steps.push({
+      index,
+      stepKey: keys[index] ?? null,
+      actionId: traceStep?.actionId ?? null,
+      transitionId: traceStep?.transitionId ?? null,
+      outcome: traceStep?.outcome ?? null,
+      predictedScreen,
+      predictedMessage,
+      predictedDerived: (traceStep?.derived ?? {}) as Record<string, string | number | boolean | null>,
+      observedStep,
+      screenMatched: traceStep === undefined || observedStep === null || predictedScreen === null || expectedScreen === null ? null : predictedScreen === expectedScreen,
+      messageMatched: traceStep === undefined || observedStep === null ? null : predictedMessage === expectedMessage,
+    });
+  }
+  return {
+    scenarioId: input.scenario.id,
+    compiledDigest: compiledResult.digest,
+    alignment,
+    steps,
+    predictedBranch: null,
+    observed: expectedSteps,
+  };
+}

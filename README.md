@@ -9,14 +9,16 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-04 complete; EL-03 partial; EL-05 harness offline-validated.** EL-01/EL-02 remain
-> intact (226 tests). EL-03 ships the Playwright recording harness (11/11 neutral recordings
-> verified), the Next.js application and the server-side `@google/genai` extraction pipeline with
-> validation, one repair pass, bounded retries, budget/rate limits and cleanup; the live Gemini
-> call is blocked only by a missing `GEMINI_API_KEY` (see [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md)).
-> EL-04 hardens the reused compiler (reachability, located diagnostics, CH-01 money precision,
-> CH-02 non-finite non-answers, CH-03 regex limits). EL-05 adds the offline verification harness
-> and conformance ledger (see [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md)).
+> **Status: EL-01, EL-02, EL-04, EL-06 and EL-08 complete; EL-03 and EL-05 partial (live extraction
+> blocked); EL-07 partial (offline assets complete, live extraction blocked).** 230 tests pass.
+> Across the assignment the Gemini free tier allowed 8 generation requests; all 8 are used (five
+> 503s, one technically successful 200 whose JSON failed strict validation on extra `id` keys, one
+> 503, one 400 schema-complexity rejection). **No valid Gemini-extracted model exists**, so no
+> live-extraction accuracy is claimed anywhere. The verification harness, mutation laboratory and
+> Laboratory UI are validated with clearly labelled synthetic reference models; see
+> [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md), [docs/EL-05-VERIFICATION.md](docs/EL-05-VERIFICATION.md),
+> [docs/EL-06-MUTATIONS.md](docs/EL-06-MUTATIONS.md), [docs/EL-07-THIRD-PARTY.md](docs/EL-07-THIRD-PARTY.md)
+> and [docs/EL-08-LABORATORY-UI.md](docs/EL-08-LABORATORY-UI.md).
 
 ## The pipeline
 
@@ -47,13 +49,13 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 
 ```bash
 npm ci            # pinned dependencies from package-lock.json
-npm test          # 226 tests: core, EL-02 oracle/apps, EL-03 extraction, EL-04 hardening, EL-05 harness
+npm test          # 230 tests: core, EL-02 oracle/apps, EL-03 extraction, EL-04 hardening, EL-05 harness, EL-06 mutations
 npm run build     # strict TypeScript build to dist/
 npm run demo      # compile + simulate the booking fixture twice; digests must be identical
 npm run lab:serve # demo apps at http://127.0.0.1:4317/shopping/ and /booking/
 npm run lab:verify # Playwright: 42 scenarios / 408 steps against the live apps
 npm run lab:record # record the 11 recording-tier scenarios to neutral webm files + manifest
-npm run web:build  # Next.js app (UI + /api/extract + /api/status + /lab/*)
+npm run web:build  # Next.js Testing Laboratory (UI + /api/extract, /api/status, /api/library, /api/simulate, /api/scenario, /api/mutations/run + /lab/*)
 npm run web:start  # serve the lab UI on http://127.0.0.1:3117
 ```
 
@@ -92,6 +94,10 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/COMPILER-HARDENING-FINDINGS.md](docs/COMPILER-HARDENING-FINDINGS.md) | EL-01 findings CH-01/CH-02/CH-03, resolved in EL-04 |
 | [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md) | EL-03 record: recording harness and inventory, Next.js app, Gemini pipeline, controls, limits, live blocker |
 | [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md) | EL-04 record: validation, reachability, diagnostics, money precision, non-finite and regex hardening |
+| [docs/EL-05-VERIFICATION.md](docs/EL-05-VERIFICATION.md) | EL-05 record: verification harness, tier separation, ledger, offline reference reports |
+| [docs/EL-06-MUTATIONS.md](docs/EL-06-MUTATIONS.md) | EL-06 record: live-application mutation laboratory and synthetic-reference detection results |
+| [docs/EL-07-THIRD-PARTY.md](docs/EL-07-THIRD-PARTY.md) | EL-07 record: vendored MIT tip calculator, recordings, frozen oracle, blocked live extraction ledger |
+| [docs/EL-08-LABORATORY-UI.md](docs/EL-08-LABORATORY-UI.md) | EL-08 record: unified Testing Laboratory UI, API routes, evidence labels, screenshots and verification |
 
 ## Project status
 
@@ -102,8 +108,11 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | EL-02 Demo applications & ground truth | **Complete** | Shopping checkout + booking wizard under `public/lab/`, independent oracle, 42 frozen scenarios, isolated answers, Playwright browser verification (408/408 steps), screenshots; 172 tests total — see [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) |
 | EL-03 Recording & live Gemini extraction | **Partial** | Recording harness (11/11 verified), Next.js app, server-side `@google/genai` pipeline, prompt-injection boundary, one repair pass, bounded retries, budget/rate limits, guaranteed cleanup, 28 offline tests; live call **blocked by missing `GEMINI_API_KEY`** (0/6 calls) — see [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md) |
 | EL-04 Compiler integration & hardening | **Complete** | Reused EL-01 compiler + reachability, located diagnostics, CH-01 exact money helpers, CH-02 explicit non-finite non-answer, CH-03 regex value errors; 10 mock/hardening tests — see [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md) |
-| EL-05 Verification harness | **Harness validated offline** | Offline comparison against frozen ground truth, tier separation, deterministic alignment, ledger with confirmed/refuted/unexplored/unsupported, reproducible report digests; 8 tests; full metrics await an extracted model |
-| EL-06 … EL-09 | Not started | Mutation, third-party validation, full Laboratory UI, submission |
+| EL-05 Verification harness | **Partial** | Offline comparison against frozen ground truth, tier separation, deterministic alignment, ledger with confirmed/refuted/unexplored/unsupported, reproducible report digests; 8 tests; labelled synthetic reference reports produced; full Gemini-model metrics await a valid extracted model |
+| EL-06 Mutation laboratory | **Complete** | 16 seeded one-line mutants of live demo app copies driven through Playwright; 16/16 detected by the synthetic reference models (not a Gemini accuracy claim); report digests and selective runs supported |
+| EL-07 Third-party validation | **Partial** | MIT Hasalawa/tip-calculator vendored and recorded (3 recordings), 10 scenarios / 34 oracle steps verified; live Gemini extraction blocked by upstream 503/400 after the 8-request budget was exhausted; no extracted model |
+| EL-08 Unified Laboratory UI | **Complete (offline-verified)** | Eight-tab Testing Laboratory: upload, model graph/inspector, simulator, predicted-vs-observed comparison, conformance, mutation lab, benchmarks, demo apps; live/cached/synthetic labels; screenshots captured with no browser errors |
+| EL-09 Hardening, deployment, submission | Not started | Deployment, demo video, submission pack |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,
 Zod-validated model contract, a hand-written expression parser, and a deterministic simulator).

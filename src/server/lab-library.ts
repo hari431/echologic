@@ -1,0 +1,169 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { compileModel } from "../compiler/compile.js";
+
+export type ModelSourceKind = "synthetic-reference" | "live-gemini";
+
+export type LabModelSummary = {
+  id: string;
+  name: string;
+  app: "shopping" | "booking" | "tip-calculator" | null;
+  sourceKind: ModelSourceKind;
+  extracted: boolean;
+  label: string;
+  path: string;
+  modelId: string | null;
+  compiledDigest: string | null;
+  compiles: boolean;
+  diagnostics: Array<{ severity?: string; code?: string; path: string; message: string }>;
+  model: unknown;
+};
+
+export type LabReports = {
+  conformance: Array<{ source: string; kind: ModelSourceKind; extracted: boolean; label: string; report: unknown }>;
+  mutations: { source: string; extracted: boolean; label: string; report: unknown } | null;
+};
+
+export type DemoApp = { id: string; name: string; href: string; note: string };
+
+function readJson(path: string): unknown | null {
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function summarizeModel(
+  id: string,
+  name: string,
+  app: LabModelSummary["app"],
+  sourceKind: ModelSourceKind,
+  extracted: boolean,
+  label: string,
+  path: string,
+): LabModelSummary | null {
+  const model = readJson(path);
+  if (model === null) return null;
+  const compiled = compileModel(model);
+  const modelId = (() => {
+    const record = model as Record<string, unknown>;
+    const source = record["source"];
+    if (typeof source === "object" && source !== null) {
+      const candidate = (source as Record<string, unknown>)["modelId"];
+      if (typeof candidate === "string") return candidate;
+    }
+    return null;
+  })();
+  return {
+    id,
+    name,
+    app,
+    sourceKind,
+    extracted,
+    label,
+    path,
+    modelId,
+    compiledDigest: compiled.ok ? compiled.digest : null,
+    compiles: compiled.ok,
+    diagnostics: compiled.diagnostics,
+    model,
+  };
+}
+
+export function listModels(): LabModelSummary[] {
+  const root = process.cwd();
+  const entries: Array<LabModelSummary | null> = [
+    summarizeModel(
+      "reference-shopping",
+      "Shopper's Corner — synthetic reference model",
+      "shopping",
+      "synthetic-reference",
+      false,
+      "Offline synthetic reference (not Gemini output)",
+      resolve(root, "fixtures/reference/shopping.model.json"),
+    ),
+    summarizeModel(
+      "reference-booking",
+      "Willow & Stone — synthetic reference model",
+      "booking",
+      "synthetic-reference",
+      false,
+      "Offline synthetic reference (not Gemini output)",
+      resolve(root, "fixtures/reference/booking.model.json"),
+    ),
+    summarizeModel(
+      "tip-calculator-extracted",
+      "Tip Calculator — live Gemini extraction",
+      "tip-calculator",
+      "live-gemini",
+      true,
+      "Live Gemini extraction from third-party recordings",
+      resolve(root, "fixtures/thirdparty/tip-calculator/extracted.model.json"),
+    ),
+  ];
+  return entries.filter((entry): entry is LabModelSummary => entry !== null);
+}
+
+export function loadReports(): LabReports {
+  const root = process.cwd();
+  const conformance: LabReports["conformance"] = [];
+  for (const app of ["shopping", "booking"]) {
+    const source = `reports/reference-${app}.verify.json`;
+    const report = readJson(resolve(root, source));
+    if (report !== null) {
+      conformance.push({
+        source,
+        kind: "synthetic-reference",
+        extracted: false,
+        label: "Synthetic reference model — offline conformance (not Gemini accuracy)",
+        report,
+      });
+    }
+  }
+  const liveReport = readJson(resolve(root, "reports/tip-calculator.verify.json"));
+  if (liveReport !== null) {
+    conformance.push({
+      source: "reports/tip-calculator.verify.json",
+      kind: "live-gemini",
+      extracted: true,
+      label: "Live Gemini extracted model — third-party conformance",
+      report: liveReport,
+    });
+  }
+  const mutationsReport = readJson(resolve(root, "reports/mutations.verify.json"));
+  const mutations = mutationsReport === null
+    ? null
+    : {
+        source: "reports/mutations.verify.json",
+        extracted: false,
+        label: "Mutation lab — synthetic reference models (not Gemini accuracy)",
+        report: mutationsReport,
+      };
+  return { conformance, mutations };
+}
+
+export function listDemoApps(): DemoApp[] {
+  return [
+    { id: "shopping", name: "Shopper's Corner checkout", href: "/lab/shopping/index.html", note: "Frozen lab app used by the EL-02 scenarios" },
+    { id: "booking", name: "Willow & Stone booking wizard", href: "/lab/booking/index.html", note: "Frozen lab app used by the EL-02 scenarios" },
+  ];
+}
+
+export function listScenarios(): Record<string, Record<string, string[]>> {
+  const root = process.cwd();
+  const out: Record<string, Record<string, string[]>> = {};
+  for (const app of ["shopping", "booking"]) {
+    out[app] = {};
+    for (const tier of ["recording", "heldout", "unseen", "boundary"]) {
+      const parsed = readJson(resolve(root, `fixtures/lab/scenarios/${app}.${tier}.json`)) as { scenarios?: Array<{ id?: string }> } | null;
+      out[app][tier] = (parsed?.scenarios ?? []).map((scenario) => scenario.id).filter((id): id is string => typeof id === "string");
+    }
+  }
+  return out;
+}
+
+export function findModel(id: string): LabModelSummary | null {
+  return listModels().find((entry) => entry.id === id) ?? null;
+}

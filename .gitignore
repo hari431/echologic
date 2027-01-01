@@ -27,3 +27,6 @@ Thumbs.db
 # typescript incremental build info
 *.tsbuildinfo
 reports/.mutant-work/
+
+# runtime mutation lab scratch output
+reports/live/mutations-run.json

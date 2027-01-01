@@ -196,7 +196,7 @@ expression parsing belongs to EL-01).
 - **Demo contribution:** compile diagnostics panel showing why something is unsupported.
 
 ### EL-05 — Independent verification harness and conformance ledger
-**Status: harness implemented and offline-validated (2027-01-01).** `src/verify`, deterministic
+**Status: PARTIAL — harness implemented, offline-validated and exercised with synthetic reference models (2027-01-01).** `src/verify`, deterministic
 alignment profile (`fixtures/verify/alignment.json`), tier-separated metrics, ledger,
 confirmed/refuted scoring and reproducible report digests; 8 tests. Full conformance numbers wait
 for an extracted model because EL-03 live extraction is blocked.
@@ -212,6 +212,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** one screen that shows generalization, not just replay.
 
 ### EL-06 — Live-application mutation testing and benchmarks
+**Status: complete (2027-01-01) — 16/16 mutants detected using synthetic reference models (not Gemini accuracy).**
 **Goal:** the model is tested for sensitivity to one-line changes in the running application.
 
 - Each mutant is a one-line change applied to a **copy of the live demo application** that is
@@ -225,6 +226,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** mutation table showing the model catching changed behaviour in the app.
 
 ### EL-07 — Independent validation on an existing open-source application
+**Status: PARTIAL (2027-01-01) — MIT tip calculator vendored, 3 recordings, 10 scenarios / 34 oracle steps verified; live extraction blocked by upstream 503/400 after budget 8/8 exhausted.**
 **Goal:** evidence beyond the applications the team wrote.
 
 - Select an existing, permissively licensed open-source web application (small enough to be
@@ -239,6 +241,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** a real application outside the lab, reconstructed from video and checked.
 
 ### EL-08 — Unified Testing Laboratory UI
+**Status: complete offline-verified (2027-01-01) — next build, 230 tests and full UI screenshots pass; live upload path remains blocked by the Gemini budget.**
 **Goal:** the whole pipeline is one application a judge can drive.
 
 - Upload with consent, limits and neutral label; model viewer; verification runner; ledger;

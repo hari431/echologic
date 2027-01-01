@@ -45,6 +45,8 @@ function flagValues(name) {
 const modelOverrides = new Map(flagValues("model").map((entry) => entry.split("=")));
 const outIndex = args.indexOf("--out");
 const outPath = outIndex >= 0 ? args[outIndex + 1] : "reports/mutations.verify.json";
+const onlyIndex = args.indexOf("--only");
+const onlyIds = onlyIndex >= 0 && args[onlyIndex + 1] !== undefined ? new Set(args[onlyIndex + 1].split(",").map((id) => id.trim()).filter(Boolean)) : null;
 
 const modelPaths = {
   shopping: modelOverrides.get("shopping") ?? "fixtures/reference/shopping.model.json",
@@ -220,6 +222,7 @@ async function main() {
 
   const results = [];
   for (const mutation of mutationSpec.mutations) {
+    if (onlyIds !== null && !onlyIds.has(mutation.id)) continue;
     const workDir = resolve(WORK_ROOT, mutation.id);
     const appDir = resolve(workDir, mutation.app);
     cpSync(resolve(ROOT, `public/lab/${mutation.app}`), appDir, { recursive: true });

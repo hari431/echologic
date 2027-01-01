@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EchoLogic — Recording to verified behavioural model",
-  description: "Upload an authorized screen recording, extract a typed behavioral model with Gemini, and inspect the deterministic compile result.",
+  title: "EchoLogic — Testing Laboratory",
+  description: "EchoLogic Testing Laboratory: record, extract, compile, simulate, verify and mutation-test behavioural models from authorized recordings.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
