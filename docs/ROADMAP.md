@@ -1,8 +1,11 @@
 # EchoLogic — Roadmap
 
-**Fixed at EL-00 (2027-01-01).** Hackathon window ends 10 January 2027, 11:59 PM PST.
-Each milestone is a small, sequential, independently verifiable step with a demo contribution.
-No milestone starts automatically; each is approved and then implemented.
+**Fixed at EL-00 (2027-01-01).** Submission deadline: **10 January 2027, 11:59 PM PST =
+11 January 2027, 07:59 UTC = 11 January 2027, 1:29 PM IST**. Judging 11–15 January; demo stays
+online through 16 January. Each milestone is a small, sequential, independently verifiable step
+with a demo contribution. No milestone starts automatically; each is approved and then implemented.
+
+**Focus area (proposed): Future of Work.**
 
 ---
 
@@ -10,35 +13,46 @@ No milestone starts automatically; each is approved and then implemented.
 
 **What the MVP does**
 
-1. A user uploads one or more authorized screen recordings of one of the demo applications (or a
-   permitted subject), with neutral labels.
-2. Gemini extracts a schema-validated `BehavioralModel` from video alone.
+1. A user uploads one or more authorized screen recordings of an application with neutral labels.
+2. The **deployed application calls the Gemini API live** on the upload and returns a
+   schema-validated `BehavioralModel`. Cached extractions may speed development tests but never
+   substitute for the live call in the product.
 3. The model is compiled deterministically and executed offline.
 4. The Testing Laboratory shows the model, runs the verification suite (recorded replay, held-out
-   generalization, predicted branches, mutation testing) against the independent oracle, and
-   displays the conformance ledger and benchmark numbers.
-5. The user can rerun the compiled model with no API key and get identical results.
+   generalization, predicted branches, live-application mutation testing) against the independent
+   oracle, and displays the conformance ledger and benchmark numbers.
+5. Anyone can rerun the compiled model with no API key and get identical results.
 
 **What the MVP does not do**
 
 - No claim of complete software equivalence, no reconstruction of arbitrary large applications.
 - No authentication, multi-user state, async timing, or visual-only state as the sole evidence.
-- No second AI provider; no model fine-tuning; no training.
+- No second AI provider; no fine-tuning or training; no code generation from model output.
 - No persistence of recordings beyond the extraction request; no accounts or billing.
-- No code generation from model output.
 
 ---
 
 ## 2. Executable model contract (summary)
 
-Full contract in [ARCHITECTURE.md §4](ARCHITECTURE.md#4-the-executable-model-contract). A model is
-a JSON document with `schemaVersion`, `source`, `screens`, `actions`, `variables`, `derived`,
-`transitions` (each with evidence and status), `unsupported`, `branchHypotheses` and `meta`.
-Expressions are a closed DSL parsed into an AST; messages are exact; every element is either
-evidenced by a recording or explicitly inferred; anything else is listed as unsupported.
+Full contract and semantics in [ARCHITECTURE.md §4](ARCHITECTURE.md#4-the-executable-model-contract).
+A model is a JSON document with `schemaVersion`, `source`, `screens`, `actions`, `variables`,
+`derived`, `transitions` (each with evidence, explicit message persistence and status),
+`unsupported`, `branchHypotheses` and `meta`.
 
-Simulator outputs are a closed set: `ok`, `guard-failed`, `unmodelled`, `unknown-action`,
-`unsupported-guard`, `step-limit`.
+Normative semantics fixed in EL-01 and reused throughout:
+
+- **Expression DSL** — a closed grammar parsed to an AST (no `eval`, no codegen). Regular
+  expressions are restricted to a safe subset (no backreferences or lookaround; bounded pattern
+  length and subject length; no catastrophic backtracking), numeric arithmetic is IEEE double with
+  **explicit half-up rounding to 2 decimals** in `round2`, and any expression outside the DSL is
+  an `unsupported-guard`.
+- **Message persistence** — every transition declares `message: {...} | null` and
+  `messagePersists: true|false`; a transition never implicitly clears a message.
+- **Deterministic transition priority** — transitions are evaluated in declared array order; the
+  first transition whose guard passes fires. No unordered matching and no dependence on hash or
+  object-key order.
+- **Closed non-answer set** — `ok`, `guard-failed`, `unmodelled`, `unknown-action`,
+  `unsupported-guard`, `step-limit`.
 
 ---
 
@@ -50,7 +64,7 @@ Simulator outputs are a closed set: `ok`, `guard-failed`, `unmodelled`, `unknown
 | Inputs | Numeric, enumerated, text with length/pattern guards | Free text semantics, rich editors, drag-and-drop |
 | Arithmetic | Addition, percentages, conditional fees, `round2` | Interest, amortization, date arithmetic beyond simple comparisons |
 | Eligibility | Threshold guards, promo codes, minimums | External lookups, rules with no observable path |
-| Messages | Exact validation and confirmation text; message persistence | Visual-only styling as evidence |
+| Messages | Exact validation and confirmation text; explicit persistence | Visual-only styling as evidence |
 | Scale | Bounded screen/action counts from config | Large or asynchronous applications |
 
 Anything outside the supported column is listed in `unsupported` with a reason and never guessed.
@@ -60,8 +74,7 @@ Anything outside the supported column is listed in `unsupported` with a reason a
 ## 4. Measurement methodology
 
 All numbers come from an artifact a judge can reproduce: `npm run verify` writes a JSON report with
-digests, counts and environment facts. Metric definitions are fixed **before** extraction so the
-protocol cannot be tuned to the result.
+digests, counts and environment facts. Metric definitions are fixed **before** extraction.
 
 | Metric | Definition | Target | Reported as |
 |---|---|---|---|
@@ -71,24 +84,28 @@ protocol cannot be tuned to the result.
 | Recorded replay | Steps whose (state, message, value checks) equal the oracle on the recorded scripts | 100% flows step-perfect | per app, per flow |
 | Held-out generalization | Steps correct on flows never recorded and never shown to Gemini | ≥ 80% | per app, per flow |
 | Predicted unseen branch | A branch named in `branchHypotheses`, predicted by the model, then confirmed live | ≥ 1 per app | confirmed / refuted / unexplored |
-| Mutation detection | Mutants where model agrees with original and disagrees with the mutant | ≥ 80% | detected / total, with inconclusives counted |
+| Mutation detection | Mutants of a **live copy of the application**, where the model agrees with the original app and disagrees with the mutated live app | ≥ 80% | detected / total, inconclusives counted |
 | Offline determinism | Identical trace digest across two runs with `GEMINI_API_KEY` unset and no Gemini module imported | required | boolean + digest |
-| Abstention honesty | Unsupported items and non-answers are listed and equal the count the evaluator observed | required | counts |
-| Cost and latency | Tokens and wall time per extraction from the usage log | informational | per call |
+| Abstention honesty | Unsupported items and non-answers listed and equal what the evaluator observed | required | counts |
+| Cost and latency | Tokens, requests and wall time per extraction from the usage log | informational | per call |
+| Third-party validation | Same held-out metrics on an existing open-source application the team did not write | reported honestly, no target | per app |
 
 **Rules of reporting.** Recorded replay is never presented as generalization. Held-out accuracy is
 the headline. A boundary that cannot be observed through the UI is `unverified`, not `confirmed`.
-Numbers from prior synthetic experiments (E01/E02) are excluded from the product's claims and are
-cited only as design evidence.
+Synthetic demo-app results are not claimed to generalize to real applications; EL-07 provides
+independent evidence on a third-party application. Numbers from prior synthetic experiments
+(E01/E02) are excluded from the product's claims and cited only as design evidence.
 
 ---
 
 ## 5. Failure handling
 
-As specified in [ARCHITECTURE.md §7](ARCHITECTURE.md#7-failure-handling): bounded retries on
-service errors, one schema repair pass, structured `extraction-failed`, located compiler errors,
-`unsupported` for any expression outside the DSL, and explicit simulator non-answers that the
-report counts. A failed run never yields a confident model.
+As specified in [ARCHITECTURE.md §7](ARCHITECTURE.md#7-failure-handling) and
+[§11](ARCHITECTURE.md#11-quota--resource-protection): bounded retries with jittered backoff on
+429/503, one schema repair pass, a global quota budget and per-client request limits, structured
+`extraction-failed`, located compiler errors, `unsupported` for any expression outside the DSL,
+and explicit simulator non-answers that the report counts. A failed run never yields a confident
+model.
 
 ---
 
@@ -98,56 +115,65 @@ Each milestone ends with: tests green, build green, relevant docs updated, and o
 demo narrative.
 
 ### EL-01 — Deterministic model core and executable contract
-**Goal:** the model contract and the offline executor exist and are proven on synthetic fixtures,
-with no Gemini call.
+**Goal:** the model contract, the expression language and the offline executor exist and are
+proven on synthetic fixtures, with no Gemini call.
 
-- Implement the Zod `BehavioralModel` / `CompiledModel` contract and semantic validation.
-- Implement the type-checked expression parser and AST evaluator (comparisons, booleans,
-  arithmetic, `round2`, `len`, `matches`, ternary) with depth and size limits.
-- Implement the pure simulator: given a model and an action script, emit a trace and a SHA-256
-  digest; return the closed set of non-answers.
-- Add fixed synthetic fixtures (one small booking-like model, one small checkout-like model) with
-  expected traces and digest-stability tests.
-- **Acceptance:** `npm test` and `npm run build` green; simulator runs with no network/clock/random
+- Implement the Zod `BehavioralModel` / `CompiledModel` contract and structural validation.
+- Implement the **expression language**: tokenizer, recursive-descent parser and AST evaluator
+  (comparisons, booleans, arithmetic, `round2` half-up to 2 decimals, `len`, safe-subset
+  `matches`, ternary), with depth/size/pattern limits and a normative semantics document.
+- Implement the **pure simulator**: given a model and an action script, execute in declared
+  transition order, track message persistence explicitly, emit a trace and a SHA-256 digest, and
+  return the closed set of non-answers.
+- Add fixed synthetic fixtures (booking-like and checkout-like models) with expected traces and
+  digest-stability tests.
+- **Acceptance:** `npm test` and `npm run build` green; simulator has no network/clock/random
   imports; same model + script yields the same digest twice; unknown action → `unknown-action`;
-  unsupported guard → `unsupported-guard`; a malformed guard is rejected by the compiler, never
-  evaluated.
-- **Demo contribution:** a CLI shows a typed behavioral model executing to the same trace twice.
+  unsupported guard → `unsupported-guard`; malformed guard is rejected by the parser, never
+  evaluated; catastrophic-regex patterns are refused; `round2` boundary cases fixed by test.
+- **Demo contribution:** a CLI shows a typed behavioural model executing to the same trace twice.
 
 ### EL-02 — Demo applications, ground-truth oracle, scenarios, recording harness
 **Goal:** the laboratory's subjects and their truth exist and agree before any AI is involved.
 
 - Build the shopping checkout and booking wizard as static apps with a DOM-free core module.
-- Author an independent oracle for both, from the specification, not from the app code.
-- Author recorded scenarios and held-out scenarios (recombinations, guard generalisations, at
-  least one unseen guard) before any extraction.
-- Add a dev-only Playwright script that verifies the live apps against the oracle and records
-  the webm set to neutral filenames.
-- **Acceptance:** 100% of scenarios agree between the live apps and the oracle (state, message,
-  value checks); the recording set exists; held-out scenarios are not present in any recording
-  metadata used later.
+- Author an independent oracle for both from the specification, not from the app code.
+- Author recorded and held-out scenarios (recombinations, guard generalisations, at least one
+  unseen guard) before any extraction.
+- Add a dev-only Playwright script that verifies the live apps against the oracle and records the
+  webm set to neutral filenames.
+- **Acceptance:** 100% of scenarios agree between the live apps and the oracle; the recording set
+  exists; held-out scenarios are not present in any recording metadata used later.
 - **Demo contribution:** the lab shows two apps and their ground truth with zero mismatches.
 
-### EL-03 — Gemini extraction pipeline
-**Goal:** video alone produces a valid, evidence-referenced model.
+### EL-03 — Gemini extraction pipeline (live runtime call)
+**Goal:** the deployed request path calls Gemini live on video and returns a valid model.
 
 - Server-side Gemini client (`@google/genai`), Files API upload with a neutral label, structured
   output bound to the model JSON schema, one repair pass, usage/latency log without the key.
-- Closed prompt with explicit prompt-injection framing and a recording-content delimiter.
-- `branchHypotheses` and `unsupported` required in the schema; evidence spans on transitions.
-- **Acceptance:** extraction for both apps returns a Zod-valid model on the first attempt or after
-  one repair; the prompt is reconstructible from `promptVersion`; the client bundle contains no
-  key; a cached extraction keyed by recording digest lets the suite re-run without the API.
-- **Demo contribution:** upload a recording, get a typed model back and inspect its ledger.
+- The **live application endpoint performs the extraction call on each upload** — cached
+  extractions exist only for offline tests and are never served as the product's result.
+- Closed prompt with prompt-injection framing and a recording-content delimiter.
+- Quota protection: global concurrency limiter, per-client request limits, jittered exponential
+  backoff on 429/503, request timeouts, structured failure responses
+  ([ARCHITECTURE.md §11](ARCHITECTURE.md#11-quota--resource-protection)).
+- **Acceptance:** an upload to the running app triggers a real Gemini call and returns a Zod-valid
+  model on first attempt or after one repair; no key in the client bundle; a 429/503 is handled
+  with bounded backoff and reported as a structured failure; the extractor refuses to run from a
+  cached fixture in production mode.
+- **Demo contribution:** upload a recording to the live app and inspect the returned typed model.
 
-### EL-04 — Compiler: validation, type-checking, linking, digest
-**Goal:** any extracted model is compiled or rejected with a located reason.
+### EL-04 — Model validation, linking, diagnostics and compiled digest
+**Goal:** any extracted model is compiled or rejected with a located reason (model-level checks;
+expression parsing belongs to EL-01).
 
-- Link transitions to actions/screens/variables; reject dangling references; compile guards and
-  derived values to ASTs; classify out-of-DSL expressions as `unsupported-guard`.
-- Compute the `CompiledModel` digest; expose compile diagnostics in the UI.
+- Link transitions to actions, screens and variables; reject dangling references; check every
+  transition is reachable and every referenced variable is declared.
+- Classify out-of-DSL expressions produced by extraction as `unsupported-guard` using the EL-01
+  parser; produce located diagnostics with codes.
+- Compute the canonical `CompiledModel` and its digest; surface compile diagnostics in the CLI/UI.
 - **Acceptance:** unit tests cover every diagnostic code; an extracted model compiles with zero
-  problems; a deliberately broken model yields a located error; determinism test on compile.
+  problems; a deliberately broken model yields a located error; compile digest is stable.
 - **Demo contribution:** compile diagnostics panel showing why something is unsupported.
 
 ### EL-05 — Independent verification harness and conformance ledger
@@ -162,40 +188,58 @@ with no Gemini call.
   with the key unset reproduces the same report digest.
 - **Demo contribution:** one screen that shows generalization, not just replay.
 
-### EL-06 — Mutation testing and benchmarks
-**Goal:** the model is tested for sensitivity to one-line application changes.
+### EL-06 — Live-application mutation testing and benchmarks
+**Goal:** the model is tested for sensitivity to one-line changes in the running application.
 
-- Define one-line mutants per app (rate, fee, threshold, guard, redirect, tax, shipping, guard
-  removal); require model agreement on the original before counting a detection.
+- Each mutant is a one-line change applied to a **copy of the live demo application** that is
+  served and driven through the same browser driver as the original. Mutations are not merely
+  edits to oracle expected answers; the mutated live app produces the observed behaviour.
+- Require model agreement with the original live app before counting a detection.
 - Add benchmark timings and the cost/latency summary from the usage log.
-- **Acceptance:** detection table with detected/total and inconclusive counts; a model that is
-  already wrong on the original scores zero for that mutant.
-- **Demo contribution:** mutation table showing the model catching changed behaviour.
+- **Acceptance:** a detection table with detected/total and inconclusive counts, produced by
+  driving both the original and mutated live apps; a model already wrong on the original scores
+  zero for that mutant.
+- **Demo contribution:** mutation table showing the model catching changed behaviour in the app.
 
-### EL-07 — Unified Testing Laboratory UI
+### EL-07 — Independent validation on an existing open-source application
+**Goal:** evidence beyond the applications the team wrote.
+
+- Select an existing, permissively licensed open-source web application (small enough to be
+  deterministic through its UI) and record it after checking its licence permits the use.
+- Author held-out scenarios independently of its source; run extraction on **video only** (no
+  source code in prompts); compile and verify against the live application.
+- Report held-out accuracy, abstentions and failures honestly; do not tune the claim to the
+  result.
+- **Acceptance:** at least one third-party application is recorded, extracted, compiled and
+  scored; its results are reported separately from the synthetic apps and any shortfall is
+  documented as a limitation.
+- **Demo contribution:** a real application outside the lab, reconstructed from video and checked.
+
+### EL-08 — Unified Testing Laboratory UI
 **Goal:** the whole pipeline is one application a judge can drive.
 
-- Upload screen with consent, limits and neutral label; model viewer; verification runner;
-  ledger; mutation table; benchmark panel.
-- Server-only key path; no key in the client; clear states for each failure mode.
-- **Acceptance:** a cold user can complete upload → model → verification in the deployed app;
-  every failure surfaces a specific message; the client bundle scan passes; keyboard-accessible.
+- Upload with consent, limits and neutral label; model viewer; verification runner; ledger;
+  mutation table; benchmark panel.
+- Server-only key path; live Gemini extraction from the deployed app; clear states for each
+  failure mode and quota exhaustion.
+- **Acceptance:** a cold user completes upload → live extraction → verification in the deployed
+  app; every failure surfaces a specific message; the client bundle scan passes;
+  keyboard-accessible.
 - **Demo contribution:** the 60-second story — record in, verified model out.
 
-### EL-08 — Hardening, deployment, submission pack
+### EL-09 — Hardening, deployment, submission pack
 **Goal:** submit.
 
 - Deploy the demo with the key in host environment variables; rate limit the upload route; verify
   upload caps, deletion after extraction, and the sandboxed demo iframe.
-- Verify the runtime Gemini API path end to end from the deployed URL (a real upload triggers a
-  real structured-output call) — judging disqualifies projects that fail Gemini API verification.
-- Record the 60–120 s demo video; write the description and the 150–300 word Gemini-usage
-  explanation; disclose every library and its licence; confirm the public repository renders
-  the README.
-- Confirm the Event Waiver is accepted and the submission form's eligibility checkbox is ticked.
+- Verify the live runtime Gemini path end to end from the deployed URL (a real upload triggers a
+  real structured-output call); a cached result never substitutes.
+- Record the 60–120 s demo video; write the description and the 150–300 word Gemini write-up;
+  disclose every library, starter and third-party API; confirm the public repository renders the
+  README.
+- Confirm the Event Waiver is accepted and the submission eligibility checkbox is ticked.
 - **Acceptance:** deployed URL serves the lab and a live upload returns a compiled model; the
-  offline reproduction command from the README succeeds on a clean machine; the submission
-  checklist in §7 is fully ticked.
+  offline reproduction command succeeds on a clean machine; the checklist in §7 is fully ticked.
 - **Demo contribution:** the public submission.
 
 ---
@@ -203,32 +247,34 @@ with no Gemini call.
 ## 7. Submission checklist (confirmed requirements)
 
 - [ ] Public GitHub repository `echologic` with a complete README (or remixable AI Studio link)
-- [ ] Live, hosted demo, public and without paywall, left online through 11–15 Jan judging
-- [ ] Gemini API called at runtime by the live app, with the key server-side
-- [ ] Project title and one-line pitch (≤ 160 characters)
+- [ ] Live, hosted demo, public and without paywall, online through 11–16 Jan
+- [ ] **Live runtime Gemini API call** on upload in the deployed app, key server-side; no cached substitute
+- [ ] Project title and one-line pitch (≤ 150 characters, staying under both guides' limits)
 - [ ] Project description (problem, who it helps, how it works)
+- [ ] Focus area: Future of Work
 - [ ] 60–120 s demo video in English (or with English subtitles), YouTube/Vimeo/Loom, no slide-only deck
 - [ ] 150–300 word write-up on runtime Gemini use plus all third-party/starter disclosures
 - [ ] Team members listed (solo or up to four) and eligibility / official rules confirmed
 - [ ] Event Waiver accepted
-- [ ] Submission submitted before 10 Jan 2027, 11:59 PM PT (11 Jan 2027, 07:59 UTC)
+- [ ] Submission submitted before **10 Jan 2027, 11:59 PM PST (11 Jan 2027, 07:59 UTC / 1:29 PM IST)**
 
 ### Judging alignment
 
 | Criterion (weight) | Strongest evidence we can show |
 |---|---|
-| Technical Execution (40%) | Deterministic compiled model, offline reproduction with digests, independent oracle, held-out and mutation results |
-| Potential Impact (25%) | Authorized recordings → behavioural model: regression testing, documentation, and modernization of apps where source or access is limited |
-| Innovation and Wow Factor (20%) | Video-only reconstruction of arithmetic/guards/messages; an unseen branch predicted and then confirmed live; abstention instead of guesses |
-| Presentation and Demo (15%) | One 60–120 s story in the lab: upload recording → model → conformance ledger → mutation result |
+| Technical Execution (40%) | Deterministic compiled model, offline reproduction with digests, independent oracle, held-out and live-app mutation results, third-party validation |
+| Potential Impact (25%) | Authorized recordings → behavioural model for regression testing, documentation and modernization of Future-of-Work software where source access is limited |
+| Innovation and Wow Factor (20%) | Video-only reconstruction of arithmetic/guards/messages; an unseen branch predicted and confirmed live; abstention instead of guesses |
+| Presentation and Demo (15%) | One 60–120 s story: upload recording → live model → conformance ledger → mutation result |
 
 ---
 
 ## 8. Sequence rationale
 
-EL-01 is first because the contract and the deterministic executor are the only parts that must be
-right before any AI output is trusted; without them, an extraction result cannot be scored. EL-02
-is next because the ground truth must exist before the first Gemini call. Extraction (EL-03) can
-only be judged against a compiler (EL-04) and a verifier (EL-05). Mutation testing and the UI
-turn a working core into a demo. Nothing in the sequence depends on a hosting decision until
-EL-08.
+EL-01 is first because the expression language and the deterministic executor must be right before
+any AI output is trusted or scored. EL-02 exists before the first Gemini call because ground truth
+must precede extraction. EL-04 is deliberately narrower than EL-01: EL-01 owns the expression
+language and simulator; EL-04 owns model-level validation, linking, diagnostics and the compiled
+digest, so the two milestones no longer overlap. EL-06 drives mutated live app copies, so
+mutation evidence reflects observable application behaviour. EL-07 adds an application the team
+did not author, closing the synthetic-only gap. EL-08 turns the core into the demo; EL-09 submits.

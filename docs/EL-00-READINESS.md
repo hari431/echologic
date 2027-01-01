@@ -2,7 +2,8 @@
 
 **Date:** 2027-01-01
 **Scope:** research, design and documentation only. No product functionality was implemented.
-**Repository:** `C:\Muni\echologic` → https://github.com/hari431/echologic (branch `main`)
+**Repository:** https://github.com/hari431/echologic (branch `main`)
+**Status:** EL-00 compliance closure applied; implementation starts at EL-01.
 
 This document records what was observed (not assumed) about the repository baseline, the
 hackathon rules, the competitive landscape and the prior experiments, and identifies the
@@ -14,78 +15,78 @@ assessment lives in [REUSE-ASSESSMENT.md](REUSE-ASSESSMENT.md).
 
 ## 1. Repository and environment baseline
 
-Everything below was read directly from the machine on 2027-01-01.
-
 | Item | Observed state |
 |---|---|
-| Repository contents | Empty except `.git/` — no commits, no files, no README |
-| Branch | `main`, tracking `origin/main` which is reported as `[gone]` |
-| Remote | `origin → https://github.com/hari431/echologic.git`; `git ls-remote origin` returned no refs (remote is empty) |
-| Commit identity | `user.name = hari431`, `user.email = muniharikumar@gmail.com`, no `commit.gpgsign` |
-| Credential helper | `manager` (configured in system gitconfig) |
-| Other repos on disk | Left untouched: `RatePrism`, `RuleCompiler-E01`, `TimeMachine-E02`, `BC`, `PC`, `Guidewire-Payload-Generator`, `underwriting-guideline-synthesizer` |
-| Node / npm | Node `v26.15.1`, npm `11.21.3` on this device (cloud images: Node 24.24.0, pnpm 12.11.2, yarn 4.18.1, bun 1.4.4) |
-| Git | `git version 2.56.1.windows.2` |
-| Python | Not on `PATH` on this device (Windows Store alias resolves it to a stub). The prior experiments used `uv`-managed CPython 3.12 virtualenvs |
-| GitHub CLI | `gh` not available, so no repository API checks were possible |
-| `GEMINI_API_KEY` | Not read, not required and not stored in this step. Prior experiments read it from the environment only |
+| Repository contents | The repository opened EL-00 with no commits; it now contains documentation only |
+| Branch | `main`, tracking `origin/main`; first push created it |
+| Remote | `https://github.com/hari431/echologic.git` |
+| Git identity | Owner's configured Git identity (not reproduced here) |
+| Other repositories | None were modified. Unrelated local repositories are intentionally not listed |
+| Tooling availability | Node and npm available; GitHub CLI not available; Python not on `PATH` (prior experiments used a managed Python 3.12 virtualenv) |
+| `GEMINI_API_KEY` | Not read, not required and not stored in this step; prior experiments read it from the environment only |
 
 **Consequence:** EL-00 is the repository's initial commit. There is no baseline code, test suite or
 build to run yet, so the usual "run the tests first" baseline is vacuous at this point.
 
 ---
 
-## 2. Hackathon rules
+## 2. Hackathon rules (confirmed)
 
 ### 2.1 Sources (all official, read 2027-01-01)
 
-| Source | What it establishes |
+| Source | Establishes |
 |---|---|
-| **Participant Guide** (pasted by the owner, 2027-01-01) | Rules, eligibility, deliverables, judging weights, deadlines |
-| **Submission Guide & Criteria** — https://cdn.cerebralvalley.ai/build-the-future-with-the-gemini-api-submission-guide-e857793d34b0b7bd.pdf | IP, original-work terms, required submission fields, eligibility |
-| **Builder Guide** — https://cdn.cerebralvalley.ai/build-the-future-with-the-gemini-api-builder-guide-cca7e3317d3ed8be.pdf | Free tier, rate limits, starter stack |
-| **Public event page** — https://cerebralvalley.ai/e/gemini-new-year-hackathon | Hosts, window, prize split |
-| **Waiver** — https://cerebralvalley.ai/e/gemini-new-year-hackathon/waiver | Must be accepted by every participant (not read in EL-00) |
+| **Participant Guide** (supplied by the owner) — authoritative | Core rules, eligibility, deliverables, judging weights, deadlines |
+| **Builder Guide & free-tier guide** — https://cdn.cerebralvalley.ai/build-the-future-with-the-gemini-api-builder-guide-cca7e3317d3ed8be.pdf | Free-tier limits, quota behaviour, retry habits, publishing, data-use caution |
+| **Submission Guide & Criteria** — https://cdn.cerebralvalley.ai/build-the-future-with-the-gemini-api-submission-guide-e857793d34b0b7bd.pdf | IP, originality, required submission fields, eligibility |
+| **Event page** — https://cerebralvalley.ai/e/gemini-new-year-hackathon | Hosts, window, prize split |
+| **Waiver** — https://cerebralvalley.ai/e/gemini-new-year-hackathon/waiver | Must be accepted by every participant |
 
 ### 2.2 Format, timing and eligibility (confirmed)
 
 - **Format:** 100% virtual and asynchronous. **Team:** solo or up to four; one authorised
   representative.
-- **Build window:** 31 December 2026, 9:00 AM PT → 10 January 2027, 11:59 PM PT
-  (11 January 2027, 07:59 UTC). **Judging:** 11–15 January 2027. **Winners:** 16 January 2027
-  (subject to volume). Demo must stay publicly available through judging.
-- **Entry:** free; no build-window credits provided; free tier allowed, paid tier optional.
-- **Eligibility:** age of majority in the jurisdiction of residence (20+ in Taiwan); void in Italy,
-  Quebec, Crimea, Cuba, Iran, Syria, North Korea, Sudan, Belarus, Russia and other US-sanctioned
-  territories; employees/contractors/interns of Google, Google DeepMind and Cerebral Valley,
-  judges, immediate family, household members and government employees are excluded; employer
-  consent is warranted when building within work scope; the Event Waiver must be accepted.
+- **Build window:** 31 December 2026, 9:00 AM PT → **10 January 2027, 11:59 PM PST
+  = 11 January 2027, 07:59 UTC = 11 January 2027, 1:29 PM IST**.
+- **Judging:** 11–15 January 2027; **winners:** 16 January 2027 (subject to change). The Builder
+  Guide describes judging 11–14 January ahead of a 15 January winners livestream; the Participant
+  Guide is authoritative, so the demo stays online through 16 January to cover either reading.
+- **Entry:** free; no build-window credits provided; free tier allowed, paid tier optional at the
+  owner's discretion.
+- **Eligibility:** age of majority in the jurisdiction of residence (20+ in Taiwan); void in
+  Italy, Quebec, Crimea, Cuba, Iran, Syria, North Korea, Sudan, Belarus, Russia and other
+  US-sanctioned territories; employees/contractors/interns of Google, Google DeepMind and
+  Cerebral Valley, judges, immediate family, household members and government employees are
+  excluded; employer consent is warranted; the Event Waiver must be accepted.
 - **Prizes:** $50,000 total — $25,000 / $10,000 / $5,000 for 1st / 2nd / 3rd, $2,000 each for five
   honourable mentions. One prize per project.
 - **IP:** the entrant keeps 100% ownership and grants Google and Cerebral Valley a perpetual,
   worldwide, royalty-free, non-exclusive licence to evaluate and promote the project.
-- **Focus areas (optional):** science and discovery; the future of work; communities and daily
-  life. No required tracks.
+- **Focus areas (optional):** science and discovery; **the future of work (adopted — see §2.5)**;
+  communities and daily life. No required tracks.
 
 ### 2.3 Mandatory product and originality rules (confirmed)
 
-- **Runtime Gemini API:** *every submitted project must call the Gemini API at runtime.*
-  Submissions that fail Gemini API verification are disqualified regardless of score. (The
-  submission guide also notes Google's API key security guidance: keys stay server-side; the
-  Gemini API rejects unrestricted standard keys.)
+- **Live runtime Gemini API:** every submitted project must call the Gemini API **at runtime**, and
+  submissions that fail Gemini API verification are disqualified regardless of score. In
+  EchoLogic this means the **deployed application performs a live Gemini extraction on each
+  upload**; only the compiled-model execution (simulation and verification) is AI-independent.
+  A cached extraction may accelerate development tests, but **a cached example cannot substitute
+  for the live integration** in the deployed product.
 - **Public and open:** the GitHub repository (with README) or a remixable Google AI Studio link,
   and the live app, must be publicly accessible without a paywall for judges to review.
 - **New work only:** the core project must be built newly between 31 Dec 2026 and 10 Jan 2027 as
-  original work. An existing project may not be presented as your own. The demo must highlight
+  original work. Existing projects may not be presented as your own. The demo must highlight
   only what the team built during the hackathon, and judges must be able to clearly identify it —
-  failure to clearly identify original contributions results in disqualification.
+  failure to do so results in disqualification.
 - **Permitted alongside Gemini:** standard open-source libraries, authorized third-party APIs,
-  Google AI Studio starter templates and local Gemma 4 offline/hybrid features. All starter
-  templates, open-source packages and third-party APIs must be disclosed in the write-up.
-- **Banned categories** (project would be disallowed or penalised): AI mental-health advisor,
-  basic RAG, Streamlit apps, image analysers, "AI for education" chatbot, AI job screener,
-  AI nutrition coach, personality analysers, any medical advice, **any project where a dashboard
-  is the main feature**, sports analysers or coaches.
+  Google AI Studio starter templates and local Gemma 4 offline/hybrid features; all must be
+  disclosed in the write-up.
+- **Banned categories:** AI mental-health advisor, basic RAG, Streamlit apps, image analysers,
+  "AI for education" chatbot, AI job screener, AI nutrition coach, personality analysers, any
+  medical advice, **any project where a dashboard is the main feature**, sports analysers or
+  coaches. EchoLogic's main feature is video-to-model reconstruction and verification; the Testing
+  Laboratory is a runner, not a dashboard.
 - **Disqualifiers:** violating legal/ethical/platform policies, using code/data/assets without
   rights, reusing prior work, failing Gemini API verification.
 
@@ -98,46 +99,30 @@ build to run yet, so the usual "run the tests first" baseline is vacuous at this
 | Innovation and Wow Factor | 20% |
 | Presentation and Demo | 15% |
 
-Judges review submitted projects asynchronously via the judging platform; top projects undergo
-final technical and eligibility verification before prizes are awarded.
+Judges review submitted projects asynchronously; top projects undergo final technical and
+eligibility verification before prizes are awarded.
 
-### 2.5 Required submission fields (confirmed)
+### 2.5 Focus area, Gemini free-tier constraints and submission fields
 
-| Item | Requirement |
-|---|---|
-| Project title and pitch | Clear name plus one-line pitch (≤ 160 characters per the submission guide; the Participant Guide says 150) |
-| Project description | Problem solved, who it helps, how it works |
-| Live working app URL | Public, no paywall, live through judging |
-| Code link | Public GitHub repo with README, or remixable AI Studio link |
-| Demo video | 60–120 s, English or English subtitles, on YouTube/Vimeo/Loom; no slide-only decks; only the first 2 minutes are watched |
-| Gemini write-up | 150–300 words on runtime Gemini use and all third-party/starter disclosures |
-| Team and focus area | Solo or up to four members; focus area optional |
-| Eligibility confirmation | Age of majority, territory, original work, Official Rules |
-
-### 2.6 What the rules mean for EchoLogic (compliance decisions)
-
-1. **The Gemini call is on the live request path.** Uploading a recording triggers extraction inside
-   the deployed app — that is the runtime Gemini call the rules require. The compiled model's
-   simulation and verification remain inference-free, and Gemini stays the only AI inference API.
-   The 150–300 word write-up will state exactly this.
-2. **The demo is not a dashboard.** The core feature is video-to-model reconstruction and
-   verification; the Testing Laboratory is a runner, not a metrics dashboard.
-3. **Originality of the in-window experiments.** E01/E02 were created on 2027-01-01, inside the
-   build window, and never presented as a product. EchoLogic re-implements techniques in
-   TypeScript; the write-up will disclose them as in-window exploration, and E02's numbers will not
-   be presented as EchoLogic results.
-4. **Public by submission.** The repo and app must be public and live through 11–15 January
-   judging; hosting, API key security and the demo video are EL-08 deliverables.
-5. **One small open item:** the older cached copy of the submission guide (same CDN, different
-   hash) quotes 29 Dec–4 Jan dates; the Participant Guide and the current submission guide agree
-   on 31 Dec–10 Jan, which is what this repository uses. The Event Waiver page has not been read.
-
-### 2.7 Status of previously unverified items
-
-All items previously marked UNVERIFIED in this section — deliverables, judging weights,
-eligibility, team size, prior-code reuse and the runtime Gemini requirement — are now confirmed
-from the Participant Guide and the Submission Guide. The only remaining open items are the Event
-Waiver text (owner must accept it) and the corrected date window noted above.
+- **Proposed focus area: Future of Work.** Authorized screen recordings of business software
+  become executable, verifiable behavioural models — usable for regression testing, documentation
+  and modernization where source or access is limited.
+- **Free tier only (owner-preferred D3).** The Builder Guide (limits checked 28 Dec 2026) lists
+  Gemini 3.8 Flash among the free-tier reasoning models; Gemini 2.5 Flash/Pro and Gemini 4 Argon
+  are deprecated or unavailable to new projects. Rate limits are enforced per Google Cloud project
+  on three dimensions at once — **requests per minute, tokens per minute and requests per day
+  (resets midnight Pacific)** — and any one being exceeded returns HTTP 429. **HTTP 4xx and 5xx
+  errors still count against quota.** Google's guidance is exponential backoff with jitter on 429
+  and 503, caching repeated prompts, and debouncing user actions. On the free tier, Google may use
+  prompts and outputs to improve its products, so **no personal or confidential footage is sent**.
+  Protection design is in [ARCHITECTURE.md §11](ARCHITECTURE.md#11-quota--resource-protection).
+- **Submission fields:** project title and one-line pitch (≤ 160 characters per the submission
+  guide; the Participant Guide says 150 — stay under 150); project description; live working app
+  URL (public, no paywall); public GitHub repository or remixable AI Studio link; 60–120 s public
+  demo video in English (YouTube/Vimeo/Loom; no slide-only deck; only the first 2 minutes are
+  watched); 150–300 word Gemini write-up covering the runtime use and all third-party/starter
+  disclosures; team members (solo or up to four) and optional focus area; eligibility and Official
+  Rules confirmation (`ROADMAP.md §7` has the checklist).
 
 ---
 
@@ -147,10 +132,10 @@ Waiver text (owner must accept it) and the corrected date window noted above.
 
 | Work | What it does | Gap relative to EchoLogic |
 |---|---|---|
-| **V2S** — *Translating video recordings of mobile app usages into replayable scenarios*, ICSE 2020 ([ACM](https://dl.acm.org/doi/10.1145/3377811.3380328)) | Turns mobile screen recordings into replayable UI scripts; reported ≈89% action accuracy across 175 videos / 3,534 GUI actions | Produces **replay scripts**, not an executable behavioral model. No arithmetic, guards, messages or generalization claim |
-| **Avgust** — *Automating usage-based test generation from videos of app executions*, FSE 2022 ([ACM](https://dl.acm.org/doi/10.1145/3540250.3549134)) | Generates tests from videos of app executions for mobile apps | Generates tests; not a falsifiable model with an independent oracle |
-| **See, Record, Do** — *Automated Generation of UI Workflows from Tutorial Videos*, WACV 2026 ([CVF](https://openaccess.thecvf.com/content/WACV2026/papers/Beauchaine_See_Record_Do_Automated_Generation_of_UI_Workflows_from_Tutorial_WACV_2026_paper.pdf)) | Uses an LLM to turn tutorial videos into task lists and replays them on an instrumented desktop OS to harvest workflows | Target is a synthetic **workflow dataset** for downstream agents; not correctness-verified behavior of a specific app |
-| **ViBR** — *Automated Bug Replay from Video-Based Reports using Vision-Language Models*, 2026 ([ACM](https://dl.acm.org/doi/10.1145/3808152)) | Replays a user-recorded bug report | Reproduces a path; does not infer branching behavior |
+| **V2S** — *Translating video recordings of mobile app usages into replayable scenarios*, ICSE 2020 ([ACM](https://dl.acm.org/doi/10.1145/3377811.3380328)) | Turns mobile screen recordings into replayable UI scripts; ≈89% action accuracy over 175 videos / 3,534 actions | Produces **replay scripts**, not an executable behavioural model. No arithmetic, guards, messages or generalization claim |
+| **Avgust** — *Automating usage-based test generation from videos of app executions*, FSE 2022 ([ACM](https://dl.acm.org/doi/10.1145/3540250.3549134)) | Generates tests from videos of app executions | Generates tests; not a falsifiable model with an independent oracle |
+| **See, Record, Do** — *Automated Generation of UI Workflows from Tutorial Videos*, WACV 2026 ([CVF](https://openaccess.thecvf.com/content/WACV2026/papers/Beauchaine_See_Record_Do_Automated_Generation_of_UI_Workflows_from_Tutorial_WACV_2026_paper.pdf)) | Uses an LLM to turn tutorial videos into task lists and replays them on an instrumented desktop OS | Builds a synthetic **workflow dataset**; not correctness-verified behaviour of a specific app |
+| **ViBR** — *Automated Bug Replay from Video-Based Reports using Vision-Language Models*, 2026 ([ACM](https://dl.acm.org/doi/10.1145/3808152)) | Replays a user-recorded bug report | Reproduces a path; does not infer branching behaviour |
 | **The Invisible Mentor** — CHI 2026 ([ACM](https://dl.acm.org/doi/10.1145/3772318.3790294)) | Infers user actions from screen recordings to recommend better workflows | Recommender, not a reconstruct-and-verify model |
 | **Screen2Bench** (arXiv 2611.39246) | Builds verifiable computer-use benchmarks from screen recordings | Benchmark construction; no deterministic compiled model of the app under test |
 
@@ -174,25 +159,19 @@ behaviour that was never recorded, and how do we know?"**
 1. **Video is the only signal.** No DOM, no selectors, no network capture, no source access. That
    is an evidence boundary, not a convenience — it is what makes the reconstruction falsifiable
    against the app itself.
-2. **The output is an executable behavioral model**, not a replay script: typed variables, derived
-   expressions (fees, discounts, tax), ordered guarded transitions, exact user-facing messages,
-   and explicit `unsupported` entries. A replay script cannot answer a counterfactual; the model
-   can.
-3. **The model is deterministic and offline at runtime.** Gemini is an extraction front-end only.
-   The compiled model executes with no network and produces a stable digest; the verifier can
-   rerun it forever.
-4. **Claims are proven against independent evidence.** Recorded paths caught 1 of 11 flows
-   drifting; held-out recombinations and an **unseen branch predicted entirely from the model and
-   then confirmed live** were the real generalization test; 14/14 one-line application mutants
-   were detected. This "confirmed / refuted / unexplored / unsupported" ledger is not something
-   record-and-replay tools produce.
+2. **The output is an executable behavioural model**, not a replay script: typed variables, derived
+   expressions, ordered guarded transitions, exact user-facing messages, and explicit
+   `unsupported` entries. A replay script cannot answer a counterfactual; the model can.
+3. **Compiled-model execution is deterministic and offline.** The live application calls Gemini on
+   the extraction request (the hackathon's runtime requirement); the compiled model then executes
+   with no network and produces a stable digest that the verifier can rerun forever.
+4. **Claims are proven against independent evidence.** Recorded paths, held-out recombinations, an
+   unseen branch predicted and then confirmed live, and one-line application mutants — reported
+   as a confirmed / refuted / unexplored / unsupported ledger that record-and-replay tools do not
+   produce.
 5. **Abstention is a first-class output.** Behaviour with no evidence is declared unsupported
    instead of guessed, and the simulator emits explicit non-answers (`unmodelled`,
    `unknown-action`, `unsupported-guard`).
-
-The closest research (V2S, Avgust) stops at replay; the closest products (Meticulous, Testim) need
-instrumentation and target tests. The combination — *video-only, typed model, deterministic
-compile, independent verification with mutation testing* — is the defensible position.
 
 ---
 
@@ -200,82 +179,93 @@ compile, independent verification with mutation testing* — is the defensible p
 
 Full detail is in [REUSE-ASSESSMENT.md](REUSE-ASSESSMENT.md).
 
-- `C:\Muni\TimeMachine-E02` — Gemini on screen recordings → executable branching model → verified
+- **TimeMachine-E02** — Gemini on screen recordings → executable branching model → verified
   against two synthetic HTML apps. Reported verdict: **PARTIAL** (10/11 recorded flows
   step-perfect; 99.1% held-out transition accuracy; 14/14 mutants detected; deterministic replay
   with Gemini removed). No git repository, no `LICENSE` file.
-- `C:\Muni\RuleCompiler-E01` — natural-language policies → typed IR → Z3 checks. Reported verdict:
+- **RuleCompiler-E01** — natural-language policies → typed IR → Z3 checks. Reported verdict:
   **PASS** (69/69 held-out cases, determinism, explicit abstention). No git repository, no
   `LICENSE` file.
 
-Both were created on 2027-01-01, inside the hackathon window, and neither was ever pushed to
-GitHub. The rules now confirm that the core project must be built newly during 31 Dec 2026 –
-10 Jan 2027 and that prior work may not be presented as the submission (§2.3); E01/E02 are
-in-window exploration and will be disclosed as such. Recommendation in the reuse assessment:
-re-implement techniques in TypeScript rather than porting files, and re-author fixtures and demo
-apps fresh.
+Both were created on 2027-01-01, inside the build window. Under the confirmed rules the submitted
+core must be new work built inside the window and clearly identifiable as such; these experiments
+are in-window exploration, not the submission. The policy is **technique-level reuse only**: nothing
+from E01/E02 is copied into `echologic`; every component is re-implemented fresh in TypeScript with
+new fixtures, and the experiments are disclosed as prior exploration in the write-up.
 
 ---
 
-## 5. Decisions requiring owner approval
+## 5. Decisions
 
-| # | Decision | Recommendation | Status / why it needs a call |
-|---|---|---|---|
-| D1 | **Licence** for `echologic` | Add `LICENSE` (MIT or Apache-2.0); the entrant keeps 100% IP | Open — public repo benefits from an explicit licence |
-| D2 | **Where the demo is hosted** | Vercel free tier (Next.js) or a single container; key only in host environment variables | Open — the submission guide also notes up to 10 free Cloud Run publishes from AI Studio; hosting must stay live through 15 Jan |
-| D3 | **Model choice and cost ceiling** | `gemini-3.8-flash` (verified available in E01/E02), structured output pinned; free-tier quota (≈20 requests/model/day observed) as the default limit | Open — a paid key changes the budget |
-| D4 | **Reuse of E01/E02 code** | Techniques only; re-write in TypeScript; re-author fixtures; disclose the in-window experiments | **Resolved by rules** — new work only, but in-window experiments are allowed if clearly identified; the disclosure is mandatory |
-| D5 | **Demo applications** | Ship both a shopping checkout and a booking wizard as deterministic HTML/JS with a DOM-free core | Open — exact flows are an owner choice |
-| D6 | **Whether to commit rules text into the repo** | Keep only the summary in §2, not the pasted guide verbatim | Open — copyright of the official text |
-| D7 | **Public vs private repo during development** | Develop locally, publish before submission | **Resolved by rules** — the repo and live app must be public for judging |
-| D8 | **Event Waiver** | Owner accepts at https://cerebralvalley.ai/e/gemini-new-year-hackathon/waiver | Open — required of every participant |
+Owner-recommended outcomes are recorded here; the first five remain to be confirmed where marked.
+
+| # | Decision | Outcome |
+|---|---|---|
+| D1 | Licence for `echologic` | **Pending official requirements** — no licence file until the owner confirms; entrant keeps 100% IP either way |
+| D2 | Demo hosting | **Vercel preferred**, subject to upload-size and execution-duration feasibility (the Builder Guide also notes up to 10 free Cloud Run apps from AI Studio Starter Tier, one instance each) |
+| D3 | Gemini model and cost | **Verified Gemini model, free tier only** — `gemini-3.8-flash` after E01/E02 verification; no paid tier |
+| D4 | Reuse of E01/E02 | **Techniques only, fresh implementation** — no source copying; preserve provenance and disclose |
+| D5 | Demo applications | **Both shopping checkout and booking wizard**, deterministic HTML/JS with a DOM-free core |
+| D6 | Rules text in repo | **Summarise official rules with source links** — do not commit the guide text verbatim |
+| D7 | Repository visibility | **Retain public repository** |
+| D8 | Event Waiver | Open — owner accepts at the waiver URL before submission |
+| D9 | Focus area | **Future of Work** (adopted as the proposed optional focus area) |
 
 ---
 
 ## 6. Top technical risks
 
 1. **The model inherits Gemini's reading of the video, including its errors.** E02 showed screen
-   metadata invented by the model and stale-message state missed; the prompt's conventions can
-   silently become model semantics. Mitigation: evidence references on every transition, a
-   conformance ledger that separates observed from inferred, and a strict "unsupported" channel
-   instead of guesses.
-2. **Free-tier Gemini quota and reliability.** E02 saw three HTTP 503s and hit a 20 request/model
-   day cap, so one re-extraction never completed; latency ranged from ~5 s to ~244 s. Mitigation:
-   cache extraction outputs keyed by recording digest, allow a single repair pass, surface
-   service failures as structured status, and never let a failed extraction produce a confident
-   model.
-3. **Over-claiming generalization.** Passing 14/14 seeded mutations and 99.1% held-out accuracy on
-   two small, deterministic synthetic apps does not demonstrate behaviour on large, asynchronous,
-   authenticated real applications; only one recorded flow out of eleven replayed perfectly, and
-   two boundaries (`>` vs `>=`) were unobservable through the UI. Mitigation: publish the
-   measurement protocol with a "not established" section, keep metric definitions fixed before
-   extraction, and use unseen-scenario verification rather than recorded replay as the headline
-   number.
+   metadata invented by the model and stale-message state missed; prompt conventions can silently
+   become model semantics. Mitigation: evidence references on every transition, a conformance
+   ledger that separates observed from inferred, and a strict "unsupported" channel instead of
+   guesses.
+2. **Free-tier quota and reliability.** E02 saw three HTTP 503s and hit a 20 requests/model/day
+   cap, so one re-extraction never completed; latency ranged from ~5 s to ~244 s. Mitigation:
+   server-side global quota budget, bounded retries with jittered exponential backoff, digest-keyed
+   caching that never substitutes for the live call, structured failure status, and never letting
+   a failed extraction produce a confident model
+   ([ARCHITECTURE.md §11](ARCHITECTURE.md#11-quota--resource-protection)).
+3. **Over-claiming generalization.** E02's synthetic results — 10/11 recorded flows step-perfect,
+   99.1% held-out accuracy, 14/14 seeded mutants — were obtained on two small deterministic apps
+   and do not demonstrate behaviour on large, asynchronous, authenticated real applications; a
+   boundary (`>` vs `>=`) was unobservable through the UI. Mitigation: publish the measurement
+   protocol with a "not established" section; report held-out accuracy as the headline; and add
+   **independent validation against an existing open-source application** as a roadmap deliverable
+   ([ROADMAP.md](ROADMAP.md), EL-07).
 4. **Runtime Gemini API compliance.** Judges disqualify projects that fail Gemini API
-   verification. The Gemini call must therefore be on the live request path (upload → extract),
-   server-side, and the deployed demo must genuinely use it. Mitigation: build extraction into the
-   live app from EL-03, add a startup/deploy smoke check that performs a real structured-output
-   call, and state the runtime call explicitly in the 150–300 word write-up.
-
-Secondary risks: scope creep into a full test-automation platform before the vertical slice
-works; the extraction schema's expressiveness capping accuracy (adding `len()`/`matches()` in E02
-was the difference between 92.7% and 100% recorded replay); and hosting that lapses before
-judging ends on 15 January.
+   verification. The live app must call Gemini on upload → extraction, server-side, with no cached
+   result standing in for the call; a deploy-time smoke check performs a real structured-output
+   request, and the write-up states the runtime use explicitly.
+5. **Scope and time.** Nine milestones remain in nine days. Mitigation: EL-01/EL-04 separation,
+   a vertical slice before UI, and a non-negotiable submission cut-off.
 
 ---
 
-## 7. Readiness verdict
+## 7. Temporary research artefacts (inventory only — nothing deleted)
+
+| Path (local) | What it is | Size | Proposed disposition |
+|---|---|---|---|
+| `C:\Muni\TimeMachine-E02` | E02 experiment: apps, oracle, recordings, results, `.venv` | ~172 MB | Keep through submission as provenance; candidate for archive/removal after judging |
+| `C:\Muni\RuleCompiler-E01` | E01 experiment: policies, IR results, `.venv` | ~48 MB | Same as above |
+| `~/.capy/work/hackathon-assessment/report.md` | Pre-selection assessment of candidate ideas (research notes, includes other idea names) | small | Keep as personal research; not part of the submission |
+
+No other temporary hackathon files were created by EL-00. Cleanup is **proposed only** — the owner
+decides; nothing has been deleted.
+
+---
+
+## 8. Readiness verdict
 
 - Repository is a clean slate on `main`; nothing to preserve.
-- Hackathon window, eligibility, deliverables, submission fields and judging weights (40/25/20/15)
-  are confirmed from the Participant Guide and the Submission Guide.
-- The mandatory runtime Gemini API requirement is satisfied by design: the live app calls Gemini
-  on the upload → extraction path, and that call is the only inference in the product.
-- Prior evidence is strong enough to justify the design but not strong enough to claim
-  generalization.
+- Hackathon window, eligibility, deliverables, submission fields, judging weights (40/25/20/15),
+  runtime Gemini requirement, free-tier constraints and originality rules are confirmed from the
+  official guides.
+- The runtime Gemini requirement is satisfied by design: the deployed app performs a live
+  extraction per upload; only compiled-model execution is AI-independent.
+- Prior evidence justifies the design but is not evidence of generalization; a third-party
+  open-source validation is a roadmap deliverable.
 - Architecture, roadmap and safety controls are specified and internally consistent.
 
-**Next milestone: EL-01 — "Deterministic model core and executable contract".** It is a vertical
-slice through the typed model, the compiler's expression parser, the offline simulator and tests
-on synthetic fixtures, with no Gemini call and no recording pipeline yet. Full acceptance criteria
-are in [ROADMAP.md](ROADMAP.md).
+**Next milestone: EL-01 — "Deterministic model core and executable contract".** Acceptance criteria
+are in [ROADMAP.md](ROADMAP.md). EL-01 has not been started.

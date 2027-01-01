@@ -49,6 +49,12 @@ flowchart LR
 The evidence boundary is the box around the video: **only** the recording file and a neutral label
 cross it into Gemini.
 
+**Runtime requirement.** The deployed application calls Gemini live on the upload → extraction
+request; that is the product's runtime Gemini integration and the only AI inference in the
+product. Compiled-model execution (simulator and verifier) is AI-independent and offline. A cached
+extraction may speed local tests, but the live product never serves a cached example as the
+result of an upload.
+
 ---
 
 ## 3. Components and responsibilities
@@ -58,10 +64,11 @@ cross it into Gemini.
 | Upload intake | `src/server/upload` | Validate content type, magic bytes, size and duration limits; assign neutral id; delete after extraction window | Retain names or metadata that identify the customer app |
 | Gemini extractor | `src/extract` | Build the closed prompt, send video + JSON schema, request one repair | Include source, DOM, expected values, or a recording's real name in the prompt |
 | Model validation | `src/model/schema.ts` | Zod schema, semantic checks (verbatim evidence, declared variables, reachable screens) | Accept a model that fails validation |
-| Compiler | `src/compiler` | Parse guards/derived expressions into an AST, type-check, link transitions, compute digest | Generate code from model text, or evaluate strings |
+| Expression language | `src/model/expr` | Tokenizer, parser and AST evaluator for the DSL (EL-01), including safe-regex and rounding rules | `eval`, `new Function`, or executing model output |
+| Compiler | `src/compiler` | Model-level linking and static validation, diagnostics and compiled digest (EL-04); consumes the EL-01 parser | Generate code from model text |
 | Simulator | `src/simulator` | Execute a CompiledModel against an action script, emit trace + digest, emit explicit non-answers | Touch network, clock or filesystem |
 | Verifier | `src/verify` | Run recorded, held-out and predicted scenarios against the oracle and the simulator; classify outcomes | Count an unsupported or unexplored transition as confirmed |
-| Mutation runner | `src/verify/mutations` | Apply one-line mutations to ground truth, require model to agree on original and disagree on mutant | Score a mutation as detected when the model was already wrong |
+| Mutation runner | `src/verify/mutations` | Apply one-line changes to a **served copy of the live demo app** and drive it with the same browser driver; require the model to agree with the original app and disagree with the mutated one | Score a mutation as detected when the model was already wrong, or mutate only oracle expectations |
 | Ground-truth oracle | `fixtures/lab/oracle` | Independent reference behaviour of the two demo apps (no DOM, no Gemini) | Be derived from the compiled model or from the app's own source |
 | Demo apps | `public/lab/shopping`, `public/lab/booking` | Deterministic HTML/JS apps with a DOM-free core used for recording and verification | Share code or data with the extractor prompt path |
 | Lab UI | `src/app` | Upload, inspect model, run verification, show ledger and mutations | Receive the API key or call Gemini from the browser |
@@ -104,8 +111,18 @@ Rules for the contract:
 - **Everything the model cannot establish is listed in `unsupported`** with a human-readable
   description and a reason (`no-evidence`, `ambiguous`, `out-of-dsl`). The simulator returns an
   explicit non-answer when a path depends on it.
-- **Messages are part of the model.** Exact user-facing text, including the case where a message
-  persists after an unrelated action, is a first-class field (E02 lost one flow to a stale message).
+- **Messages are part of the model, including persistence.** Each transition declares
+  `message: {...} | null` and `messagePersists: boolean`; a transition never implicitly clears a
+  message (E02 lost one flow to a stale validation message).
+- **Transition priority is deterministic.** Transitions are evaluated in declared array order and
+  the first whose guard passes fires. Guard evaluation is side-effect free and never depends on
+  object-key enumeration order.
+- **Numeric semantics are fixed.** IEEE-754 doubles; `round2(x)` rounds half-up to two decimals
+  (documented boundary cases are unit-tested); no implicit rounding elsewhere.
+- **Regular expressions are bounded.** `matches(text, pattern)` accepts a safe subset of
+  JavaScript regex syntax — no backreferences, no lookaround, no nested unbounded quantifiers
+  that allow catastrophic backtracking — with caps on pattern length, subject length and match
+  steps. A pattern outside the subset compiles to `unsupported-guard`.
 - **Compilation is deterministic**: the same JSON compiles to the same `CompiledModel` and digest.
 - **Simulator return values** are a closed set: `ok`, `guard-failed`, `unmodelled`,
   `unknown-action`, `unsupported-guard`, `step-limit`. The verifier counts them rather than hiding
@@ -154,11 +171,19 @@ For a target app the harness runs, in order:
    least one wholly unseen branch. These are never recorded and never sent to Gemini.
 3. **Predicted-branch confirmation**: run each `branchHypothesis` against the live app through the
    oracle; classify `confirmed`, `refuted` or `unexplored`.
-4. **Mutation testing**: one-line mutants of the oracle (rate, fee, threshold, guard, redirect,
-   tax, shipping, guard removal). A mutant counts as detected only if the model agrees with the
-   original and disagrees with the mutant — so an already-wrong model cannot score.
+4. **Mutation testing, live**: each mutant is a one-line change to a copy of the live demo app
+   (rate, fee, threshold, guard, redirect, tax, shipping, guard removal) that is then served and
+   driven through the same browser driver as the original, so the mutated application produces the
+   observed behaviour. Mutating only the oracle's expected values is not sufficient. A mutant
+   counts as detected only if the model agrees with the original live app and disagrees with the
+   mutated live app.
 5. **Ledger**: every transition ends in exactly one status — confirmed, refuted, unexplored, or
    unsupported.
+
+**Third-party validation (EL-07).** The same harness runs against an existing, permissively
+licensed open-source web application the team did not write. For that application the live app
+itself is the ground truth, scenarios are authored independently of its source, and only the
+recording is sent to Gemini. Results are reported separately and no target is imposed.
 
 Boundaries that the UI cannot distinguish (e.g. `> 75` vs `>= 75` when every reachable subtotal is
 a multiple of 6) are recorded as **unverified**, not as confirmations.
@@ -198,7 +223,8 @@ flowchart TB
 
 | Failure | Behaviour |
 |---|---|
-| Gemini 429 / 503 / timeout | Up to two retries with backoff, then a structured `extraction-failed` status; the last successful model is never overwritten by an empty one |
+| Gemini 429 / 503 / timeout | Bounded retries (up to two) with exponential backoff and jitter, then a structured `extraction-failed` status; the last successful model is never overwritten by an empty one |
+| Quota exhausted (RPM / TPM / RPD) | Global limiter rejects new extraction requests before calling Gemini and returns a structured `quota-exhausted` with a retry hint; requests per day reset at midnight Pacific |
 | Schema-invalid response | One repair pass with the validation errors; still invalid → `extraction-failed`, no partial model admitted |
 | Unsupported expression in a guard | Compiles to an `unsupported-guard`; the transition is listed in `unsupported`; simulation returns the explicit non-answer |
 | Transition references an undefined variable/action/screen | Compiler rejects the model with a located error |
@@ -206,6 +232,7 @@ flowchart TB
 | Upload too large / wrong type / too long | Rejected before upload; a reason is shown |
 | Key missing | Only the extraction stage errors; everything else runs offline |
 | A mutation is "detected" only because the model was already wrong | Excluded by construction (agreement with the original is required first) |
+| A cached extraction would be returned instead of the live call | Refused in production mode: the live path always calls Gemini; caches are test-only |
 
 ---
 
@@ -224,7 +251,7 @@ mature and permissively licensed.
 | Test runner | Vitest | MIT | Fast, works with TS, used for the deterministic core |
 | Browser automation (dev only) | Playwright | Apache-2.0 | Recording webm and cross-checking the live demo apps against the oracle; never needed at demo runtime |
 | Styling | Tailwind CSS | MIT | Lab UI without a design system dependency |
-| Hosting | Vercel (decision D2) | — | Demo online through judging with server-side key |
+| Hosting | Vercel (owner-preferred D2) | — | Demo online through judging with server-side key; subject to upload-size and execution-duration feasibility |
 
 Explicitly **not** in the product: any other AI inference API (owner constraint), a database (state
 is per-request and ephemeral), ffmpeg at runtime (Gemini accepts webm directly; recording is a
@@ -243,6 +270,9 @@ dev-time step), a code-generation path from model output.
 ### 9.2 Recording privacy and redaction
 - **Consent gate**: upload requires an explicit confirmation that the recording is of an
   application the user is authorized to record and contains no personal data.
+- **Free-tier data caution**: Google may use free-tier prompts and outputs to improve its products,
+  so the product demonstrates only synthetic/demo recordings and never solicits personal or
+  confidential footage; the upload UI states this.
 - **Redaction at capture**: the recording guide and harness record only the app viewport with
   redaction masks over known sensitive regions (account email, card fields); the product never
   claims to redact arbitrary video after the fact.
@@ -253,6 +283,8 @@ dev-time step), a code-generation path from model output.
   are discarded before the file is written or sent.
 - **Retention**: uploads live in a per-request temp directory and are deleted after extraction;
   nothing is persisted beyond the compiled model.
+- **Key handling**: the key is server-side only and should be an appropriately restricted key —
+  the Gemini API rejects unrestricted standard keys.
 
 ### 9.3 Prompt injection
 - Everything visible inside a recording — page text, labels, messages, typed values — is
@@ -285,12 +317,13 @@ echologic/
   docs/                       EL-00-READINESS.md, ARCHITECTURE.md, ROADMAP.md, REUSE-ASSESSMENT.md
   src/
     app/                      Next.js routes and Lab screens
-    server/                   upload intake, session, env handling
-    extract/                  Gemini prompt, Files API client, repair pass
+    server/                   upload intake, quota limiter, env handling
+    extract/                  Gemini prompt, Files API client, retry/repair
     model/                    BehavioralModel Zod schema + semantic validation
-    compiler/                 expression parser, type-check, link, digest
+      expr/                   expression tokenizer, parser, evaluator
+    compiler/                 model-level validation, linking, diagnostics, digest
     simulator/                pure executor, trace + digest
-    verify/                   harness, oracle bridge, mutation runner, ledger
+    verify/                   harness, oracle bridge, live-app mutation runner, ledger
     cli/                      extract | compile | simulate | verify | mutate
   fixtures/
     lab/                      oracle + recorded/held-out scenarios + mutations
@@ -301,3 +334,28 @@ echologic/
 
 Line-of-business neutral: the lab fixtures are data, not logic; adding a third demo application
 must require no changes to the compiler, simulator or verifier.
+
+---
+
+## 11. Quota & resource protection
+
+The Gemini free tier enforces limits per Google Cloud project on three dimensions at once —
+**requests per minute, tokens per minute and requests per day (reset at midnight Pacific)** — and
+any one being exceeded returns HTTP 429. **4xx and 5xx responses still count against quota**, so
+retry loops and user double-clicks burn budget. The product therefore treats the quota as a shared
+global resource, not a per-user one.
+
+| Control | Design |
+|---|---|
+| Global limiter | An in-process token bucket (or shared store on the host) enforces a configurable requests/minute and requests/day budget across all users; extraction requests are rejected with `quota-exhausted` before calling Gemini |
+| Concurrency cap | A global semaphore limits simultaneous Gemini extractions so a burst cannot exhaust RPM |
+| Per-client request limits | Per-IP/session limits and a cooldown on uploads (debounce) bound requests from one user |
+| Bounded retries | On 429 and 503 only: at most two retries with exponential backoff plus random jitter; never retry a 4xx that is not 429; failed attempts are counted against budget |
+| Upload caps | File size, duration and count caps bound both upload bandwidth and the tokens a single extraction can consume |
+| Model pinning | One verified free-tier model (`gemini-3.8-flash`); deprecated or unavailable models are never called |
+| Cache policy | Extraction results are cached by recording digest for offline test runs only; production uploads always perform the live call, so the cache never masks quota usage |
+| Cost visibility | Usage log records requests, tokens and wall time per extraction (never the key); the lab shows remaining budget and the reset time |
+
+If the daily quota is exhausted, the app degrades gracefully: uploads return `quota-exhausted`
+with the reset time, previous compiled models remain usable offline, and nothing is silently
+faked.

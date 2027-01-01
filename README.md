@@ -6,7 +6,8 @@ EchoLogic takes recordings of a web application being used, asks Gemini to recon
 application *does* from the pixels and on-screen text alone, compiles that reconstruction into a
 deterministic, typed behavioral model, and then checks the model against independent evidence
 (ground truth, unseen scenarios, seeded mutations). The compiled model runs offline with no AI
-inference at runtime, so every prediction is reproducible and every disagreement is falsifiable.
+inference at simulation time, so every prediction is reproducible and every disagreement is
+falsifiable.
 
 > **Status: EL-00 complete — documentation only.** No application code exists yet. This
 > repository currently contains the readiness assessment, architecture, roadmap and reuse
@@ -51,7 +52,7 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 
 | Document | Contents |
 |---|---|
-| [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md) | Repository baseline, verified vs unverified hackathon rules, competitor research, risks, owner decisions |
+| [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md) | Repository baseline, confirmed hackathon rules (with sources), competitor research, risks, owner decisions, research-artefact inventory |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, evidence boundary, model contract, compiler, simulator, verifier, stack, security controls |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | MVP scope, supported/unsupported behaviour, measurement methodology, milestones EL-01 onward |
 | [docs/REUSE-ASSESSMENT.md](docs/REUSE-ASSESSMENT.md) | Read-only assessment of the prior E01/E02 experiments: techniques, defects, provenance, eligibility |
@@ -62,7 +63,7 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 |---|---|---|
 | EL-00 Readiness & architecture | **Complete** | Docs only, no product code |
 | EL-01 Deterministic model core | Not started | Next — see [docs/ROADMAP.md](docs/ROADMAP.md) |
-| EL-02 … EL-08 | Not started | Labs, extraction, verification, UI, submission |
+| EL-02 … EL-09 | Not started | Labs, extraction, verification, live-app mutation, third-party validation, UI, submission |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,
 Zod-validated model contract, a hand-written expression parser, and a deterministic simulator).
@@ -81,6 +82,8 @@ Full rationale and alternatives are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 Built for the *Build the future with the Gemini API: New Year Virtual Hackathon* hosted by Google
 DeepMind and Cerebral Valley (31 Dec 2026 – 10 Jan 2027, judged 11–15 Jan 2027 on Technical
 Execution 40%, Potential Impact 25%, Innovation and Wow Factor 20%, Presentation and Demo 15%).
-The submitted project must call the Gemini API at runtime: the live app calls it on the
-upload → extraction path, and Gemini is the sole AI inference API in the product. Rules, eligibility
-and the current submission checklist are recorded in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).
+**Proposed focus area: Future of Work.** The submitted project must call the Gemini API at
+runtime: the live app calls it on every upload → extraction request, and only the compiled model
+execution is AI-independent; a cached example never substitutes for the live call. Gemini is the
+sole AI inference API in the product. Rules, eligibility and the submission checklist are recorded
+in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).

@@ -6,8 +6,8 @@ committed into `echologic`.
 
 Two prior experiments were assessed:
 
-- `C:\Muni\TimeMachine-E02` — screen recordings → Gemini → executable branching model → verification
-- `C:\Muni\RuleCompiler-E01` — natural-language policies → Gemini → typed IR → Z3 feasibility checks
+- **TimeMachine-E02** — screen recordings → Gemini → executable branching model → verification
+- **RuleCompiler-E01** — natural-language policies → Gemini → typed IR → Z3 feasibility checks
 
 Neither directory is a Git repository and neither contains a `LICENSE` file. Both were created on
 2027-01-01, inside the hackathon window, and neither was ever pushed to a remote. They are our own
