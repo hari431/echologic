@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "booking",
+  "tier": "boundary",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-bound-01",
+      "title": "WELCOME15 at the service price boundary",
+      "description": "Express at $55.00 is below the $60.00 minimum, so the promo is rejected; facial at $70.00 qualifies.",
+      "tags": [
+        "valid-transaction",
+        "welcome15",
+        "threshold-boundary"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "express"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "WELCOME15"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "back"
+        },
+        {
+          "action": "selectService",
+          "service": "facial"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Priya Nair"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "priya.nair@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9666777888"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-bound-02",
+      "title": "WELCOME15 cap at $12.00",
+      "description": "15% of $95.00 is $14.25, capped at $12.00; tax rounds 684.75 cents up to 685.",
+      "tags": [
+        "valid-transaction",
+        "welcome15",
+        "discount-cap",
+        "tax-rounding"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "WELCOME15"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Hugo Silva"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "hugo.silva@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9555666777"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-bound-03",
+      "title": "ADDON5 with exactly two add-ons",
+      "description": "Hot stones and scalp renewal are two eligible add-ons, so ADDON5 applies.",
+      "tags": [
+        "valid-transaction",
+        "addon5",
+        "threshold-boundary"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "scalp"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "ADDON5"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ravi Shah"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ravi.shah@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9444555666"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-bound-04",
+      "title": "Whitespace name and nine-digit phone",
+      "description": "A whitespace-only name is rejected, then a nine-digit phone is rejected before ten digits pass.",
+      "tags": [
+        "valid-transaction",
+        "validation",
+        "boundary-validation"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "facial"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "   "
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "valid@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "987654321"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ada"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9876543210"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-bound-05",
+      "title": "STUDENT20 cap at $15.00",
+      "description": "20% of $95.00 is $19.00, capped at $15.00 on a weekday deep tissue booking.",
+      "tags": [
+        "valid-transaction",
+        "student20",
+        "discount-cap"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "STUDENT20"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Maya Chen"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "maya.chen@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9000011111"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    }
+  ]
+}

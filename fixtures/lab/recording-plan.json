@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "note": "Only recording-tier scenarios are listed. Held-out, unseen and boundary scenarios are never recorded or uploaded.",
+  "recordings": [
+    {
+      "recordingId": "application-a_recording_01",
+      "scenarioId": "shop-rec-01",
+      "app": "shopping",
+      "neutralLabel": "shopping-1"
+    },
+    {
+      "recordingId": "application-a_recording_02",
+      "scenarioId": "shop-rec-02",
+      "app": "shopping",
+      "neutralLabel": "shopping-2"
+    },
+    {
+      "recordingId": "application-a_recording_03",
+      "scenarioId": "shop-rec-03",
+      "app": "shopping",
+      "neutralLabel": "shopping-3"
+    },
+    {
+      "recordingId": "application-a_recording_04",
+      "scenarioId": "shop-rec-04",
+      "app": "shopping",
+      "neutralLabel": "shopping-4"
+    },
+    {
+      "recordingId": "application-a_recording_05",
+      "scenarioId": "shop-rec-05",
+      "app": "shopping",
+      "neutralLabel": "shopping-5"
+    },
+    {
+      "recordingId": "application-a_recording_06",
+      "scenarioId": "shop-rec-06",
+      "app": "shopping",
+      "neutralLabel": "shopping-6"
+    },
+    {
+      "recordingId": "application-b_recording_01",
+      "scenarioId": "book-rec-01",
+      "app": "booking",
+      "neutralLabel": "booking-1"
+    },
+    {
+      "recordingId": "application-b_recording_02",
+      "scenarioId": "book-rec-02",
+      "app": "booking",
+      "neutralLabel": "booking-2"
+    },
+    {
+      "recordingId": "application-b_recording_03",
+      "scenarioId": "book-rec-03",
+      "app": "booking",
+      "neutralLabel": "booking-3"
+    },
+    {
+      "recordingId": "application-b_recording_04",
+      "scenarioId": "book-rec-04",
+      "app": "booking",
+      "neutralLabel": "booking-4"
+    },
+    {
+      "recordingId": "application-b_recording_05",
+      "scenarioId": "book-rec-05",
+      "app": "booking",
+      "neutralLabel": "booking-5"
+    }
+  ]
+}

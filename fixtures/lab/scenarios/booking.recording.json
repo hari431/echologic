@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "booking",
+  "tier": "recording",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-rec-01",
+      "title": "Deep tissue massage with two add-ons and WELCOME15",
+      "description": "Selects deep tissue, adds hot stones and aromatherapy, applies the capped WELCOME15 promo and confirms.",
+      "tags": [
+        "valid-transaction",
+        "welcome15",
+        "discount-cap",
+        "addons"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "aromatherapy"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "WELCOME15"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Maya Chen"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "maya.chen@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9876543210"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-rec-02",
+      "title": "Radiance facial with scalp renewal and STUDENT20",
+      "description": "Weekday facial with one add-on and a 20% service discount, confirmed on the review step.",
+      "tags": [
+        "valid-transaction",
+        "student20",
+        "addons"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "facial"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "scalp"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "STUDENT20"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Noah Patel"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "noah.patel@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9123456780"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-rec-03",
+      "title": "Saturday express massage with surcharge",
+      "description": "Express massage on Saturday adds the 15% surcharge; STUDENT20 is rejected as a weekday-only promo.",
+      "tags": [
+        "valid-transaction",
+        "saturday-surcharge",
+        "student20",
+        "invalid-step"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "express"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "aromatherapy"
+        },
+        {
+          "action": "setDay",
+          "day": "saturday"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "STUDENT20"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ivy Brooks"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ivy.brooks@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9345678901"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-rec-04",
+      "title": "Continue without a service and with empty details",
+      "description": "Continuing before choosing a service shows a message; after choosing express and reaching details, an empty name is rejected.",
+      "tags": [
+        "invalid-transaction",
+        "validation"
+      ],
+      "valid": false,
+      "app": "booking",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "continue"
+        },
+        {
+          "action": "selectService",
+          "service": "express"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-rec-05",
+      "title": "Invalid promo message persists across add-on changes",
+      "description": "An unrecognised promo error stays visible while add-ons are toggled, clears on navigation and the booking confirms.",
+      "tags": [
+        "valid-transaction",
+        "persistent-message",
+        "promo-validation"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "BADCODE"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "aromatherapy"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Leo Martin"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "leo.martin@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9012345678"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    }
+  ]
+}

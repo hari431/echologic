@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "shopping",
+  "tier": "boundary",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-01",
+      "title": "WELCOME10 at exact minimum $50.00",
+      "description": "A single tray is exactly $50.00 and qualifies for WELCOME10.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "threshold-boundary"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "tray"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Priya Nair"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "priya.nair@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "560034"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-02",
+      "title": "WELCOME10 just below minimum",
+      "description": "A single $48.00 lamp is below the $50.00 minimum and is rejected.",
+      "tags": [
+        "invalid-transaction",
+        "welcome10",
+        "threshold-boundary"
+      ],
+      "valid": false,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-03",
+      "title": "SAVE5 at exact $60.00 and two products",
+      "description": "A mug and a lamp are exactly $60.00 with two distinct products, the minimum for SAVE5.",
+      "tags": [
+        "valid-transaction",
+        "save5",
+        "threshold-boundary"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "mug"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "SAVE5"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Mila Novak"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "mila.novak@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "11001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-04",
+      "title": "SAVE5 with one distinct product",
+      "description": "Two lamps give a $96.00 subtotal but only one distinct product, so SAVE5 is rejected.",
+      "tags": [
+        "invalid-transaction",
+        "save5",
+        "threshold-boundary"
+      ],
+      "valid": false,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "SAVE5"
+        },
+        {
+          "action": "applyCoupon"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-05",
+      "title": "Tax half-cent rounding",
+      "description": "A $42.00 planter has 8.25% tax of 346.5 cents, rounded half-up to 347 cents.",
+      "tags": [
+        "valid-transaction",
+        "tax-rounding",
+        "standard-delivery"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "planter"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Hugo Silva"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "hugo.silva@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "90001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-06",
+      "title": "Standard shipping just below free threshold",
+      "description": "Two aprons total $70.00, below the $75.00 free-shipping threshold, so standard shipping is charged.",
+      "tags": [
+        "valid-transaction",
+        "shipping-threshold"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "apron"
+        },
+        {
+          "action": "increment",
+          "product": "apron"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ruby Fox"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ruby.fox@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "33101"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-bound-07",
+      "title": "Standard shipping at exact free threshold",
+      "description": "A single $75.00 clock qualifies for free standard shipping and tax rounds 618.75 cents up to 619.",
+      "tags": [
+        "valid-transaction",
+        "shipping-threshold",
+        "tax-rounding"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "boundary",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "clock"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Samir Das"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "samir.das@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "700001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    }
+  ]
+}

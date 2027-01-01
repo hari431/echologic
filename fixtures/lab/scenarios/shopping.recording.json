@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "shopping",
+  "tier": "recording",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-rec-01",
+      "title": "Welcome coupon with standard delivery",
+      "description": "Adds a lamp and a mug, applies WELCOME10 at exactly $60.00, pays by standard delivery and confirms.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "standard-delivery",
+        "tax-rounding"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "mug"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Maya Chen"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "maya.chen@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "560001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-rec-02",
+      "title": "Pickup order with welcome coupon",
+      "description": "A clock collected in store with WELCOME10; confirms without a postcode.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "pickup"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "clock"
+        },
+        {
+          "action": "setDelivery",
+          "method": "pickup"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Noah Patel"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "noah.patel@example.com"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-rec-03",
+      "title": "Express delivery with FREESHIP",
+      "description": "FREESHIP applied at exactly the $35.00 minimum waives the express shipping fee.",
+      "tags": [
+        "valid-transaction",
+        "freeship",
+        "express-delivery"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "apron"
+        },
+        {
+          "action": "setDelivery",
+          "method": "express"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "FREESHIP"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ivy Brooks"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ivy.brooks@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "94107"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-rec-04",
+      "title": "SAVE5 on two products",
+      "description": "A mug and a lamp reach exactly $60.00 with two distinct products, so SAVE5 applies.",
+      "tags": [
+        "valid-transaction",
+        "save5",
+        "standard-delivery"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "mug"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "SAVE5"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Leo Martin"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "leo.martin@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "10001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-rec-05",
+      "title": "Unknown coupon rejected",
+      "description": "A tray in the cart with an unrecognised coupon code leaves the order on checkout with an error.",
+      "tags": [
+        "invalid-transaction",
+        "coupon-validation"
+      ],
+      "valid": false,
+      "app": "shopping",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "tray"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "BOGUS"
+        },
+        {
+          "action": "applyCoupon"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-rec-06",
+      "title": "Empty cart rejected",
+      "description": "Placing an order with an empty cart shows the empty-cart message.",
+      "tags": [
+        "invalid-transaction",
+        "empty-cart"
+      ],
+      "valid": false,
+      "app": "shopping",
+      "tier": "recording",
+      "steps": [
+        {
+          "action": "placeOrder"
+        }
+      ]
+    }
+  ]
+}

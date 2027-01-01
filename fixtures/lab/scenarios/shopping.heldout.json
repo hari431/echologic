@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "shopping",
+  "tier": "heldout",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-held-01",
+      "title": "Free-shipping threshold uses discounted merchandise",
+      "description": "A clock with WELCOME10 drops the discounted merchandise below $75.00, so standard shipping is charged.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "shipping-threshold"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "clock"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Sara Khan"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "sara.khan@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "123456"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-held-02",
+      "title": "Coupon removed when cart drops below minimum",
+      "description": "WELCOME10 is applied at $60.00 then a mug is removed, so the coupon is withdrawn automatically.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "auto-removal"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "mug"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "decrement",
+          "product": "mug"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Owen Reed"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "owen.reed@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "30301"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-held-03",
+      "title": "FREESHIP rejected for pickup then accepted for delivery",
+      "description": "FREESHIP fails on pickup, succeeds after switching to standard delivery and waives shipping.",
+      "tags": [
+        "valid-transaction",
+        "freeship",
+        "pickup",
+        "delivery-switch"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "planter"
+        },
+        {
+          "action": "setDelivery",
+          "method": "pickup"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "FREESHIP"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setDelivery",
+          "method": "standard"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Zoe Carter"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "zoe.carter@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "60601"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-held-04",
+      "title": "WELCOME10 discount cap",
+      "description": "Three clocks give a $225.00 subtotal; the 10% discount is capped at $20.00.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "discount-cap"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "clock"
+        },
+        {
+          "action": "increment",
+          "product": "clock"
+        },
+        {
+          "action": "increment",
+          "product": "clock"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ravi Shah"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ravi.shah@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "400001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-held-05",
+      "title": "Checkout validation sequence",
+      "description": "Invalid email, missing postcode, short postcode and missing returns acceptance are reported in order, then the order confirms.",
+      "tags": [
+        "valid-transaction",
+        "validation",
+        "delivery"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "apron"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ada Lovelace"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ada@example"
+        },
+        {
+          "action": "placeOrder"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ada@example.com"
+        },
+        {
+          "action": "placeOrder"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "12"
+        },
+        {
+          "action": "placeOrder"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "12345"
+        },
+        {
+          "action": "placeOrder"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-held-06",
+      "title": "Coupon removed explicitly",
+      "description": "WELCOME10 is applied then removed with the remove control; express shipping remains charged.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "remove-coupon",
+        "express-delivery"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "tray"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setDelivery",
+          "method": "express"
+        },
+        {
+          "action": "removeCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Grace Lin"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "grace.lin@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "85001"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    }
+  ]
+}

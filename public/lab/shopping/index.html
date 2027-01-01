@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shopper's Corner Checkout — EchoLogic Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" data-screen="checkout">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">SC</span>
+          <div>
+            <strong>Shopper's Corner</strong>
+            <span>EchoLogic lab application</span>
+          </div>
+        </div>
+        <button type="button" class="ghost" data-testid="reset">Reset demo</button>
+      </header>
+
+      <main class="layout">
+        <section class="column">
+          <div class="message" data-testid="message" role="status" aria-live="polite" hidden></div>
+
+          <div id="checkout-view">
+            <section class="panel">
+              <div class="panel-head">
+                <h1>Your cart</h1>
+                <p class="muted">Everyday objects for a calmer home. Quantities are limited to 9 per product.</p>
+              </div>
+              <div id="product-list" class="product-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Coupon</h2>
+                <p class="muted">Enter a code and apply it to your order.</p>
+              </div>
+              <div class="coupon-row">
+                <label class="sr-only" for="coupon-input">Coupon code</label>
+                <input id="coupon-input" data-testid="coupon-input" type="text" autocomplete="off" placeholder="Coupon code" />
+                <button type="button" class="secondary" data-testid="apply-coupon">Apply</button>
+                <button type="button" class="ghost" data-testid="remove-coupon" hidden>Remove</button>
+              </div>
+              <p class="hint">Available demo codes: WELCOME10, FREESHIP, SAVE5.</p>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Delivery</h2>
+                <p class="muted">Choose how you would like to receive your order.</p>
+              </div>
+              <div id="delivery-options" class="option-grid"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Contact details</h2>
+                <p class="muted">We use these details only for this order summary.</p>
+              </div>
+              <div class="field-grid">
+                <label class="field">
+                  <span>Full name</span>
+                  <input data-testid="field-fullName" type="text" autocomplete="off" placeholder="e.g. Maya Chen" />
+                </label>
+                <label class="field">
+                  <span>Email address</span>
+                  <input data-testid="field-email" type="text" autocomplete="off" placeholder="name@example.com" />
+                </label>
+                <label class="field" id="postcode-field">
+                  <span>Delivery postcode</span>
+                  <input data-testid="field-postcode" type="text" autocomplete="off" placeholder="4-6 digits" />
+                </label>
+              </div>
+              <label class="check-row">
+                <input data-testid="field-acceptsReturns" type="checkbox" />
+                <span>I have read and accept the returns policy.</span>
+              </label>
+            </section>
+          </div>
+
+          <div id="confirmation-view" hidden>
+            <section class="panel confirmation">
+              <div class="tick" aria-hidden="true">✓</div>
+              <h1>Order confirmed</h1>
+              <p id="confirmation-copy"></p>
+              <p class="muted" id="confirmation-delivery"></p>
+              <button type="button" class="primary" data-testid="start-new-order">Place another order</button>
+            </section>
+          </div>
+        </section>
+
+        <aside class="panel summary" aria-label="Order summary">
+          <h2>Order summary</h2>
+          <dl class="totals">
+            <div>
+              <dt>Merchandise subtotal</dt>
+              <dd data-testid="summary-subtotal" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Coupon discount</dt>
+              <dd data-testid="summary-discount" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd data-testid="summary-shipping" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Estimated tax (8.25%)</dt>
+              <dd data-testid="summary-tax" data-cents="0">$0.00</dd>
+            </div>
+            <div class="grand">
+              <dt>Order total</dt>
+              <dd data-testid="summary-total" data-cents="0">$0.00</dd>
+            </div>
+          </dl>
+          <dl class="facts">
+            <div>
+              <dt>Items</dt>
+              <dd data-testid="summary-item-count" data-value="0">0</dd>
+            </div>
+            <div>
+              <dt>Products</dt>
+              <dd data-testid="summary-distinct-count" data-value="0">0</dd>
+            </div>
+            <div>
+              <dt>Coupon</dt>
+              <dd data-testid="summary-applied-coupon" data-value="">None</dd>
+            </div>
+            <div>
+              <dt>Delivery</dt>
+              <dd data-testid="summary-delivery" data-value="standard">Standard delivery</dd>
+            </div>
+          </dl>
+          <button type="button" class="primary wide" data-testid="place-order">Place order</button>
+          <p class="hint">Tax is estimated at 8.25% of discounted merchandise.</p>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

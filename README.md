@@ -9,11 +9,13 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-01 complete — deterministic model core.** The versioned model contract, the
-> expression language, the compiler and the offline simulator exist and are proven on two
-> synthetic fixtures, with no Gemini call and no API key. Extraction, demo applications and the
-> Testing Laboratory are next (see [docs/ROADMAP.md](docs/ROADMAP.md) and
-> [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md)).
+> **Status: EL-02 complete — demo applications and ground truth.** The EL-01 deterministic core
+> is preserved, and two fresh deterministic demo applications (shopping checkout and booking
+> wizard) now ship with an independent oracle, 42 frozen scenarios, isolated answer fixtures and
+> Playwright verification of the live UI. No Gemini call and no API key are used. Extraction and
+> the Testing Laboratory are next (see [docs/ROADMAP.md](docs/ROADMAP.md),
+> [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) and
+> [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md)).
 
 ## The pipeline
 
@@ -44,9 +46,11 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 
 ```bash
 npm ci            # pinned dependencies from package-lock.json
-npm test          # 111 tests: contract, expression DSL, compiler, simulator, fixtures, purity
+npm test          # 172 tests: core (111 baseline) + EL-02 oracle, app and isolation tests
 npm run build     # strict TypeScript build to dist/
 npm run demo      # compile + simulate the booking fixture twice; digests must be identical
+npm run lab:serve # demo apps at http://127.0.0.1:4317/shopping/ and /booking/
+npm run lab:verify # Playwright: 42 scenarios / 408 steps against the live apps
 ```
 
 Other commands:
@@ -80,14 +84,17 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/REUSE-ASSESSMENT.md](docs/REUSE-ASSESSMENT.md) | Read-only assessment of the prior E01/E02 experiments: techniques, defects, provenance, eligibility |
 | [docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md) | Normative expression-language semantics: grammar, types, `round2`, safe regex subset, bounds, malformed vs unsupported |
 | [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) | EL-01 milestone record: contracts, validation rules, simulator semantics, CLI, fixtures, tests, limitations |
+| [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) | EL-02 milestone record: application behaviour, scenario inventory, evidence isolation, launch and verification instructions, screenshots, limitations |
+| [docs/COMPILER-HARDENING-FINDINGS.md](docs/COMPILER-HARDENING-FINDINGS.md) | Tracked EL-01 findings (CH-01 numeric precision, CH-02 non-finite arithmetic, CH-03 regex limits) for later compiler hardening |
 
 ## Project status
 
 | Milestone | Status | Notes |
 |---|---|---|
 | EL-00 Readiness & architecture | **Complete** | Docs only, no product code |
-| EL-01 Deterministic model core | **Complete** | Contract, expression DSL, compiler, pure simulator, two synthetic fixtures, CLI; 111 tests; no Gemini call — see [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) |
-| EL-02 … EL-09 | Not started | Labs, extraction, verification, live-app mutation, third-party validation, UI, submission |
+| EL-01 Deterministic model core | **Complete** | Contract, expression DSL, compiler, pure simulator, two synthetic fixtures, CLI; 111 baseline tests; no Gemini call — see [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) |
+| EL-02 Demo applications & ground truth | **Complete** | Shopping checkout + booking wizard under `public/lab/`, independent oracle, 42 frozen scenarios, isolated answers, Playwright browser verification (408/408 steps), screenshots; 172 tests total — see [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) |
+| EL-03 … EL-09 | Not started | Extraction, verification, live-app mutation, third-party validation, UI, submission |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,
 Zod-validated model contract, a hand-written expression parser, and a deterministic simulator).

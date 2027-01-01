@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "frozenOn": "2027-01-01",
+  "frozenBeforeGeminiExtraction": true,
+  "extractionState": {
+    "geminiIntegration": "not-started",
+    "oracleAndAnswersIsolated": true
+  },
+  "counts": {
+    "total": 42,
+    "byApp": {
+      "shopping": 23,
+      "booking": 19
+    },
+    "byTier": {
+      "recording": 11,
+      "heldout": 11,
+      "unseen": 8,
+      "boundary": 12
+    },
+    "validTransactions": 35,
+    "invalidTransactions": 7,
+    "byAppTier": {
+      "shopping.recording": {
+        "total": 6,
+        "valid": 4,
+        "invalid": 2
+      },
+      "shopping.heldout": {
+        "total": 6,
+        "valid": 6,
+        "invalid": 0
+      },
+      "shopping.unseen": {
+        "total": 4,
+        "valid": 3,
+        "invalid": 1
+      },
+      "shopping.boundary": {
+        "total": 7,
+        "valid": 5,
+        "invalid": 2
+      },
+      "booking.recording": {
+        "total": 5,
+        "valid": 4,
+        "invalid": 1
+      },
+      "booking.heldout": {
+        "total": 5,
+        "valid": 5,
+        "invalid": 0
+      },
+      "booking.unseen": {
+        "total": 4,
+        "valid": 3,
+        "invalid": 1
+      },
+      "booking.boundary": {
+        "total": 5,
+        "valid": 5,
+        "invalid": 0
+      }
+    }
+  },
+  "recordingPlan": "fixtures/lab/recording-plan.json",
+  "scenarioFiles": {
+    "fixtures/lab/scenarios/shopping.recording.json": "e20f5317165915516303c506b7af9b55e13c20c1bbbd5fe1817a2aa254bfaf6a",
+    "fixtures/lab/scenarios/shopping.heldout.json": "9f21edd679a062892c27364f7ae589cbb07d1071bb098386d29298e548a8d195",
+    "fixtures/lab/scenarios/shopping.unseen.json": "14dc454279595a5718c0c3add41fab108c83e74a8294d095823c6d2de3c605ba",
+    "fixtures/lab/scenarios/shopping.boundary.json": "3cc4992b8441e79922d39325991f6806cd6f4b03bddd3bb824253b147f4d80b6",
+    "fixtures/lab/scenarios/booking.recording.json": "a386239cb8caa1615f025dc6330b49b10bb9da1003e3e0703c5e32c5bb4ffb50",
+    "fixtures/lab/scenarios/booking.heldout.json": "72fee036f00e04dccc657c2901b1596767498108c3282c3f3f4714426012f9d0",
+    "fixtures/lab/scenarios/booking.unseen.json": "3b7d21f68840b8b2e87d0663b203cb9fe4703b1bac96729f5b8c14e2db2894ec",
+    "fixtures/lab/scenarios/booking.boundary.json": "2c086fb07482db90c5d012be985c8dd6a0f0c5b6600a2492471f1836450087bf"
+  },
+  "expectedFiles": {
+    "fixtures/lab/expected/shopping.recording.expected.json": "5324ac728a38262b498b68e8b3e5d06f49b410fdd661ef5a2dfc8d28a0781513",
+    "fixtures/lab/expected/shopping.heldout.expected.json": "decf5721c4a4d24b97cacd30f19838007d642a4879e34ce9f686975aa6f4fedd",
+    "fixtures/lab/expected/shopping.unseen.expected.json": "23104a74648c81fcfb9132f8d0bcd696773ff141b3e6ba470cda71eb3f98bc87",
+    "fixtures/lab/expected/shopping.boundary.expected.json": "64eb5a8ea03d1d094229405878c9b04fe62890df1fafc9620d8f79e8dee657c7",
+    "fixtures/lab/expected/booking.recording.expected.json": "a19b4c0d9e4a929670ad443ad08c5ada7a7e33b2e1cc2257325743391fb441dc",
+    "fixtures/lab/expected/booking.heldout.expected.json": "6fd42b1d56be6608514be6bfeb46aeae50d577005eb9d13ffa3cff88ad314bee",
+    "fixtures/lab/expected/booking.unseen.expected.json": "fefa7cbc1ef719d89554529ccd53b53df606e50ecf9d805e6546843bb304a344",
+    "fixtures/lab/expected/booking.boundary.expected.json": "3fc1896e6499a0fe1f88557622741c9fc1c4d37dcba08647c1c8d90316d8510a"
+  },
+  "oracleFiles": {
+    "fixtures/lab/oracle/booking-oracle.ts": "79c816fa8d45292c49b61b94522d4b204bf2ca4068094f3887872a53a7c3a9af",
+    "fixtures/lab/oracle/money.ts": "8315737d029057588f0ba39a5d84a4b9da4718802e7467e38b7e3b1e02d690d3",
+    "fixtures/lab/oracle/shopping-oracle.ts": "730b40140685a9b0c49b1850073810ad55456b14b17b9e3153d341549c6ad8f2",
+    "fixtures/lab/oracle/types.ts": "7e6dddb801446e8ef2b88f15bf6e6d506982c7e045c038e7028443e0d149f943"
+  }
+}

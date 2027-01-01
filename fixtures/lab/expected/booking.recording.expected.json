@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "booking",
+  "tier": "recording",
+  "oracle": "booking-oracle-v1",
+  "scenarios": [
+    {
+      "id": "book-rec-01",
+      "tier": "recording",
+      "valid": true,
+      "steps": [
+        {
+          "step": "service",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 784,
+            "totalCents": 10284,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 784,
+            "totalCents": 10284,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 1800,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": {
+            "kind": "success",
+            "text": "Promo WELCOME15 applied."
+          },
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        },
+        {
+          "step": "review",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        },
+        {
+          "step": "confirmation",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 1200,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": "WELCOME15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book-rec-02",
+      "tier": "recording",
+      "valid": true,
+      "steps": [
+        {
+          "step": "service",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 578,
+            "totalCents": 7578,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 578,
+            "totalCents": 7578,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 701,
+            "totalCents": 9201,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 701,
+            "totalCents": 9201,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": {
+            "kind": "success",
+            "text": "Promo STUDENT20 applied."
+          },
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        },
+        {
+          "step": "review",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        },
+        {
+          "step": "confirmation",
+          "message": null,
+          "summary": {
+            "service": "facial",
+            "serviceBaseCents": 7000,
+            "addonsTotalCents": 1500,
+            "surchargeCents": 0,
+            "discountCents": 1400,
+            "taxCents": 586,
+            "totalCents": 7686,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": "STUDENT20"
+          }
+        }
+      ]
+    },
+    {
+      "id": "book-rec-03",
+      "tier": "recording",
+      "valid": true,
+      "steps": [
+        {
+          "step": "service",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 454,
+            "totalCents": 5954,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 454,
+            "totalCents": 5954,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 553,
+            "totalCents": 7253,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": {
+            "kind": "error",
+            "text": "STUDENT20 is only available on weekdays."
+          },
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "review",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "confirmation",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 1200,
+            "surchargeCents": 825,
+            "discountCents": 0,
+            "taxCents": 621,
+            "totalCents": 8146,
+            "addonCount": 1,
+            "day": "saturday",
+            "appliedPromo": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "book-rec-04",
+      "tier": "recording",
+      "valid": false,
+      "steps": [
+        {
+          "step": "service",
+          "message": {
+            "kind": "error",
+            "text": "Choose a service to continue."
+          },
+          "summary": {
+            "service": null,
+            "serviceBaseCents": 0,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 0,
+            "totalCents": 0,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "service",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 454,
+            "totalCents": 5954,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 454,
+            "totalCents": 5954,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 454,
+            "totalCents": 5954,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": {
+            "kind": "error",
+            "text": "Enter your full name."
+          },
+          "summary": {
+            "service": "express",
+            "serviceBaseCents": 5500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 454,
+            "totalCents": 5954,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "book-rec-05",
+      "tier": "recording",
+      "valid": true,
+      "steps": [
+        {
+          "step": "service",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 784,
+            "totalCents": 10284,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 784,
+            "totalCents": 10284,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 784,
+            "totalCents": 10284,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": {
+            "kind": "error",
+            "text": "That promo code is not recognised."
+          },
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 0,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 784,
+            "totalCents": 10284,
+            "addonCount": 0,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": {
+            "kind": "error",
+            "text": "That promo code is not recognised."
+          },
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 1800,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 932,
+            "totalCents": 12232,
+            "addonCount": 1,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "options",
+          "message": {
+            "kind": "error",
+            "text": "That promo code is not recognised."
+          },
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "details",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "review",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        },
+        {
+          "step": "confirmation",
+          "message": null,
+          "summary": {
+            "service": "deep-tissue",
+            "serviceBaseCents": 9500,
+            "addonsTotalCents": 3000,
+            "surchargeCents": 0,
+            "discountCents": 0,
+            "taxCents": 1031,
+            "totalCents": 13531,
+            "addonCount": 2,
+            "day": "weekday",
+            "appliedPromo": null
+          }
+        }
+      ]
+    }
+  ]
+}

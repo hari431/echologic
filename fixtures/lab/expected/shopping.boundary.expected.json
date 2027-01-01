@@ -1,0 +1,715 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "shopping",
+  "tier": "boundary",
+  "oracle": "shopping-oracle-v1",
+  "scenarios": [
+    {
+      "id": "shop-bound-01",
+      "tier": "boundary",
+      "valid": true,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 413,
+            "totalCents": 6108,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 413,
+            "totalCents": 6108,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": {
+            "kind": "success",
+            "text": "Coupon WELCOME10 applied."
+          },
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 371,
+            "totalCents": 5566,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": "WELCOME10",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 371,
+            "totalCents": 5566,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": "WELCOME10",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 371,
+            "totalCents": 5566,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": "WELCOME10",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 371,
+            "totalCents": 5566,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": "WELCOME10",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 371,
+            "totalCents": 5566,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": "WELCOME10",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "confirmation",
+          "message": null,
+          "summary": {
+            "subtotalCents": 5000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 371,
+            "totalCents": 5566,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": "WELCOME10",
+            "delivery": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bound-02",
+      "tier": "boundary",
+      "valid": false,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4800,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 396,
+            "totalCents": 5891,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4800,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 396,
+            "totalCents": 5891,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": {
+            "kind": "error",
+            "text": "WELCOME10 requires a merchandise subtotal of $50.00 or more."
+          },
+          "summary": {
+            "subtotalCents": 4800,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 396,
+            "totalCents": 5891,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bound-03",
+      "tier": "boundary",
+      "valid": true,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 1200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 99,
+            "totalCents": 1994,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 495,
+            "totalCents": 7190,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 495,
+            "totalCents": 7190,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": {
+            "kind": "success",
+            "text": "Coupon SAVE5 applied."
+          },
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 454,
+            "totalCents": 6649,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": "SAVE5",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 454,
+            "totalCents": 6649,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": "SAVE5",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 454,
+            "totalCents": 6649,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": "SAVE5",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 454,
+            "totalCents": 6649,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": "SAVE5",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 454,
+            "totalCents": 6649,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": "SAVE5",
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "confirmation",
+          "message": null,
+          "summary": {
+            "subtotalCents": 6000,
+            "discountCents": 500,
+            "shippingCents": 695,
+            "taxCents": 454,
+            "totalCents": 6649,
+            "itemCount": 2,
+            "distinctCount": 2,
+            "appliedCoupon": "SAVE5",
+            "delivery": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bound-04",
+      "tier": "boundary",
+      "valid": false,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4800,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 396,
+            "totalCents": 5891,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 9600,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 792,
+            "totalCents": 10392,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 9600,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 792,
+            "totalCents": 10392,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": {
+            "kind": "error",
+            "text": "SAVE5 requires at least two different products in your cart."
+          },
+          "summary": {
+            "subtotalCents": 9600,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 792,
+            "totalCents": 10392,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bound-05",
+      "tier": "boundary",
+      "valid": true,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 347,
+            "totalCents": 5242,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 347,
+            "totalCents": 5242,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 347,
+            "totalCents": 5242,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 347,
+            "totalCents": 5242,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 347,
+            "totalCents": 5242,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "confirmation",
+          "message": null,
+          "summary": {
+            "subtotalCents": 4200,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 347,
+            "totalCents": 5242,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bound-06",
+      "tier": "boundary",
+      "valid": true,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 3500,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 289,
+            "totalCents": 4484,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 578,
+            "totalCents": 8273,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 578,
+            "totalCents": 8273,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 578,
+            "totalCents": 8273,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 578,
+            "totalCents": 8273,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 578,
+            "totalCents": 8273,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "confirmation",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7000,
+            "discountCents": 0,
+            "shippingCents": 695,
+            "taxCents": 578,
+            "totalCents": 8273,
+            "itemCount": 2,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bound-07",
+      "tier": "boundary",
+      "valid": true,
+      "steps": [
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7500,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 619,
+            "totalCents": 8119,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7500,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 619,
+            "totalCents": 8119,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7500,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 619,
+            "totalCents": 8119,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7500,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 619,
+            "totalCents": 8119,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "checkout",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7500,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 619,
+            "totalCents": 8119,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        },
+        {
+          "screen": "confirmation",
+          "message": null,
+          "summary": {
+            "subtotalCents": 7500,
+            "discountCents": 0,
+            "shippingCents": 0,
+            "taxCents": 619,
+            "totalCents": 8119,
+            "itemCount": 1,
+            "distinctCount": 1,
+            "appliedCoupon": null,
+            "delivery": "standard"
+          }
+        }
+      ]
+    }
+  ]
+}

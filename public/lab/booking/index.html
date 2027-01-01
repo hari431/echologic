@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Willow &amp; Stone Studio Booking — EchoLogic Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" data-step="service">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">WS</span>
+          <div>
+            <strong>Willow &amp; Stone Studio</strong>
+            <span>EchoLogic lab application</span>
+          </div>
+        </div>
+        <button type="button" class="ghost" data-testid="reset">Reset demo</button>
+      </header>
+
+      <main class="layout">
+        <section class="column">
+          <div class="message" data-testid="message" role="status" aria-live="polite" hidden></div>
+
+          <ol class="steps" aria-label="Booking steps">
+            <li data-marker="service"><span>1</span>Service</li>
+            <li data-marker="options"><span>2</span>Options</li>
+            <li data-marker="details"><span>3</span>Details</li>
+            <li data-marker="review"><span>4</span>Review</li>
+          </ol>
+
+          <section class="panel step-panel" id="step-service">
+            <div class="panel-head">
+              <h1>Choose your service</h1>
+              <p class="muted">Pick one treatment to begin. Times are in studio.</p>
+            </div>
+            <div id="service-options" class="card-grid"></div>
+          </section>
+
+          <section class="panel step-panel" id="step-options" hidden>
+            <div class="panel-head">
+              <h2>Enhance your visit</h2>
+              <p class="muted">Add-ons and day preference affect your total.</p>
+            </div>
+            <fieldset class="group">
+              <legend>Optional add-ons</legend>
+              <div id="addon-options" class="option-list"></div>
+            </fieldset>
+            <fieldset class="group">
+              <legend>Day preference</legend>
+              <div id="day-options" class="option-grid two"></div>
+            </fieldset>
+            <fieldset class="group">
+              <legend>Promo code</legend>
+              <div class="promo-row">
+                <label class="sr-only" for="promo-input">Promo code</label>
+                <input id="promo-input" data-testid="promo-input" type="text" autocomplete="off" placeholder="Promo code" />
+                <button type="button" class="secondary" data-testid="apply-promo">Apply</button>
+                <button type="button" class="ghost" data-testid="remove-promo" hidden>Remove</button>
+              </div>
+              <p class="hint">Available demo codes: WELCOME15, STUDENT20, ADDON5.</p>
+            </fieldset>
+          </section>
+
+          <section class="panel step-panel" id="step-details" hidden>
+            <div class="panel-head">
+              <h2>Your details</h2>
+              <p class="muted">Required for the booking confirmation.</p>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span>Full name</span>
+                <input data-testid="field-fullName" type="text" autocomplete="off" placeholder="e.g. Maya Chen" />
+              </label>
+              <label class="field">
+                <span>Email address</span>
+                <input data-testid="field-email" type="text" autocomplete="off" placeholder="name@example.com" />
+              </label>
+              <label class="field">
+                <span>Phone number</span>
+                <input data-testid="field-phone" type="text" autocomplete="off" placeholder="10 digits" />
+              </label>
+              <label class="field">
+                <span>Notes (optional, up to 120 characters)</span>
+                <textarea data-testid="field-notes" rows="2" placeholder="Anything we should know?"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel step-panel" id="step-review" hidden>
+            <div class="panel-head">
+              <h2>Review your booking</h2>
+              <p class="muted">Check the details below before confirming.</p>
+            </div>
+            <dl class="review">
+              <div>
+                <dt>Service</dt>
+                <dd id="review-service"></dd>
+              </div>
+              <div>
+                <dt>Day</dt>
+                <dd id="review-day"></dd>
+              </div>
+              <div>
+                <dt>Add-ons</dt>
+                <dd id="review-addons"></dd>
+              </div>
+              <div>
+                <dt>Promo</dt>
+                <dd id="review-promo"></dd>
+              </div>
+              <div>
+                <dt>Customer</dt>
+                <dd id="review-contact"></dd>
+              </div>
+              <div>
+                <dt>Notes</dt>
+                <dd id="review-notes"></dd>
+              </div>
+            </dl>
+            <button type="button" class="primary wide" data-testid="confirm">Confirm booking</button>
+          </section>
+
+          <section class="panel step-panel confirmation" id="step-confirmation" hidden>
+            <div class="tick" aria-hidden="true">✓</div>
+            <h1>Booking confirmed</h1>
+            <p id="confirmation-copy"></p>
+            <p class="muted" id="confirmation-detail"></p>
+            <button type="button" class="primary" data-testid="start-new-booking">Book another appointment</button>
+          </section>
+
+          <div class="wizard-nav" id="wizard-nav">
+            <button type="button" class="ghost" data-testid="back">Back</button>
+            <button type="button" class="primary" data-testid="continue">Continue</button>
+          </div>
+        </section>
+
+        <aside class="panel summary" aria-label="Booking summary">
+          <h2>Booking summary</h2>
+          <dl class="totals">
+            <div>
+              <dt>Service</dt>
+              <dd data-testid="summary-service-base" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Add-ons</dt>
+              <dd data-testid="summary-addons-total" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Saturday surcharge</dt>
+              <dd data-testid="summary-surcharge" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Promo discount</dt>
+              <dd data-testid="summary-discount" data-cents="0">$0.00</dd>
+            </div>
+            <div>
+              <dt>Estimated tax (8.25%)</dt>
+              <dd data-testid="summary-tax" data-cents="0">$0.00</dd>
+            </div>
+            <div class="grand">
+              <dt>Total due</dt>
+              <dd data-testid="summary-total" data-cents="0">$0.00</dd>
+            </div>
+          </dl>
+          <dl class="facts">
+            <div>
+              <dt>Service</dt>
+              <dd data-testid="summary-service" data-value="">None</dd>
+            </div>
+            <div>
+              <dt>Add-ons</dt>
+              <dd data-testid="summary-addon-count" data-value="0">0</dd>
+            </div>
+            <div>
+              <dt>Day</dt>
+              <dd data-testid="summary-day" data-value="weekday">Weekday</dd>
+            </div>
+            <div>
+              <dt>Promo</dt>
+              <dd data-testid="summary-applied-promo" data-value="">None</dd>
+            </div>
+          </dl>
+          <p class="hint">Tax is estimated at 8.25% after discounts and surcharges.</p>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

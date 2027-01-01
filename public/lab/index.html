@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EchoLogic Lab — Demo Applications</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1e2420;
+        --muted: #5f6a62;
+        --line: #ddd5c7;
+        --accent: #1f5c4a;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 40px 20px;
+        background: #f4f1ea;
+        color: var(--ink);
+        font-family: "Segoe UI", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+      }
+      main {
+        width: min(880px, 100%);
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 34px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        color: var(--muted);
+        margin: 0 0 28px;
+        line-height: 1.55;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+      }
+      a.card {
+        display: block;
+        padding: 24px;
+        background: #fffdf9;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 12px 32px rgba(35, 33, 27, 0.07);
+        text-decoration: none;
+        color: inherit;
+        transition: transform 120ms ease, box-shadow 120ms ease;
+      }
+      a.card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 38px rgba(35, 33, 27, 0.11);
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      a.card strong {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+      a.card span {
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      footer {
+        margin-top: 28px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">EchoLogic Lab</p>
+      <h1>Demo applications</h1>
+      <p>
+        Two deterministic, offline subjects used to record evidence and cross-check independent
+        ground truth. Neither application uses a network, a clock or randomness.
+      </p>
+      <div class="grid">
+        <a class="card" href="./shopping/" data-testid="open-shopping">
+          <div class="mark">SC</div>
+          <strong>Shopper's Corner checkout</strong>
+          <span>Cart quantities, coupon eligibility, delivery or pickup, shipping thresholds, tax and validation.</span>
+        </a>
+        <a class="card" href="./booking/" data-testid="open-booking">
+          <div class="mark">WS</div>
+          <strong>Willow &amp; Stone booking wizard</strong>
+          <span>Multi-step booking, add-ons, Saturday surcharge, promo codes, customer validation and review.</span>
+        </a>
+      </div>
+      <footer>Each page has a Reset demo control that restores its initial state.</footer>
+    </main>
+  </body>
+</html>

@@ -55,6 +55,12 @@ describe("deterministic core is pure", () => {
       devDependencies: Record<string, string>;
     };
     expect(Object.keys(manifest.dependencies)).toEqual(["zod"]);
-    expect(Object.keys(manifest.devDependencies).sort()).toEqual(["@types/node", "typescript", "vitest"]);
+    expect(Object.keys(manifest.devDependencies).sort()).toEqual([
+      "@types/node",
+      "playwright",
+      "tsx",
+      "typescript",
+      "vitest",
+    ]);
   });
 });

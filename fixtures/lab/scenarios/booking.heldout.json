@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "booking",
+  "tier": "heldout",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-held-01",
+      "title": "STUDENT20 rejected on Saturday then applied on weekday",
+      "description": "The weekday-only promo is rejected on Saturday, remains rejected/consistent when switching to weekday, then applies.",
+      "tags": [
+        "valid-transaction",
+        "student20",
+        "weekday-condition"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "facial"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setDay",
+          "day": "saturday"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "STUDENT20"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "setDay",
+          "day": "weekday"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Sara Khan"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "sara.khan@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9988776655"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-held-02",
+      "title": "Back to change service and reapply WELCOME15",
+      "description": "WELCOME15 fails for the $55.00 express service; navigating back and choosing deep tissue lets it apply.",
+      "tags": [
+        "valid-transaction",
+        "welcome15",
+        "back-navigation",
+        "price-condition"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "express"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "WELCOME15"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "back"
+        },
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Owen Reed"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "owen.reed@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9090909090"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-held-03",
+      "title": "ADDON5 requires two add-ons and is withdrawn when one is removed",
+      "description": "ADDON5 fails with one add-on, applies with two, and is automatically removed when hot stones are toggled off.",
+      "tags": [
+        "valid-transaction",
+        "addon5",
+        "auto-removal"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "ADDON5"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "aromatherapy"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Zoe Carter"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "zoe.carter@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "8765432109"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-held-04",
+      "title": "Customer validation errors then confirmation",
+      "description": "Invalid email and short phone are reported in order and cleared when corrected.",
+      "tags": [
+        "valid-transaction",
+        "validation"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "facial"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Ada"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ada@example"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "12345"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "ada@example.com"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9876543210"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-held-05",
+      "title": "Back navigation preserves selections and details",
+      "description": "A complete selection is reviewed, walked back to the service step and forward again with every value preserved.",
+      "tags": [
+        "valid-transaction",
+        "back-navigation",
+        "welcome15",
+        "saturday-surcharge"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "heldout",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "setDay",
+          "day": "saturday"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "WELCOME15"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Grace Lin"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "grace.lin@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9456781230"
+        },
+        {
+          "action": "setField",
+          "field": "notes",
+          "value": "Please use unscented oil."
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "back"
+        },
+        {
+          "action": "back"
+        },
+        {
+          "action": "back"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    }
+  ]
+}

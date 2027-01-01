@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "shopping",
+  "tier": "unseen",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-unseen-01",
+      "title": "Switching express to pickup removes FREESHIP",
+      "description": "FREESHIP is applied on express delivery, then switching to pickup withdraws it automatically and the order is collected in store.",
+      "tags": [
+        "valid-transaction",
+        "freeship",
+        "auto-removal",
+        "pickup"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "planter"
+        },
+        {
+          "action": "setDelivery",
+          "method": "express"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "FREESHIP"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setDelivery",
+          "method": "pickup"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Eli Turner"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "eli.turner@example.com"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-unseen-02",
+      "title": "SAVE5 becomes eligible as the cart grows",
+      "description": "SAVE5 fails below $60.00, then succeeds after adding a third product, waiving standard shipping.",
+      "tags": [
+        "valid-transaction",
+        "save5",
+        "eligibility-change"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "mug"
+        },
+        {
+          "action": "increment",
+          "product": "apron"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "SAVE5"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "increment",
+          "product": "planter"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Nina Park"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "nina.park@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "postcode",
+          "value": "98101"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-unseen-03",
+      "title": "Pickup order with WELCOME10 after SAVE5 fails",
+      "description": "SAVE5 fails below its minimum, then WELCOME10 applies to a pickup order for a planter and mug.",
+      "tags": [
+        "valid-transaction",
+        "welcome10",
+        "pickup",
+        "coupon-change"
+      ],
+      "valid": true,
+      "app": "shopping",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "planter"
+        },
+        {
+          "action": "increment",
+          "product": "mug"
+        },
+        {
+          "action": "setDelivery",
+          "method": "pickup"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "SAVE5"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setCouponInput",
+          "value": "WELCOME10"
+        },
+        {
+          "action": "applyCoupon"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Theo Grant"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "theo.grant@example.com"
+        },
+        {
+          "action": "toggleReturns",
+          "value": true
+        },
+        {
+          "action": "placeOrder"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "shop-unseen-04",
+      "title": "Maximum quantity and reset",
+      "description": "Ten lamp additions are capped at nine with a validation message, then reset returns the app to its empty initial state.",
+      "tags": [
+        "invalid-transaction",
+        "max-quantity",
+        "reset"
+      ],
+      "valid": false,
+      "app": "shopping",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "increment",
+          "product": "lamp"
+        },
+        {
+          "action": "reset"
+        }
+      ]
+    }
+  ]
+}

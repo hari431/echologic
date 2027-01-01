@@ -139,6 +139,13 @@ proven on synthetic fixtures, with no Gemini call.
 - **Demo contribution:** a CLI shows a typed behavioural model executing to the same trace twice.
 
 ### EL-02 — Demo applications, ground-truth oracle, scenarios, recording harness
+**Status: complete (2027-01-01).** Delivered: `public/lab/{shopping,booking}` (DOM-free core +
+static UI), `fixtures/lab/oracle` (independent TypeScript oracle), 42 frozen scenarios across
+recording/heldout/unseen/boundary, `fixtures/lab/expected` + `frozen.json` + `recording-plan.json`,
+`tools/lab` static server, Playwright verifier (42 scenarios / 408 steps, 0 failed) and screenshot
+capture, `docs/EL-02-DEMO-APPS.md` and `docs/COMPILER-HARDENING-FINDINGS.md`. `npm test` (172
+tests), typecheck, build and `npm run lab:verify` pass. EL-03 has not been started.
+
 **Goal:** the laboratory's subjects and their truth exist and agree before any AI is involved.
 
 - Build the shopping checkout and booking wizard as static apps with a DOM-free core module.

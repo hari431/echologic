@@ -14,13 +14,19 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "demo": "node dist/cli/main.js demo",
-    "simulate": "node dist/cli/main.js simulate"
+    "simulate": "node dist/cli/main.js simulate",
+    "lab:serve": "node tools/lab/serve.mjs",
+    "lab:verify": "node tools/lab/verify-browser.mjs",
+    "lab:screenshots": "node tools/lab/capture-screenshots.mjs",
+    "lab:freeze": "tsx tools/lab/freeze.mts"
   },
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "playwright": "^1.66.1",
+    "tsx": "^4.20.6",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }

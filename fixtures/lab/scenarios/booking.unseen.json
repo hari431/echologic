@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "app": "booking",
+  "tier": "unseen",
+  "scenarios": [
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-unseen-01",
+      "title": "Switching service removes an incompatible add-on",
+      "description": "Hot stones are removed when the service changes from deep tissue to express; aromatherapy stays.",
+      "tags": [
+        "valid-transaction",
+        "service-switch",
+        "auto-removal"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "hotstones"
+        },
+        {
+          "action": "toggleAddon",
+          "addon": "aromatherapy"
+        },
+        {
+          "action": "back"
+        },
+        {
+          "action": "selectService",
+          "service": "express"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Eli Turner"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "eli.turner@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9333444555"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-unseen-02",
+      "title": "STUDENT20 cap and removal on Saturday switch",
+      "description": "STUDENT20 is capped at $15.00 on deep tissue, then removed when the day switches to Saturday, which adds the surcharge.",
+      "tags": [
+        "valid-transaction",
+        "student20",
+        "discount-cap",
+        "auto-removal"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "deep-tissue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "STUDENT20"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "setDay",
+          "day": "saturday"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Nina Park"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "nina.park@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9222333444"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-unseen-03",
+      "title": "Notes length boundary",
+      "description": "121 characters of notes are rejected; 120 characters pass and the booking confirms.",
+      "tags": [
+        "valid-transaction",
+        "boundary-validation"
+      ],
+      "valid": true,
+      "app": "booking",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "facial"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "fullName",
+          "value": "Theo Grant"
+        },
+        {
+          "action": "setField",
+          "field": "email",
+          "value": "theo.grant@example.com"
+        },
+        {
+          "action": "setField",
+          "field": "phone",
+          "value": "9111222333"
+        },
+        {
+          "action": "setField",
+          "field": "notes",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setField",
+          "field": "notes",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "confirm"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "fixtureSet": "el02-lab-v1",
+      "id": "book-unseen-04",
+      "title": "Reset mid-flow",
+      "description": "An add-on promo error is shown on options, then reset returns to the initial service step where continuing still requires a service.",
+      "tags": [
+        "invalid-transaction",
+        "reset"
+      ],
+      "valid": false,
+      "app": "booking",
+      "tier": "unseen",
+      "steps": [
+        {
+          "action": "selectService",
+          "service": "express"
+        },
+        {
+          "action": "continue"
+        },
+        {
+          "action": "setPromoInput",
+          "value": "ADDON5"
+        },
+        {
+          "action": "applyPromo"
+        },
+        {
+          "action": "reset"
+        },
+        {
+          "action": "continue"
+        }
+      ]
+    }
+  ]
+}
