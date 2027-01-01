@@ -139,6 +139,11 @@ Files API and transport path are correct; `models.list` confirmed `gemini-3.8-fl
 EL-05 full conformance benchmark therefore could not run. No cached or synthetic artifact is
 presented as a Gemini extraction.
 
+Two further generation requests (7 and 8) were later allocated to EL-07 using the remaining
+budget: request 7 returned 503 (12:42 UTC) and request 8 returned 400 `INVALID_ARGUMENT` on
+response-schema complexity (12:52 UTC). The assignment budget is now 8/8 used; see
+[docs/EL-07-THIRD-PARTY.md](EL-07-THIRD-PARTY.md).
+
 ## 7. Dependencies and licences
 
 | Package | Version (pinned) | Licence | Used for |

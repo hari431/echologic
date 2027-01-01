@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "app": "tip-calculator",
+  "sourceCommit": "9a7a9f3618e31eb8c490ab225c5c616e571fab5d",
+  "scenarios": {
+    "tp-rec-01": {
+      "tier": "recording",
+      "title": "Bill 100 with the 15% preset",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1500,
+            "totalCents": 11500,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 100,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1500,
+            "totalCents": 11500,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 100,
+            "splitting": false
+          }
+        }
+      ]
+    },
+    "tp-rec-02": {
+      "tier": "recording",
+      "title": "Bill 80, custom 20% tip, split three ways",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1200,
+            "totalCents": 9200,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 80,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1600,
+            "totalCents": 9600,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 20,
+            "bill": 80,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1600,
+            "totalCents": 9600,
+            "perPersonCents": 4800,
+            "people": 2,
+            "tipPercent": 20,
+            "bill": 80,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1600,
+            "totalCents": 9600,
+            "perPersonCents": 3200,
+            "people": 3,
+            "tipPercent": 20,
+            "bill": 80,
+            "splitting": true
+          }
+        }
+      ]
+    },
+    "tp-rec-03": {
+      "tier": "recording",
+      "title": "Bill 50, 10% preset, split four ways",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 750,
+            "totalCents": 5750,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 50,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 500,
+            "totalCents": 5500,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 10,
+            "bill": 50,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 500,
+            "totalCents": 5500,
+            "perPersonCents": 2750,
+            "people": 2,
+            "tipPercent": 10,
+            "bill": 50,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 500,
+            "totalCents": 5500,
+            "perPersonCents": 1833,
+            "people": 3,
+            "tipPercent": 10,
+            "bill": 50,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 500,
+            "totalCents": 5500,
+            "perPersonCents": 1375,
+            "people": 4,
+            "tipPercent": 10,
+            "bill": 50,
+            "splitting": true
+          }
+        }
+      ]
+    },
+    "tp-held-01": {
+      "tier": "heldout",
+      "title": "Bill 120 with the 18% preset",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1800,
+            "totalCents": 13800,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 120,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 2160,
+            "totalCents": 14160,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 18,
+            "bill": 120,
+            "splitting": false
+          }
+        }
+      ]
+    },
+    "tp-held-02": {
+      "tier": "heldout",
+      "title": "Bill 65, custom 20%, split five ways",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 975,
+            "totalCents": 7475,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 65,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1300,
+            "totalCents": 7800,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 20,
+            "bill": 65,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1300,
+            "totalCents": 7800,
+            "perPersonCents": 3900,
+            "people": 2,
+            "tipPercent": 20,
+            "bill": 65,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1300,
+            "totalCents": 7800,
+            "perPersonCents": 2600,
+            "people": 3,
+            "tipPercent": 20,
+            "bill": 65,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1300,
+            "totalCents": 7800,
+            "perPersonCents": 1950,
+            "people": 4,
+            "tipPercent": 20,
+            "bill": 65,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1300,
+            "totalCents": 7800,
+            "perPersonCents": 1560,
+            "people": 5,
+            "tipPercent": 20,
+            "bill": 65,
+            "splitting": true
+          }
+        }
+      ]
+    },
+    "tp-held-03": {
+      "tier": "heldout",
+      "title": "Bill 200 with 25% preset split four ways",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 3000,
+            "totalCents": 23000,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 200,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 5000,
+            "totalCents": 25000,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 25,
+            "bill": 200,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 5000,
+            "totalCents": 25000,
+            "perPersonCents": 12500,
+            "people": 2,
+            "tipPercent": 25,
+            "bill": 200,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 5000,
+            "totalCents": 25000,
+            "perPersonCents": 8333,
+            "people": 3,
+            "tipPercent": 25,
+            "bill": 200,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 5000,
+            "totalCents": 25000,
+            "perPersonCents": 6250,
+            "people": 4,
+            "tipPercent": 25,
+            "bill": 200,
+            "splitting": true
+          }
+        }
+      ]
+    },
+    "tp-held-04": {
+      "tier": "heldout",
+      "title": "Bill 40 with 15% then changed to 12.5%",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 600,
+            "totalCents": 4600,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 40,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 600,
+            "totalCents": 4600,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 40,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 500,
+            "totalCents": 4500,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 12.5,
+            "bill": 40,
+            "splitting": false
+          }
+        }
+      ]
+    },
+    "tp-bound-01": {
+      "tier": "boundary",
+      "title": "Minimum bill 0.01 at 10%",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 0,
+            "totalCents": 1,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 0.01,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 0,
+            "totalCents": 1,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 10,
+            "bill": 0.01,
+            "splitting": false
+          }
+        }
+      ]
+    },
+    "tp-bound-02": {
+      "tier": "boundary",
+      "title": "Large bill 999.99 with 25% preset and rounding",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 15000,
+            "totalCents": 114999,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 999.99,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 25000,
+            "totalCents": 124999,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 25,
+            "bill": 999.99,
+            "splitting": false
+          }
+        }
+      ]
+    },
+    "tp-bound-03": {
+      "tier": "boundary",
+      "title": "Split clamped at the maximum of 50 people",
+      "steps": [
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1500,
+            "totalCents": 11500,
+            "perPersonCents": null,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 100,
+            "splitting": false
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1500,
+            "totalCents": 11500,
+            "perPersonCents": 5750,
+            "people": 2,
+            "tipPercent": 15,
+            "bill": 100,
+            "splitting": true
+          }
+        },
+        {
+          "screen": "calculator",
+          "message": null,
+          "summary": {
+            "tipCents": 1500,
+            "totalCents": 11500,
+            "perPersonCents": 230,
+            "people": 50,
+            "tipPercent": 15,
+            "bill": 100,
+            "splitting": true
+          }
+        }
+      ]
+    }
+  }
+}

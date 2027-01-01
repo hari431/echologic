@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "app": "tip-calculator",
+  "sourceRepository": "https://github.com/Hasalawa/tip-calculator",
+  "sourceCommit": "9a7a9f3618e31eb8c490ab225c5c616e571fab5d",
+  "note": "Scenarios authored from the visible workflow before any extraction. Recording scenarios are the only ones recorded into video; held-out and boundary scenarios are never sent to Gemini.",
+  "tiers": {
+    "recording": [
+      {
+        "id": "tp-rec-01",
+        "title": "Bill 100 with the 15% preset",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "100"
+          },
+          {
+            "action": "clickPreset",
+            "value": "15"
+          }
+        ]
+      },
+      {
+        "id": "tp-rec-02",
+        "title": "Bill 80, custom 20% tip, split three ways",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "80"
+          },
+          {
+            "action": "setTip",
+            "value": "20"
+          },
+          {
+            "action": "clickSplit"
+          },
+          {
+            "action": "clickPeoplePlus"
+          }
+        ]
+      },
+      {
+        "id": "tp-rec-03",
+        "title": "Bill 50, 10% preset, split four ways",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "50"
+          },
+          {
+            "action": "clickPreset",
+            "value": "10"
+          },
+          {
+            "action": "clickSplit"
+          },
+          {
+            "action": "clickPeoplePlus"
+          },
+          {
+            "action": "clickPeoplePlus"
+          }
+        ]
+      }
+    ],
+    "heldout": [
+      {
+        "id": "tp-held-01",
+        "title": "Bill 120 with the 18% preset",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "120"
+          },
+          {
+            "action": "clickPreset",
+            "value": "18"
+          }
+        ]
+      },
+      {
+        "id": "tp-held-02",
+        "title": "Bill 65, custom 20%, split five ways",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "65"
+          },
+          {
+            "action": "setTip",
+            "value": "20"
+          },
+          {
+            "action": "clickSplit"
+          },
+          {
+            "action": "clickPeoplePlus"
+          },
+          {
+            "action": "clickPeoplePlus"
+          },
+          {
+            "action": "clickPeoplePlus"
+          }
+        ]
+      },
+      {
+        "id": "tp-held-03",
+        "title": "Bill 200 with 25% preset split four ways",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "200"
+          },
+          {
+            "action": "clickPreset",
+            "value": "25"
+          },
+          {
+            "action": "clickSplit"
+          },
+          {
+            "action": "clickPeoplePlus"
+          },
+          {
+            "action": "clickPeoplePlus"
+          }
+        ]
+      },
+      {
+        "id": "tp-held-04",
+        "title": "Bill 40 with 15% then changed to 12.5%",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "40"
+          },
+          {
+            "action": "clickPreset",
+            "value": "15"
+          },
+          {
+            "action": "setTip",
+            "value": "12.5"
+          }
+        ]
+      }
+    ],
+    "boundary": [
+      {
+        "id": "tp-bound-01",
+        "title": "Minimum bill 0.01 at 10%",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "0.01"
+          },
+          {
+            "action": "clickPreset",
+            "value": "10"
+          }
+        ]
+      },
+      {
+        "id": "tp-bound-02",
+        "title": "Large bill 999.99 with 25% preset and rounding",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "999.99"
+          },
+          {
+            "action": "clickPreset",
+            "value": "25"
+          }
+        ]
+      },
+      {
+        "id": "tp-bound-03",
+        "title": "Split clamped at the maximum of 50 people",
+        "steps": [
+          {
+            "action": "setBill",
+            "value": "100"
+          },
+          {
+            "action": "clickSplit"
+          },
+          {
+            "action": "setPeople",
+            "value": "50"
+          }
+        ]
+      }
+    ]
+  }
+}

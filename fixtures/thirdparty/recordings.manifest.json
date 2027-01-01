@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "app": "tip-calculator",
+  "verification": {
+    "dwellMs": 900,
+    "minDwellMs": 800,
+    "method": "Frames at recorded action timestamps must be non-blank with text-like edge density and change between actions; dwell >= minimum."
+  },
+  "note": "Only the webm file and neutral label are sent to Gemini. Scenario ids and action marks stay local.",
+  "recordings": [
+    {
+      "recordingId": "application-c_recording_01",
+      "neutralLabel": "application-c-1",
+      "file": "recordings-local/application-c_recording_01.webm",
+      "mimeType": "video/webm",
+      "bytes": 385718,
+      "sha256": "9588457be81a53fcd2b946f697ea278e5ea45608c8db9d109505b58da9bfe42b",
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "actionMarks": [
+        {
+          "action": "setBill",
+          "atMs": 3661
+        },
+        {
+          "action": "clickPreset",
+          "atMs": 4611
+        }
+      ],
+      "scenarioId": "tp-rec-01",
+      "app": "tip-calculator",
+      "durationMs": 6120,
+      "width": 1280,
+      "height": 900,
+      "readability": {
+        "actionFrames": [
+          {
+            "atMs": 3661,
+            "meanLuma": 223.27,
+            "stdLuma": 45.03,
+            "edgeDensity": 4.073
+          },
+          {
+            "atMs": 4611,
+            "meanLuma": 223.27,
+            "stdLuma": 45.02,
+            "edgeDensity": 4.073
+          }
+        ],
+        "frameDiffs": [
+          0.415,
+          0.016
+        ],
+        "minDwellMs": 950,
+        "readable": true
+      }
+    },
+    {
+      "recordingId": "application-c_recording_02",
+      "neutralLabel": "application-c-2",
+      "file": "recordings-local/application-c_recording_02.webm",
+      "mimeType": "video/webm",
+      "bytes": 548762,
+      "sha256": "b43f6a7216ad27160c569b172b0ebc5ede72a28743a1733415ceb5efa51038da",
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "actionMarks": [
+        {
+          "action": "setBill",
+          "atMs": 3808
+        },
+        {
+          "action": "setTip",
+          "atMs": 4750
+        },
+        {
+          "action": "clickSplit",
+          "atMs": 5699
+        },
+        {
+          "action": "clickPeoplePlus",
+          "atMs": 6636
+        }
+      ],
+      "scenarioId": "tp-rec-02",
+      "app": "tip-calculator",
+      "durationMs": 7200,
+      "width": 1280,
+      "height": 900,
+      "readability": {
+        "actionFrames": [
+          {
+            "atMs": 3808,
+            "meanLuma": 223.27,
+            "stdLuma": 45.01,
+            "edgeDensity": 4.039
+          },
+          {
+            "atMs": 4750,
+            "meanLuma": 221.77,
+            "stdLuma": 46.92,
+            "edgeDensity": 4.485
+          },
+          {
+            "atMs": 5699,
+            "meanLuma": 221.77,
+            "stdLuma": 46.93,
+            "edgeDensity": 4.486
+          },
+          {
+            "atMs": 6636,
+            "meanLuma": 221.77,
+            "stdLuma": 46.93,
+            "edgeDensity": 4.488
+          }
+        ],
+        "frameDiffs": [
+          1.001,
+          11.528,
+          0.1,
+          0.018
+        ],
+        "minDwellMs": 937,
+        "readable": true
+      }
+    },
+    {
+      "recordingId": "application-c_recording_03",
+      "neutralLabel": "application-c-3",
+      "file": "recordings-local/application-c_recording_03.webm",
+      "mimeType": "video/webm",
+      "bytes": 581567,
+      "sha256": "2880a10366d7bfbb4bf1123d8a7a706c5880a1bc4817f4d09a408184d1ffa00a",
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "actionMarks": [
+        {
+          "action": "setBill",
+          "atMs": 3931
+        },
+        {
+          "action": "clickPreset",
+          "atMs": 4866
+        },
+        {
+          "action": "clickSplit",
+          "atMs": 5802
+        },
+        {
+          "action": "clickPeoplePlus",
+          "atMs": 6740
+        },
+        {
+          "action": "clickPeoplePlus",
+          "atMs": 7658
+        }
+      ],
+      "scenarioId": "tp-rec-03",
+      "app": "tip-calculator",
+      "durationMs": 8920,
+      "width": 1280,
+      "height": 900,
+      "readability": {
+        "actionFrames": [
+          {
+            "atMs": 3931,
+            "meanLuma": 223.26,
+            "stdLuma": 45.07,
+            "edgeDensity": 4.013
+          },
+          {
+            "atMs": 4866,
+            "meanLuma": 221.74,
+            "stdLuma": 47.02,
+            "edgeDensity": 4.45
+          },
+          {
+            "atMs": 5802,
+            "meanLuma": 221.75,
+            "stdLuma": 47.02,
+            "edgeDensity": 4.468
+          },
+          {
+            "atMs": 6740,
+            "meanLuma": 221.73,
+            "stdLuma": 47.05,
+            "edgeDensity": 4.451
+          },
+          {
+            "atMs": 7658,
+            "meanLuma": 221.73,
+            "stdLuma": 47.05,
+            "edgeDensity": 4.451
+          }
+        ],
+        "frameDiffs": [
+          1.05,
+          11.527,
+          0.137,
+          0.068,
+          0.017
+        ],
+        "minDwellMs": 918,
+        "readable": true
+      }
+    }
+  ]
+}

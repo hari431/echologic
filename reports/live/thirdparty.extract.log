@@ -1,0 +1,34 @@
+status: extraction-failed
+code: GEMINI_INVALID_REQUEST
+message: {"error":{"code":400,"message":"The specified schema produces a constraint that has too many states for serving. Typical causes of this error are schemas with lots of text (for example, very long property or enum names), schemas with long array length limits (especially when nested), or schemas using complex value matchers (for example, integers or numbers with minimum/maximum bounds or strings with complex formats like date-time)","status":"INVALID_ARGUMENT"}}
+request: fea66e74-9562-4d3f-bedc-6662b1f1d747
+attempts: 1, repaired: false
+budget: 8/8 used (0 remaining)
+usage:
+  extract attempt=0 ok=false latencyMs=74510 tokens=? error=GEMINI_INVALID_REQUEST
+{
+  "status": "extraction-failed",
+  "requestId": "fea66e74-9562-4d3f-bedc-6662b1f1d747",
+  "diagnostics": [],
+  "attempts": 1,
+  "usage": [
+    {
+      "requestId": "fea66e74-9562-4d3f-bedc-6662b1f1d747",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T12:48:21.084Z",
+      "latencyMs": 74510,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_INVALID_REQUEST",
+      "httpStatus": 400
+    }
+  ],
+  "budget": {
+    "limit": 8,
+    "used": 8,
+    "remaining": 0
+  },
+  "code": "GEMINI_INVALID_REQUEST",
+  "message": "{\"error\":{\"code\":400,\"message\":\"The specified schema produces a constraint that has too many states for serving. Typical causes of this error are schemas with lots of text (for example, very long property or enum names), schemas with long array length limits (especially when nested), or schemas using complex value matchers (for example, integers or numbers with minimum/maximum bounds or strings with complex formats like date-time)\",\"status\":\"INVALID_ARGUMENT\"}}"
+}

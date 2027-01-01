@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { EXTRACTION_LIMITS } from "../extract/limits.js";
 import { ExtractionService } from "../server/extract-service.js";
 
@@ -54,7 +54,7 @@ function recordingsFromManifest(manifestPath: string, app: string): RecordingInp
   const selected = parsed.recordings.filter((recording) => recording.app === app);
   if (selected.length === 0) throw new ExtractCliError(`manifest has no recordings for app "${app}"`);
   return selected.map((recording) => ({
-    file: resolve(dirname(resolve(manifestPath)), "..", recording.file),
+    file: resolve(process.cwd(), recording.file),
     recordingId: recording.recordingId,
     durationMs: recording.durationMs,
   }));

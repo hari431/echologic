@@ -171,17 +171,33 @@ export function wrapAndValidate(
     return { ok: false, diagnostics: [{ path: "(root)", message: "model response must be a JSON object" }], raw: body };
   }
   const record = body as Record<string, unknown>;
+  const normalizedNotes: Array<{ path: string; message: string; code?: string }> = [];
+  const normalized = { ...record };
+  for (const key of ["variables", "derived"]) {
+    const entries = record[key];
+    if (Array.isArray(entries)) {
+      normalized[key] = entries.map((entry, index) => {
+        if (typeof entry === "object" && entry !== null && !Array.isArray(entry) && "id" in (entry as Record<string, unknown>)) {
+          const copy = { ...(entry as Record<string, unknown>) };
+          delete copy["id"];
+          normalizedNotes.push({ path: `${key}[${index}].id`, message: "dropped a non-contract id returned by the model", code: "EXTRACTION_NORMALIZED" });
+          return copy;
+        }
+        return entry;
+      });
+    }
+  }
   const wrapped = {
     schemaVersion: 1,
     source: { neutralLabel: context.neutralLabel, modelId: context.modelId, recordings: context.recordings },
-    initialScreen: record["initialScreen"],
-    screens: record["screens"],
-    actions: record["actions"],
-    variables: record["variables"],
-    derived: record["derived"],
-    transitions: record["transitions"],
-    unsupported: record["unsupported"],
-    branchHypotheses: record["branchHypotheses"],
+    initialScreen: normalized["initialScreen"],
+    screens: normalized["screens"],
+    actions: normalized["actions"],
+    variables: normalized["variables"],
+    derived: normalized["derived"],
+    transitions: normalized["transitions"],
+    unsupported: normalized["unsupported"],
+    branchHypotheses: normalized["branchHypotheses"],
     meta: {
       extractedAt: context.extractedAt.toISOString(),
       geminiModel: context.model,
@@ -215,7 +231,10 @@ export function wrapAndValidate(
     model: zod.data,
     compiled: compiledResult.compiled,
     digest: compiledResult.digest,
-    diagnostics: compiledResult.diagnostics,
+    diagnostics: [
+      ...normalizedNotes.map((note) => ({ severity: "warning" as const, code: note.code ?? "EXTRACTION_NORMALIZED", message: note.message, path: note.path })),
+      ...compiledResult.diagnostics,
+    ],
   };
 }
 
