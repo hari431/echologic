@@ -6,7 +6,8 @@ export type GeminiGenerateRequest = {
   model: string;
   systemInstruction: string;
   userPrompt: string;
-  file: UploadedGeminiFile;
+  /** One or more uploaded recordings, in evidence order. */
+  files: readonly UploadedGeminiFile[];
   jsonSchema: unknown;
   timeoutMs: number;
 };
@@ -68,17 +69,23 @@ export function classifyTransportError(error: unknown): ClassifiedTransportError
   return { kind: "other", retryable: false, code: "GEMINI_ERROR", ...(httpStatus === undefined ? {} : { httpStatus }), message };
 }
 
+type GeminiSdkModule = typeof import("@google/genai");
+
 /**
  * Creates the real Gemini transport backed by the official `@google/genai` SDK.
  *
  * The SDK's own automatic retry loop is disabled so every request is counted against the
  * pipeline's generation budget and our bounded retry policy is the only retry.
  */
-export function createGeminiTransport(apiKey: string): GeminiTransport {
+export function createGeminiTransport(
+  apiKey: string,
+  deps: { importSdk?: () => Promise<GeminiSdkModule> } = {},
+): GeminiTransport {
   if (apiKey.trim() === "") throw new Error("GEMINI_API_KEY is empty");
   let clientPromise: Promise<import("@google/genai").GoogleGenAI> | null = null;
+  const importSdk = deps.importSdk ?? ((): Promise<GeminiSdkModule> => import("@google/genai"));
   const client = async (): Promise<import("@google/genai").GoogleGenAI> => {
-    clientPromise ??= import("@google/genai").then(
+    clientPromise ??= importSdk().then(
       ({ GoogleGenAI }) =>
         new GoogleGenAI({
           apiKey,
@@ -105,15 +112,22 @@ export function createGeminiTransport(apiKey: string): GeminiTransport {
       const ai = await client();
       await ai.files.delete({ name });
     },
-    async generate({ model, systemInstruction, userPrompt, file, jsonSchema, timeoutMs }) {
+    async generate({ model, systemInstruction, userPrompt, files, jsonSchema, timeoutMs }) {
       const ai = await client();
       const schemaEnabled = (process.env["GEMINI_RESPONSE_SCHEMA"] ?? "json-schema") !== "off";
+      if (files.length === 0) throw new Error("at least one uploaded file is required for generation");
       const response = await ai.models.generateContent({
         model,
         contents: [
           {
             role: "user",
-            parts: [{ fileData: { fileUri: file.uri, mimeType: file.mimeType }, videoMetadata: { fps: EXTRACTION_LIMITS.videoFps } }, { text: userPrompt }],
+            parts: [
+              ...files.map((file) => ({
+                fileData: { fileUri: file.uri, mimeType: file.mimeType },
+                videoMetadata: { fps: EXTRACTION_LIMITS.videoFps },
+              })),
+              { text: userPrompt },
+            ],
           },
         ],
         config: {

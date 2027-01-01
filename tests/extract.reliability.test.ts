@@ -9,7 +9,7 @@ import { GenerationBudget } from "../src/extract/limiter.js";
 import { EXTRACTION_RESPONSE_JSON_SCHEMA, GEMINI_EXTRACTION_SCHEMA, measureSchemaComplexity } from "../src/extract/json-schema.js";
 import { extractBehavioralModel, wrapAndValidate } from "../src/extract/pipeline.js";
 import { createMemoryTempStore } from "../src/extract/temp-store.js";
-import type { GeminiTransport, UploadedGeminiFile } from "../src/extract/transport.js";
+import { createGeminiTransport, type GeminiTransport, type UploadedGeminiFile } from "../src/extract/transport.js";
 import { tinyModel } from "./helpers.js";
 
 const RECORDING_ID = "rec-1";
@@ -252,6 +252,90 @@ describe("EL-03-R01 schema simplification", () => {
     const result = await extractBehavioralModel(request(), deps(transport));
     expect(result.status).toBe("ok");
     expect(transport.jsonSchemas[0]).toBe(GEMINI_EXTRACTION_SCHEMA);
+  });
+
+  it("passes every uploaded recording to Gemini in order with the configured sampling rate", async () => {
+    const generateRequests: Array<import("../src/extract/transport.js").GeminiGenerateRequest> = [];
+    const uploaded: UploadedGeminiFile[] = [];
+    const transport: GeminiTransport = {
+      async uploadFile({ mimeType, displayName }) {
+        const index = uploaded.length + 1;
+        const file = { name: `files/${index}`, uri: `https://example.invalid/${index}`, mimeType, state: "ACTIVE" } as UploadedGeminiFile;
+        uploaded.push(file);
+        expect(displayName).toBe(`rec-${index}`);
+        return file;
+      },
+      async getFile(name) {
+        const found = uploaded.find((file) => file.name === name);
+        if (found === undefined) throw new Error(`missing ${name}`);
+        return { ...found, state: "ACTIVE" };
+      },
+      async deleteFile() {},
+      async generate(request) {
+        generateRequests.push(request);
+        return { text: JSON.stringify(geminiBody()), usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } };
+      },
+    };
+    const result = await extractBehavioralModel(
+      {
+        neutralLabel: "multi-recording",
+        recordings: [
+          { recordingId: "rec-1", neutralLabel: "a", bytes: webmBytes(10), declaredMimeType: "video/webm", durationMs: 1000 },
+          { recordingId: "rec-2", neutralLabel: "b", bytes: webmBytes(11), declaredMimeType: "video/webm", durationMs: 1200 },
+          { recordingId: "rec-3", neutralLabel: "c", bytes: webmBytes(12), declaredMimeType: "video/webm", durationMs: 1400 },
+        ],
+      },
+      deps(transport),
+    );
+    expect(result.status).toBe("ok");
+    expect(generateRequests).toHaveLength(1);
+    expect(generateRequests[0]?.files.map((file) => ({ name: file.name, uri: file.uri, mimeType: file.mimeType }))).toEqual([
+      { name: "files/1", uri: "https://example.invalid/1", mimeType: "video/webm" },
+      { name: "files/2", uri: "https://example.invalid/2", mimeType: "video/webm" },
+      { name: "files/3", uri: "https://example.invalid/3", mimeType: "video/webm" },
+    ]);
+    expect(EXTRACTION_LIMITS.videoFps).toBeGreaterThan(0);
+  });
+
+  it("builds the real SDK request with one video part per recording in order", async () => {
+    const captured: Array<Record<string, unknown>> = [];
+    const fakeSdk = {
+      GoogleGenAI: class {
+        files = {
+          upload: async () => ({ name: "files/unused", uri: "https://example.invalid/unused", mimeType: "video/webm", state: "ACTIVE" }),
+          get: async () => ({ name: "files/unused", uri: "https://example.invalid/unused", mimeType: "video/webm", state: "ACTIVE" }),
+          delete: async () => {},
+        };
+        models = {
+          generateContent: async (request: Record<string, unknown>) => {
+            captured.push(request);
+            return { text: "{}", candidates: [{ finishReason: "STOP" }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } };
+          },
+        };
+      },
+    } as unknown as typeof import("@google/genai");
+    const transport = createGeminiTransport("test-key", { importSdk: async () => fakeSdk });
+    await transport.generate({
+      model: EXTRACTION_LIMITS.model,
+      systemInstruction: "system",
+      userPrompt: "user",
+      files: [
+        { name: "files/1", uri: "https://example.invalid/1", mimeType: "video/webm", state: "ACTIVE" },
+        { name: "files/2", uri: "https://example.invalid/2", mimeType: "video/mp4", state: "ACTIVE" },
+      ],
+      jsonSchema: GEMINI_EXTRACTION_SCHEMA,
+      timeoutMs: 1000,
+    });
+    expect(captured).toHaveLength(1);
+    const request = captured[0] as { contents: Array<{ role: string; parts: Array<Record<string, unknown>> }>; config: Record<string, unknown> };
+    expect(request.contents[0]?.role).toBe("user");
+    expect(request.contents[0]?.parts).toEqual([
+      { fileData: { fileUri: "https://example.invalid/1", mimeType: "video/webm" }, videoMetadata: { fps: EXTRACTION_LIMITS.videoFps } },
+      { fileData: { fileUri: "https://example.invalid/2", mimeType: "video/mp4" }, videoMetadata: { fps: EXTRACTION_LIMITS.videoFps } },
+      { text: "user" },
+    ]);
+    expect(request.config["responseMimeType"]).toBe("application/json");
+    expect(request.config["temperature"]).toBe(0);
   });
 });
 

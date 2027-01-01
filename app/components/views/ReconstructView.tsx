@@ -72,7 +72,7 @@ export function ReconstructView({
         <Card accent="violet">
           <SectionHead title="Record or upload a recording" subtitle="One live Gemini extraction per authorized upload." />
           <p className="note">
-            One or more authorized recordings (webm or mp4, up to 6 files, 100 MB each) of the same small application.
+            One or more authorized recordings (webm or mp4, up to 8 files, 100 MB each) of the same small application.
             Only the videos and the neutral label are sent to Gemini. Cached output is never returned.
           </p>
           {keyMissing && (
@@ -103,7 +103,7 @@ export function ReconstructView({
             </div>
             <div className="row">
               <label className="field" htmlFor="files">
-                Recordings (webm or mp4, up to 6 files, 100 MB each)
+                Recordings (webm or mp4, up to 8 files, 100 MB each)
               </label>
               <input
                 id="files"
@@ -111,7 +111,7 @@ export function ReconstructView({
                 type="file"
                 accept="video/webm,video/mp4"
                 multiple
-                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 6))}
+                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 8))}
               />
               {files.length > 0 && (
                 <p className="note">

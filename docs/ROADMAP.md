@@ -342,3 +342,9 @@ language and simulator; EL-04 owns model-level validation, linking, diagnostics 
 digest, so the two milestones no longer overlap. EL-06 drives mutated live app copies, so
 mutation evidence reflects observable application behaviour. EL-07 adds an application the team
 did not author, closing the synthetic-only gap. EL-08 turns the core into the demo; EL-09 submits.
+
+## EL-AUDIT-R01 — Multi-Recording Evidence Integrity
+- Fixed multi-recording Gemini transport (all uploaded recordings attached in order, same for repair); fail-closed on missing uploads; cleanup preserved.
+- Default prompt v4 is domain-neutral (no fixed tax coefficients/demo assumptions); recording limit reconciled (8).
+- Added offline SDK payload/order/cleanup regressions; annotated affected historical extraction provenance. No Gemini requests, no paid services, no deployment.
+

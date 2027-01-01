@@ -9,7 +9,7 @@ export const EXTRACTION_LIMITS = {
    * provenance. No other provider is ever used.
    */
   model: process.env["GEMINI_MODEL"]?.trim() || "gemini-3.8-flash",
-  promptVersion: "el03-extract-v3",
+  promptVersion: "el03-extract-v4",
   /**
    * Frames per second requested from Gemini's video sampler. The default API rate is 1 fps,
    * which can fall between 900 ms action steps; 2 fps gives at least one frame per recorded
@@ -48,6 +48,8 @@ export const EXTRACTION_LIMITS = {
   perClientRequestsPerMinute: 3,
   perClientRequestsPerDay: 10,
   maxPromptCharacters: 12_000,
+  /** Maximum recordings accepted by one extraction request (UI/API/transport/schema must agree). */
+  maxRecordings: 8,
 } as const;
 
 export type AllowedVideoMime = "video/webm" | "video/mp4";

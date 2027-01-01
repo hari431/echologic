@@ -30,7 +30,7 @@ const status: BudgetResponse = {
   usage: [],
   geminiKeyConfigured: false,
   model: "gemini-3.8-flash",
-  promptVersion: "el03-extract-v3",
+  promptVersion: "el03-extract-v4",
 };
 
 function html(element: ReactElement): string {

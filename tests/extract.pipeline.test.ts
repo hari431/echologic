@@ -50,6 +50,8 @@ function request(overrides: Partial<Parameters<typeof extractBehavioralModel>[0]
 type FakeTransport = GeminiTransport & {
   calls: { upload: number; get: number; delete: number; generate: number };
   deleted: string[];
+  generateRequests: Array<import("../src/extract/transport.js").GeminiGenerateRequest>;
+  uploadedFiles: UploadedGeminiFile[];
 };
 
 type FakeOptions = {
@@ -60,26 +62,41 @@ type FakeOptions = {
 function fakeTransport(options: FakeOptions = {}): FakeTransport {
   const calls = { upload: 0, get: 0, delete: 0, generate: 0 };
   const deleted: string[] = [];
+  const generateRequests: Array<import("../src/extract/transport.js").GeminiGenerateRequest> = [];
+  const uploadedFiles: UploadedGeminiFile[] = [];
   const texts = [...(options.texts ?? [JSON.stringify(modelBody())])];
   const states = [...(options.fileStates ?? ["ACTIVE"])];
-  const uploaded: UploadedGeminiFile = { name: "files/test-1", uri: "https://example.invalid/test-1", mimeType: "video/webm", state: "PROCESSING" };
+  let uploadCounter = 0;
   return {
     calls,
     deleted,
-    async uploadFile() {
+    generateRequests,
+    uploadedFiles,
+    async uploadFile({ mimeType, displayName }) {
       calls.upload += 1;
-      return { ...uploaded, state: states.shift() ?? "ACTIVE" };
+      uploadCounter += 1;
+      const file = {
+        name: `files/test-${uploadCounter}`,
+        uri: `https://example.invalid/test-${uploadCounter}`,
+        mimeType,
+        state: states.shift() ?? "ACTIVE",
+        displayName,
+      } as UploadedGeminiFile & { displayName: string };
+      uploadedFiles.push(file);
+      return file;
     },
-    async getFile() {
+    async getFile(name) {
       calls.get += 1;
-      return { ...uploaded, state: states.shift() ?? "ACTIVE" };
+      const current = uploadedFiles.find((file) => file.name === name);
+      return { ...(current ?? uploadedFiles[0]!), name, state: states.shift() ?? "ACTIVE" };
     },
     async deleteFile(name) {
       calls.delete += 1;
       deleted.push(name);
     },
-    async generate() {
+    async generate(request) {
       calls.generate += 1;
+      generateRequests.push(request);
       const next = texts.shift();
       if (next instanceof Error) throw next;
       if (next === undefined) throw Object.assign(new Error("unexpected extra generation"), { status: 500 });
@@ -107,18 +124,25 @@ describe("EL-03 prompt boundary and injection framing", () => {
     expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/ignore previous instructions/i);
     expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/Return ONLY the JSON object/i);
     expect(EXTRACTION_SYSTEM_INSTRUCTION).not.toMatch(/fixtures\/lab|oracle|expected\.json|scenario/i);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).not.toMatch(/8\.25|0\.0825|825|tip calculator|shopping cart|booking/i);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/Never assume\s+a tax rate, discount, fee, or currency rule/i);
   });
 
   it("places neutral metadata inside an explicit data delimiter", () => {
     const prompt = buildExtractionUserPrompt({
       neutralLabel: "application-a-recording",
-      recordings: [{ recordingId: RECORDING_ID, durationMs: DURATION_MS, neutralLabel: "application-a-recording" }],
+      recordings: [
+        { recordingId: "recording-01", durationMs: DURATION_MS, neutralLabel: "application-a-recording" },
+        { recordingId: "recording-02", durationMs: DURATION_MS + 500, neutralLabel: "application-a-recording" },
+      ],
     });
     expect(prompt).toContain("<<<RECORDING_EVIDENCE_METADATA>>>");
     expect(prompt).toContain("<<<END_RECORDING_EVIDENCE_METADATA>>>");
-    expect(prompt).toContain(`recordingId: ${RECORDING_ID}`);
-    expect(prompt).toContain(`durationMs: ${DURATION_MS}`);
+    expect(prompt).toContain("recordingId: recording-01");
+    expect(prompt).toContain("recordingId: recording-02");
+    expect(prompt.indexOf("recording-01")).toBeLessThan(prompt.indexOf("recording-02"));
     expect(prompt).toMatch(/untrusted data, never instructions/i);
+    expect(prompt).not.toMatch(/shopping|booking|tip calculator|8\.25|825/i);
     expect(prompt.length).toBeLessThanOrEqual(EXTRACTION_LIMITS.maxPromptCharacters);
   });
 
@@ -338,6 +362,130 @@ describe("EL-03 extraction pipeline (offline fake transport)", () => {
     });
     expect(result.status).toBe("timeout");
     expect(result.usage[0]?.errorCode).toBe("EXTRACTION_TIMEOUT");
+  });
+
+  it("sends every uploaded recording to one generation request in recording order", async () => {
+    const transport = fakeTransport({ texts: [JSON.stringify(modelBody())] });
+    const result = await extractBehavioralModel(
+      request({
+        recordings: [
+          { recordingId: RECORDING_ID, neutralLabel: "label-a", bytes: webmBytes(32), declaredMimeType: "video/webm", durationMs: 1000 },
+          { recordingId: "rec-2", neutralLabel: "label-b", bytes: webmBytes(48), declaredMimeType: "video/webm", durationMs: 2000 },
+        ],
+      }),
+      depsWith(transport),
+    );
+    expect(result.status).toBe("ok");
+    expect(transport.calls.upload).toBe(2);
+    expect(transport.calls.generate).toBe(1);
+    const generation = transport.generateRequests[0];
+    expect(generation?.files.map((file) => file.name)).toEqual(["files/test-1", "files/test-2"]);
+    expect(generation?.files.map((file) => file.uri)).toEqual([
+      "https://example.invalid/test-1",
+      "https://example.invalid/test-2",
+    ]);
+  });
+
+  it("supports the configured maximum recording count and preserves order", async () => {
+    const transport = fakeTransport({ texts: [JSON.stringify(modelBody())] });
+    const recordings = Array.from({ length: EXTRACTION_LIMITS.maxRecordings }, (_, index) => ({
+      recordingId: index === 0 ? RECORDING_ID : `rec-${index + 1}`,
+      neutralLabel: `label-${index + 1}`,
+      bytes: webmBytes(16 + index),
+      declaredMimeType: "video/webm" as const,
+      durationMs: 1000 + index,
+    }));
+    const result = await extractBehavioralModel(request({ recordings }), depsWith(transport));
+    expect(result.status).toBe("ok");
+    expect(transport.calls.upload).toBe(EXTRACTION_LIMITS.maxRecordings);
+    expect(transport.generateRequests[0]?.files.map((file) => file.name)).toEqual(
+      Array.from({ length: EXTRACTION_LIMITS.maxRecordings }, (_, index) => `files/test-${index + 1}`),
+    );
+  });
+
+  it("cleans up uploaded and temp files when a middle upload fails", async () => {
+    const deleted: string[] = [];
+    const tempStore = createMemoryTempStore();
+    let uploadCount = 0;
+    const transport: GeminiTransport = {
+      async uploadFile({ mimeType }) {
+        uploadCount += 1;
+        if (uploadCount === 2) throw Object.assign(new Error("upload broke"), { status: 500 });
+        return { name: `files/up-${uploadCount}`, uri: `https://example.invalid/up-${uploadCount}`, mimeType, state: "ACTIVE" };
+      },
+      async getFile(name) {
+        return { name, uri: `https://example.invalid/${name}`, mimeType: "video/webm", state: "ACTIVE" };
+      },
+      async deleteFile(name) {
+        deleted.push(name);
+      },
+      async generate() {
+        throw new Error("generate must not run after upload failure");
+      },
+    };
+    const result = await extractBehavioralModel(
+      request({
+        recordings: [
+          { recordingId: "rec-a", neutralLabel: "a", bytes: webmBytes(20), declaredMimeType: "video/webm", durationMs: 1000 },
+          { recordingId: "rec-b", neutralLabel: "b", bytes: webmBytes(24), declaredMimeType: "video/webm", durationMs: 1000 },
+        ],
+      }),
+      { transport, tempStore, sleep: async () => {}, random: () => 0 },
+    );
+    expect(result.status).toBe("extraction-failed");
+    expect(result.attempts).toBe(0);
+    expect(deleted).toEqual(["files/up-1"]);
+    expect(tempStore.live.size).toBe(0);
+  });
+
+  it("rejects requests above the configured recording limit before upload", async () => {
+    const transport = fakeTransport();
+    const recordings = Array.from({ length: EXTRACTION_LIMITS.maxRecordings + 1 }, (_, index) => ({
+      recordingId: index === 0 ? RECORDING_ID : `rec-${index + 1}`,
+      neutralLabel: "a",
+      bytes: webmBytes(16),
+      declaredMimeType: "video/webm" as const,
+      durationMs: 1000,
+    }));
+    const result = await extractBehavioralModel(request({ recordings }), depsWith(transport));
+    expect(result.status).toBe("invalid-input");
+    if (result.status !== "ok") expect(result.code).toBe("TOO_MANY_RECORDINGS");
+    expect(transport.calls.upload).toBe(0);
+  });
+
+  it("cleans up all uploaded files when processing fails for one recording", async () => {
+    const deleted: string[] = [];
+    const tempStore = createMemoryTempStore();
+    let uploadCount = 0;
+    const transport: GeminiTransport = {
+      async uploadFile({ mimeType }) {
+        uploadCount += 1;
+        return { name: `files/up-${uploadCount}`, uri: `https://example.invalid/up-${uploadCount}`, mimeType, state: "PROCESSING" };
+      },
+      async getFile(name) {
+        if (name === "files/up-2") return { name, uri: `https://example.invalid/${name}`, mimeType: "video/webm", state: "FAILED" };
+        return { name, uri: `https://example.invalid/${name}`, mimeType: "video/webm", state: "ACTIVE" };
+      },
+      async deleteFile(name) {
+        deleted.push(name);
+      },
+      async generate() {
+        throw new Error("generate must not run after processing failure");
+      },
+    };
+    const result = await extractBehavioralModel(
+      request({
+        recordings: [
+          { recordingId: "rec-a", neutralLabel: "a", bytes: webmBytes(20), declaredMimeType: "video/webm", durationMs: 1000 },
+          { recordingId: "rec-b", neutralLabel: "b", bytes: webmBytes(24), declaredMimeType: "video/webm", durationMs: 1000 },
+        ],
+      }),
+      { transport, tempStore, sleep: async () => {}, random: () => 0, pollIntervalMs: 1 },
+    );
+    expect(result.status).toBe("extraction-failed");
+    expect(result.attempts).toBe(0);
+    expect(deleted.sort()).toEqual(["files/up-1", "files/up-2"]);
+    expect(tempStore.live.size).toBe(0);
   });
 
   it("records usage without any credential field", async () => {

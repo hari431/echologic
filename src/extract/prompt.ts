@@ -81,10 +81,11 @@ EXPRESSION DSL (parsed to an AST; never JavaScript)
   * fromCents(c) — integer cents -> amount.
   * roundHalfUp(n, d) — integer half-up division (n >= 0, d > 0).
   * finite(x) — false when x is NaN or infinite.
-- MONEY RULE: model money as integer cents. Convert a visible dollar amount with cents(x), do
-  arithmetic in cents, apply percentages with roundHalfUp(cents * 825, 10000) for 8.25% tax or
-  roundHalfUp(cents * percent, 10000) for basis points, and format with fromCents(...) for
-  display. Do not use round2 for money.
+- MONEY RULE: when money is shown as decimal currency amounts, model it as integer cents.
+  Convert a visible amount with cents(x), do arithmetic in cents, apply any percentage shown in
+  the recording with roundHalfUp(cents * percentBasisPoints, 10000) (derive the rate from visible
+  evidence), and format with fromCents(...) for display. Do not use round2 for money. Never assume
+  a tax rate, discount, fee, or currency rule that is not visible in the recordings.
 - REGEX RULE (safe subset): no lookahead (?=), no lookbehind, no backreferences (\\1), no word
   boundaries (\\b), no lazy quantifiers, no class shorthands inside [...]. Pattern length <= 128
   characters, repeat bounds <= 32. Prefer these validated shapes:
@@ -119,10 +120,12 @@ COMPLETENESS RULES (learned from the E02/EchoLogic extraction comparison)
   therefore reference the new value directly. Do not overwrite the input variable with a no-op
   effect; use effects only when the action also updates some other state. A button that changes
   a value (a preset or toggle) is a click action plus a transition effect.
-- CALCULATIONS: derive every numeric value the interface displays (subtotal, discount, shipping,
-  tax, total, tip, tip amount, per-person amount, fees) from the state variables, using the
-  expression DSL. Include conditional derived values where the display depends on a toggle (for
-  example a per-person amount shown only while splitting). Follow the MONEY RULE and use
+- CALCULATIONS: derive every numeric value the interface displays (for example subtotals,
+  discounts, shipping, taxes, totals, tips, per-person amounts, fees, or other visible computed
+  outputs) from state variables, using the expression DSL. Derive rates, coefficients, and formulas
+  from what the recording visibly shows or states; when a rate is not evidenced, do not guess it—
+  represent the uncertainty in unsupported or a branchHypothesis. Include conditional derived
+  values where the display depends on a visible toggle or mode. Follow the MONEY RULE and use
   roundHalfUp for exact integer conversion; never leave a displayed number unbound or guessed.
 - Include every screen visible in the recordings, including confirmation, empty-cart and error
   states. Use the exact visible heading as the title where possible; otherwise use a neutral id.

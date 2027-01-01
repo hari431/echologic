@@ -110,6 +110,9 @@ function validateRequest(request: ExtractionRequest): ExtractionError | null {
   });
   if (request.neutralLabel.trim() === "") return fail("INVALID_LABEL", "a neutral label is required");
   if (request.recordings.length === 0) return fail("NO_RECORDINGS", "at least one recording is required");
+  if (request.recordings.length > EXTRACTION_LIMITS.maxRecordings) {
+    return fail("TOO_MANY_RECORDINGS", `at most ${EXTRACTION_LIMITS.maxRecordings} recordings per request`);
+  }
   if (request.modelId !== undefined && !/^[A-Za-z][A-Za-z0-9._-]{0,63}$/.test(request.modelId)) {
     return fail("INVALID_MODEL_ID", "modelId must start with a letter and use letters, digits, '.', '_' or '-'");
   }
@@ -325,11 +328,12 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   }
 
   const tempHandles: TempRecordingHandle[] = [];
-  const uploaded: UploadedGeminiFile[] = [];
+  const uploaded: Array<UploadedGeminiFile | null> = Array(request.recordings.length).fill(null);
   let attempts = 0;
 
   const cleanup = async (): Promise<void> => {
     for (const file of uploaded.splice(0)) {
+      if (file === null) continue;
       try {
         await deps.transport.deleteFile(file.name);
       } catch {
@@ -348,6 +352,18 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   const generateCall = async (purpose: "extract" | "repair", userPrompt: string): Promise<GenerationCall> => {
     let retryIndex = 0;
     let capacityRetries = 0;
+    const files = uploaded.filter((file): file is UploadedGeminiFile => file !== null);
+    if (files.length !== request.recordings.length) {
+      return {
+        ok: false,
+        error: {
+          kind: "other",
+          retryable: false,
+          code: "MISSING_UPLOADED_RECORDING",
+          message: "One or more recordings were not uploaded before generation",
+        },
+      };
+    }
     for (;;) {
       let reserved: boolean;
       try {
@@ -380,7 +396,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
             model: EXTRACTION_LIMITS.model,
             systemInstruction: EXTRACTION_SYSTEM_INSTRUCTION,
             userPrompt,
-            file: uploaded[0] as UploadedGeminiFile,
+            files,
             jsonSchema: GEMINI_EXTRACTION_SCHEMA,
             timeoutMs: generateTimeoutMs,
           }),
@@ -453,8 +469,9 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   });
 
   const run = async (): Promise<ExtractionResult> => {
-    // 1. store each recording in an opaque temporary file, then upload with neutral metadata
-    for (const recording of request.recordings) {
+    // 1. store each recording in an opaque temporary file, then upload with neutral metadata.
+    // Uploads stay in request order so Gemini evidence mapping aligns with recording ids/durations.
+    for (const [index, recording] of request.recordings.entries()) {
       const mime = sniffedMime(recording.bytes);
       try {
         const handle = await tempStore.write({
@@ -467,7 +484,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
           deps.transport.uploadFile({ path: handle.path, mimeType: mime, displayName: recording.recordingId }),
           EXTRACTION_LIMITS.uploadTimeoutMs,
         );
-        uploaded.push(file);
+        uploaded[index] = file;
       } catch (error) {
         const classified = classifyTransportError(error);
         return finishError({
@@ -482,12 +499,24 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       }
     }
 
-    // 2. wait for Files API processing to finish
+    // 2. wait for Files API processing to finish for every uploaded recording
     const pollDeadline = Date.now() + processingTimeoutMs;
-    for (const file of uploaded) {
-      let current = file;
+    for (let index = 0; index < uploaded.length; index += 1) {
+      let current = uploaded[index];
+      if (current === null || current === undefined) {
+        return finishError({
+          status: "extraction-failed",
+          requestId,
+          code: "MISSING_UPLOADED_RECORDING",
+          message: "One or more recordings were not uploaded before generation",
+          diagnostics: [],
+          attempts,
+          usage: usage.entries(),
+        });
+      }
       while (current.state !== "ACTIVE") {
-        if (current.state === "FAILED") {
+        const active: UploadedGeminiFile = current;
+        if (active.state === "FAILED") {
           return finishError({
             status: "extraction-failed",
             requestId,
@@ -511,9 +540,9 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
         }
         await sleep(pollIntervalMs);
         try {
-          current = await deps.transport.getFile(current.name);
-          const index = uploaded.indexOf(file);
-          if (index >= 0) uploaded[index] = current;
+          const next = await deps.transport.getFile(active.name);
+          current = next;
+          uploaded[index] = next;
         } catch (error) {
           const classified = classifyTransportError(error);
           return finishError({
@@ -558,6 +587,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     try {
       repairBudgetAvailable = budget.remaining() > 0;
     } catch {
+      // Budget unreadable: skip the repair pass rather than risking an unaccounted Gemini call.
       repairBudgetAvailable = false;
     }
     if (!outcome.ok && maxRepairs > 0 && repairBudgetAvailable) {

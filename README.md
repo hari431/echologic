@@ -173,3 +173,9 @@ runtime: the live app calls it on every upload → extraction request, and only 
 execution is AI-independent; a cached example never substitutes for the live call. Gemini is the
 sole AI inference API in the product. Rules, eligibility and the submission checklist are recorded
 in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).
+
+## EL-AUDIT-R01
+- Fixed Gemini extraction transport to attach every uploaded recording (ordered video parts + per-part fps) for extract/repair calls; added offline SDK payload regressions.
+- Removed demo-specific tax coefficients from the default extraction prompt (v4) and reconciled recording-count limits across schema/API/UI/transport.
+- Preserved historical artifacts and annotated affected multi-recording provenance in docs/EL-AUDIT-R01.md (no Gemini calls, no paid services).
+
