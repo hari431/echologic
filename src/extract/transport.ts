@@ -113,7 +113,7 @@ export function createGeminiTransport(apiKey: string): GeminiTransport {
         contents: [
           {
             role: "user",
-            parts: [{ fileData: { fileUri: file.uri, mimeType: file.mimeType } }, { text: userPrompt }],
+            parts: [{ fileData: { fileUri: file.uri, mimeType: file.mimeType }, videoMetadata: { fps: EXTRACTION_LIMITS.videoFps } }, { text: userPrompt }],
           },
         ],
         config: {

@@ -4,7 +4,9 @@
 calculator); shopping and booking did not produce a valid model. Actual ledger usage is 13
 generation records (8 prior + 5 during this run), one over the authorized four-request allocation
 because the Next.js server and CLI held separate in-process budgets. No further Gemini requests
-were made after the allocation was exhausted.**
+were made after the allocation was exhausted.** EL-03-R03 subsequently fixed the cross-process
+budget defect and recovered the preserved shopping response offline; see
+[EL-03-R03-BUDGET-QUALITY.md](EL-03-R03-BUDGET-QUALITY.md).
 
 Repository: `C:\Muni\echologic` · branch `main` · baseline `08fb8e7` (EL-OPS-01).
 

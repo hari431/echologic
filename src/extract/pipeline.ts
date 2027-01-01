@@ -6,7 +6,7 @@ import { adaptGeminiModelResponse, type NormalizationNote } from "./adapter.js";
 import type { ExtractionDiagnosticsStore } from "./diagnostics-store.js";
 import { GEMINI_EXTRACTION_SCHEMA } from "./json-schema.js";
 import { EXTRACTION_LIMITS, extensionForMime, sniffVideoMime, type AllowedVideoMime } from "./limits.js";
-import { GenerationBudget, Semaphore, retryDelayMs } from "./limiter.js";
+import { GenerationBudget, Semaphore, retryDelayMs, type BudgetReservation } from "./limiter.js";
 import { EXTRACTION_SYSTEM_INSTRUCTION, buildExtractionUserPrompt, PROMPT_VERSION } from "./prompt.js";
 import { createFsTempStore, type TempRecordingHandle, type TempRecordingStore } from "./temp-store.js";
 import { classifyTransportError, type ClassifiedTransportError, type GeminiTransport, type UploadedGeminiFile } from "./transport.js";
@@ -28,7 +28,7 @@ export type ExtractionRequest = {
 
 export type ExtractionDeps = {
   transport: GeminiTransport;
-  budget?: GenerationBudget;
+  budget?: BudgetReservation;
   concurrency?: Semaphore;
   tempStore?: TempRecordingStore;
   usage?: UsageRecorder;
@@ -174,6 +174,7 @@ export function wrapAndValidate(
     recordings: Array<{ recordingId: string; durationMs: number }>;
     extractedAt: Date;
     model: string;
+    promptVersion?: string;
   },
 ): WrappedOutcome {
   const adapted = adaptGeminiModelResponse(body);
@@ -197,7 +198,7 @@ export function wrapAndValidate(
     meta: {
       extractedAt: context.extractedAt.toISOString(),
       geminiModel: context.model,
-      promptVersion: PROMPT_VERSION,
+      promptVersion: context.promptVersion ?? PROMPT_VERSION,
     },
   };
   const zod = behavioralModelSchema.safeParse(wrapped);
@@ -294,7 +295,21 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     };
   }
 
-  if (budget.remaining() <= 0) {
+  let initialRemaining: number;
+  try {
+    initialRemaining = budget.remaining();
+  } catch (error) {
+    return {
+      status: "extraction-failed",
+      requestId,
+      code: "BUDGET_STATE_UNVERIFIABLE",
+      message: `Generation budget state could not be verified; no request was made: ${error instanceof Error ? error.message : String(error)}`,
+      diagnostics: [],
+      attempts: 0,
+      usage: usage.entries(),
+    };
+  }
+  if (initialRemaining <= 0) {
     return {
       status: "budget-exhausted",
       requestId,
@@ -331,7 +346,22 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     let retryIndex = 0;
     let capacityRetries = 0;
     for (;;) {
-      if (!budget.tryReserve()) {
+      let reserved: boolean;
+      try {
+        reserved = await budget.tryReserve();
+      } catch (error) {
+        return {
+          ok: false,
+          budgetExhausted: false,
+          error: {
+            kind: "other",
+            retryable: false,
+            code: "BUDGET_STATE_UNVERIFIABLE",
+            message: `Generation budget state could not be verified; no request was made: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        };
+      }
+      if (!reserved) {
         return {
           ok: false,
           budgetExhausted: true,
@@ -521,7 +551,13 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     let repaired = false;
 
     // 4. one schema repair pass when validation failed and budget allows
-    if (!outcome.ok && budget.remaining() > 0) {
+    let repairBudgetAvailable = false;
+    try {
+      repairBudgetAvailable = budget.remaining() > 0;
+    } catch {
+      repairBudgetAvailable = false;
+    }
+    if (!outcome.ok && repairBudgetAvailable) {
       repaired = true;
       const repair = await generateCall("repair", `${userPrompt}\n\n${buildRepairPrompt(first.text, outcome.diagnostics)}`);
       if (!repair.ok) return failureFromGeneration(repair, finishError);

@@ -159,7 +159,7 @@ tests), typecheck, build and `npm run lab:verify` pass. EL-03 has not been start
 - **Demo contribution:** the lab shows two apps and their ground truth with zero mismatches.
 
 ### EL-03 — Gemini extraction pipeline (live runtime call)
-**Status: PARTIAL (2027-01-01).** EL-03-R02 produced one valid compiled Gemini-extracted model (third-party tip calculator) using the simplified schema; shopping and booking did not validate (503 capacity errors; shopping also had a malformed guard, and its repair hit 503). Actual ledger 13 records (5 additional during EL-03-R02; one over the four-request allocation due to separate server/CLI in-process budgets). Recording harness (11/11 verified), Next.js app, server-side
+**Status: PARTIAL (2027-01-01).** EL-03-R02 produced one valid compiled Gemini-extracted model (third-party tip calculator) using the simplified schema; shopping and booking did not validate (503 capacity errors; shopping also had a malformed guard, and its repair hit 503). EL-03-R03 fixed cross-process budget enforcement, recovered the shopping response offline via a general escape-normalization rule, added prompt v3 + 2 fps sampling, and corrected benchmark audit; zero generation requests were made. Actual ledger 13 records (5 additional during EL-03-R02; one over the four-request allocation before the fix). Recording harness (11/11 verified), Next.js app, server-side
 `@google/genai` pipeline, upload caps, budgets, one repair pass, bounded retries and cleanup are
 implemented. The live path ran with a configured `GEMINI_API_KEY` and consumed the full 8/8
 assignment generation budget (five 503 capacity failures, one technically successful 200 whose
@@ -202,7 +202,7 @@ expression parsing belongs to EL-01).
 - **Demo contribution:** compile diagnostics panel showing why something is unsupported.
 
 ### EL-05 — Independent verification harness and conformance ledger
-**Status: PARTIAL — harness implemented, offline-validated and exercised with synthetic reference models and the actual extracted tip-calculator model (2027-01-01).** Actual model conformance: recording 3/8, held-out 4/11, unseen 0 scenarios, boundary 3/6; ledger confirmed 1 / refuted 0 / unexplored 1 / unsupported 0. No valid shopping/booking Gemini models exist for demo-app conformance. `src/verify`, deterministic
+**Status: PARTIAL — harness implemented, offline-validated and exercised with synthetic reference models and the actual extracted tip-calculator model (2027-01-01).** Corrected step accuracy (all authored steps): tip 10/34 (29.4%); recovered shopping 9/185 (4.9%). EL-03-R03 audit explicitly reports not-compared, unresolved and unmodelled steps; frozen oracle answers unchanged. Ledger confirmed 1 / refuted 0 / unexplored 1 / unsupported 0 for tip. No valid booking Gemini model exists. `src/verify`, deterministic
 alignment profile (`fixtures/verify/alignment.json`), tier-separated metrics, ledger,
 confirmed/refuted scoring and reproducible report digests; 8 tests. Full conformance numbers wait
 for an extracted model because EL-03 live extraction is blocked.
@@ -218,7 +218,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** one screen that shows generalization, not just replay.
 
 ### EL-06 — Live-application mutation testing and benchmarks
-**Status: complete infrastructure (2027-01-01) — 16/16 demo mutants detected using synthetic reference models (not Gemini accuracy).** New third-party tip mutation suite run with the actual Gemini-extracted model: 3/6 detected, 0 missed, 3 inconclusive (50%), below the 80% target.
+**Status: complete infrastructure (2027-01-01) — 16/16 demo mutants detected using synthetic reference models (not Gemini accuracy).** Actual-model mutation results: tip 3/6 detected (50%), recovered shopping 0/8 detected (8 inconclusive), both below the 80% target with inconclusives included. EL-03-R03 audit records mutation denominators explicitly.
 **Goal:** the model is tested for sensitivity to one-line changes in the running application.
 
 - Each mutant is a one-line change applied to a **copy of the live demo application** that is

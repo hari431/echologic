@@ -1,0 +1,635 @@
+{
+  "initial": "screen_cart",
+  "screens": [
+    {
+      "id": "screen_cart",
+      "title": "Your cart",
+      "kind": "form",
+      "elements": [
+        {
+          "id": "el_lamp_qty",
+          "label": "Aster Desk Lamp",
+          "kind": "number",
+          "variable": "qty_lamp"
+        },
+        {
+          "id": "el_mug_qty",
+          "label": "Kiln Ceramic Mug",
+          "kind": "number",
+          "variable": "qty_mug"
+        },
+        {
+          "id": "el_apron_qty",
+          "label": "Field Linen Apron",
+          "kind": "number",
+          "variable": "qty_apron"
+        },
+        {
+          "id": "el_clock_qty",
+          "label": "Oak Wall Clock",
+          "kind": "number",
+          "variable": "qty_clock"
+        },
+        {
+          "id": "el_tray_qty",
+          "label": "Walnut Serving Tray",
+          "kind": "number",
+          "variable": "qty_tray"
+        },
+        {
+          "id": "el_planter_qty",
+          "label": "Glazed Planter",
+          "kind": "number",
+          "variable": "qty_planter"
+        },
+        {
+          "id": "el_coupon_input",
+          "label": "Coupon",
+          "kind": "text",
+          "variable": "coupon_input"
+        },
+        {
+          "id": "el_coupon_apply",
+          "label": "Apply",
+          "kind": "button"
+        },
+        {
+          "id": "el_coupon_remove",
+          "label": "Remove",
+          "kind": "button"
+        },
+        {
+          "id": "el_delivery_method",
+          "label": "Delivery",
+          "kind": "select",
+          "variable": "delivery_method"
+        },
+        {
+          "id": "el_full_name",
+          "label": "Full name",
+          "kind": "text",
+          "variable": "full_name"
+        },
+        {
+          "id": "el_email",
+          "label": "Email address",
+          "kind": "text",
+          "variable": "email"
+        },
+        {
+          "id": "el_postcode",
+          "label": "Delivery postcode",
+          "kind": "text",
+          "variable": "postcode"
+        },
+        {
+          "id": "el_accept_terms",
+          "label": "I have read and accept the returns policy.",
+          "kind": "text",
+          "variable": "accept_terms"
+        },
+        {
+          "id": "el_order_total",
+          "label": "Order total",
+          "kind": "readonly"
+        },
+        {
+          "id": "el_place_order",
+          "label": "Place order",
+          "kind": "button"
+        }
+      ]
+    },
+    {
+      "id": "screen_confirmed",
+      "title": "Order confirmed",
+      "kind": "confirm",
+      "elements": [
+        {
+          "id": "el_confirmed_msg",
+          "label": "Confirmation message",
+          "kind": "message"
+        },
+        {
+          "id": "el_place_another_order",
+          "label": "Place another order",
+          "kind": "button"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_inc_lamp",
+      "screenId": "screen_cart",
+      "kind": "click",
+      "label": "Increase Aster Desk Lamp quantity"
+    },
+    {
+      "id": "act_inc_mug",
+      "screenId": "screen_cart",
+      "kind": "click",
+      "label": "Increase Kiln Ceramic Mug quantity"
+    },
+    {
+      "id": "act_input_coupon",
+      "screenId": "screen_cart",
+      "kind": "input",
+      "label": "Coupon",
+      "variable": "coupon_input",
+      "inputType": "string"
+    },
+    {
+      "id": "act_apply_coupon",
+      "screenId": "screen_cart",
+      "kind": "click",
+      "label": "Apply"
+    },
+    {
+      "id": "act_remove_coupon",
+      "screenId": "screen_cart",
+      "kind": "click",
+      "label": "Remove"
+    },
+    {
+      "id": "act_select_delivery",
+      "screenId": "screen_cart",
+      "kind": "select",
+      "label": "Delivery",
+      "variable": "delivery_method",
+      "inputType": "string"
+    },
+    {
+      "id": "act_input_name",
+      "screenId": "screen_cart",
+      "kind": "input",
+      "label": "Full name",
+      "variable": "full_name",
+      "inputType": "string"
+    },
+    {
+      "id": "act_input_email",
+      "screenId": "screen_cart",
+      "kind": "input",
+      "label": "Email address",
+      "variable": "email",
+      "inputType": "string"
+    },
+    {
+      "id": "act_input_postcode",
+      "screenId": "screen_cart",
+      "kind": "input",
+      "label": "Delivery postcode",
+      "variable": "postcode",
+      "inputType": "string"
+    },
+    {
+      "id": "act_toggle_terms",
+      "screenId": "screen_cart",
+      "kind": "click",
+      "label": "I have read and accept the returns policy."
+    },
+    {
+      "id": "act_place_order",
+      "screenId": "screen_cart",
+      "kind": "click",
+      "label": "Place order"
+    },
+    {
+      "id": "act_reset_order",
+      "screenId": "screen_confirmed",
+      "kind": "click",
+      "label": "Place another order"
+    }
+  ],
+  "vars": [
+    {
+      "name": "qty_lamp",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "qty_mug",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "qty_apron",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "qty_clock",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "qty_tray",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "qty_planter",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 9
+      }
+    },
+    {
+      "name": "coupon_input",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "applied_coupon",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "delivery_method",
+      "type": "string",
+      "initial": "standard",
+      "domain": {
+        "allowed": ["standard", "express", "pickup"]
+      }
+    },
+    {
+      "name": "full_name",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "postcode",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "accept_terms",
+      "type": "boolean",
+      "initial": false
+    }
+  ],
+  "derived": [
+    {
+      "name": "subtotal_cents",
+      "expr": "qty_lamp * 4800 + qty_mug * 1200 + qty_apron * 3500 + qty_clock * 7500 + qty_tray * 5000 + qty_planter * 4200"
+    },
+    {
+      "name": "items_count",
+      "expr": "qty_lamp + qty_mug + qty_apron + qty_clock + qty_tray + qty_planter"
+    },
+    {
+      "name": "coupon_discount_cents",
+      "expr": "applied_coupon == \"WELCOME10\" ? roundHalfUp(subtotal_cents * 1000, 10000) : (applied_coupon == \"SAVE5\" ? (subtotal_cents >= 500 ? 500 : subtotal_cents) : 0)"
+    },
+    {
+      "name": "discounted_merchandise_cents",
+      "expr": "subtotal_cents - coupon_discount_cents"
+    },
+    {
+      "name": "shipping_cents",
+      "expr": "subtotal_cents == 0 || delivery_method == \"pickup\" || applied_coupon == \"FREESHIP\" ? 0 : (delivery_method == \"express\" ? 1500 : 695)"
+    },
+    {
+      "name": "tax_cents",
+      "expr": "subtotal_cents > 0 ? roundHalfUp(discounted_merchandise_cents * 825, 10000) : 0"
+    },
+    {
+      "name": "order_total_cents",
+      "expr": "discounted_merchandise_cents + shipping_cents + tax_cents"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr_inc_lamp",
+      "from": "screen_cart",
+      "actionId": "act_inc_lamp",
+      "guards": [
+        "qty_lamp < 9"
+      ],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "qty_lamp",
+          "expr": "qty_lamp + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 800,
+        "tEndMs": 1300
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_inc_mug",
+      "from": "screen_cart",
+      "actionId": "act_inc_mug",
+      "guards": [
+        "qty_mug < 9"
+      ],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "qty_mug",
+          "expr": "qty_mug + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 1800,
+        "tEndMs": 2300
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_input_coupon",
+      "from": "screen_cart",
+      "actionId": "act_input_coupon",
+      "guards": [],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "coupon_input",
+          "expr": "\"WELCOME10\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 3100,
+        "tEndMs": 3700
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_apply_coupon_invalid",
+      "from": "screen_cart",
+      "actionId": "act_apply_coupon",
+      "guards": [
+        "coupon_input != \"WELCOME10\" && coupon_input != \"FREESHIP\" && coupon_input != \"SAVE5\""
+      ],
+      "to": "screen_cart",
+      "effects": [],
+      "message": {
+        "kind": "error",
+        "text": "Invalid coupon code."
+      },
+      "messagePersists": false,
+      "evidence": null,
+      "status": "inferred"
+    },
+    {
+      "id": "tr_apply_coupon_success",
+      "from": "screen_cart",
+      "actionId": "act_apply_coupon",
+      "guards": [
+        "coupon_input == \"WELCOME10\" || coupon_input == \"FREESHIP\" || coupon_input == \"SAVE5\""
+      ],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "applied_coupon",
+          "expr": "coupon_input"
+        }
+      ],
+      "message": {
+        "kind": "info",
+        "text": "Coupon WELCOME10 applied."
+      },
+      "messagePersists": true,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 3800,
+        "tEndMs": 4400
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_input_name",
+      "from": "screen_cart",
+      "actionId": "act_input_name",
+      "guards": [],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "full_name",
+          "expr": "\"Maya Chen\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 5200,
+        "tEndMs": 5800
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_input_email",
+      "from": "screen_cart",
+      "actionId": "act_input_email",
+      "guards": [],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "email",
+          "expr": "\"maya.chen@example.com\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 6200,
+        "tEndMs": 6800
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_input_postcode",
+      "from": "screen_cart",
+      "actionId": "act_input_postcode",
+      "guards": [],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "postcode",
+          "expr": "\"560001\""
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 7100,
+        "tEndMs": 7600
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_toggle_terms",
+      "from": "screen_cart",
+      "actionId": "act_toggle_terms",
+      "guards": [],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "accept_terms",
+          "expr": "!accept_terms"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 7900,
+        "tEndMs": 8300
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_place_order_success",
+      "from": "screen_cart",
+      "actionId": "act_place_order",
+      "guards": [
+        "items_count > 0",
+        "len(full_name) > 0",
+        "matches(email, \"^[^@]+@[^@]+\\.[A-Za-z]{2,}$\")",
+        "matches(postcode, \"^[0-9]{4,6}$\")",
+        "accept_terms == true"
+      ],
+      "to": "screen_confirmed",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "shopping-lab-v1-recording-1",
+        "tStartMs": 8400,
+        "tEndMs": 9100
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_reset_order",
+      "from": "screen_confirmed",
+      "actionId": "act_reset_order",
+      "guards": [],
+      "to": "screen_cart",
+      "effects": [
+        {
+          "target": "qty_lamp",
+          "expr": "0"
+        },
+        {
+          "target": "qty_mug",
+          "expr": "0"
+        },
+        {
+          "target": "qty_apron",
+          "expr": "0"
+        },
+        {
+          "target": "qty_clock",
+          "expr": "0"
+        },
+        {
+          "target": "qty_tray",
+          "expr": "0"
+        },
+        {
+          "target": "qty_planter",
+          "expr": "0"
+        },
+        {
+          "target": "coupon_input",
+          "expr": "\"\""
+        },
+        {
+          "target": "applied_coupon",
+          "expr": "\"\""
+        },
+        {
+          "target": "delivery_method",
+          "expr": "\"standard\""
+        },
+        {
+          "target": "full_name",
+          "expr": "\"\""
+        },
+        {
+          "target": "email",
+          "expr": "\"\""
+        },
+        {
+          "target": "postcode",
+          "expr": "\"\""
+        },
+        {
+          "target": "accept_terms",
+          "expr": "false"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": null,
+      "status": "inferred"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "unsup_express_cost",
+      "description": "Exact price difference or surcharge for express delivery compared to standard delivery",
+      "reason": "no-evidence"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "hyp_invalid_coupon",
+      "description": "Submitting an unrecognized coupon code displays an error notification",
+      "expr": "coupon_input != \"WELCOME10\" && coupon_input != \"FREESHIP\" && coupon_input != \"SAVE5\"",
+      "status": "predicted",
+      "transitionId": "tr_apply_coupon_invalid"
+    },
+    {
+      "id": "hyp_reset_order",
+      "description": "Clicking 'Place another order' clears previous checkout inputs and returns to the cart screen",
+      "expr": "true",
+      "status": "predicted",
+      "transitionId": "tr_reset_order"
+    }
+  ]
+}

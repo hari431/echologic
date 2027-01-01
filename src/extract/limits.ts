@@ -1,3 +1,5 @@
+const parsedVideoFps = Number.parseFloat(process.env["GEMINI_VIDEO_FPS"] ?? "");
+
 /** Static bounds and controls for the EL-03 Gemini extraction pipeline. */
 export const EXTRACTION_LIMITS = {
   /**
@@ -6,7 +8,13 @@ export const EXTRACTION_LIMITS = {
    * provenance. No other provider is ever used.
    */
   model: process.env["GEMINI_MODEL"]?.trim() || "gemini-3.8-flash",
-  promptVersion: "el03-extract-v2",
+  promptVersion: "el03-extract-v3",
+  /**
+   * Frames per second requested from Gemini's video sampler. The default API rate is 1 fps,
+   * which can fall between 900 ms action steps; 2 fps gives at least one frame per recorded
+   * action. Override with GEMINI_VIDEO_FPS.
+   */
+  videoFps: Number.isFinite(parsedVideoFps) && parsedVideoFps > 0 && parsedVideoFps <= 24 ? parsedVideoFps : 2,
   maxRecordingBytes: 100 * 1024 * 1024,
   maxDurationMs: 3 * 60 * 1000,
   /** Upload timeout and Files API processing poll budget. */

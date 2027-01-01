@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/extract/recover-model.mjs",
+  "rawPath": "fixtures/extract/shopping.raw-request-12.json",
+  "metaPath": "fixtures/extract/shopping.raw-request-12.meta.json",
+  "provenance": "Sanitized raw Gemini response preserved from EL-03-R02 request #12 (data/extraction-diagnostics/efc34b13-cf77-4f55-a0d5-3563d6024ca0/raw-extract-0.txt)",
+  "requestId": "efc34b13-cf77-4f55-a0d5-3563d6024ca0",
+  "valid": true,
+  "compiledDigest": "93fabcf0c7f12322fa386c4ee387d6edc106d89c508eec52472affcc96768ef7",
+  "normalization": [
+    {
+      "path": "initialScreen",
+      "message": "mapped simplified key \"initial\" to \"initialScreen\"",
+      "code": "EXTRACTION_ALIAS_MAPPED"
+    },
+    {
+      "path": "variables",
+      "message": "mapped simplified key \"vars\" to \"variables\"",
+      "code": "EXTRACTION_ALIAS_MAPPED"
+    },
+    {
+      "path": "branchHypotheses",
+      "message": "mapped simplified key \"hypotheses\" to \"branchHypotheses\"",
+      "code": "EXTRACTION_ALIAS_MAPPED"
+    },
+    {
+      "path": "transitions[9].guards[2]",
+      "message": "normalized 1 unknown backslash escape(s) in expression string literal(s) by preserving the literal backslash",
+      "code": "EXPR_ESCAPE_NORMALIZED"
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "EXTRACTION_ALIAS_MAPPED",
+      "message": "mapped simplified key \"initial\" to \"initialScreen\"",
+      "path": "initialScreen"
+    },
+    {
+      "severity": "warning",
+      "code": "EXTRACTION_ALIAS_MAPPED",
+      "message": "mapped simplified key \"vars\" to \"variables\"",
+      "path": "variables"
+    },
+    {
+      "severity": "warning",
+      "code": "EXTRACTION_ALIAS_MAPPED",
+      "message": "mapped simplified key \"hypotheses\" to \"branchHypotheses\"",
+      "path": "branchHypotheses"
+    },
+    {
+      "severity": "warning",
+      "code": "EXPR_ESCAPE_NORMALIZED",
+      "message": "normalized 1 unknown backslash escape(s) in expression string literal(s) by preserving the literal backslash",
+      "path": "transitions[9].guards[2]"
+    }
+  ],
+  "modelPath": "fixtures/extract/shopping.live.json"
+}

@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/lab/mutate.mjs",
+  "methodology": "Each mutant is a one-line change applied to a temporary copy of the live demo application, served and driven through Playwright. A mutation counts as detected only when the model agrees with the original application and disagrees with the mutated live application.",
+  "models": {
+    "shopping": {
+      "path": "fixtures/extract/shopping.live.json",
+      "modelId": "extraction-shopping-lab-v1",
+      "geminiModel": "gemini-3.8-flash",
+      "extracted": true,
+      "compiledDigest": "93fabcf0c7f12322fa386c4ee387d6edc106d89c508eec52472affcc96768ef7"
+    },
+    "booking": {
+      "path": "fixtures/reference/booking.model.json",
+      "modelId": "reference-booking-v1",
+      "geminiModel": "offline-synthetic-reference",
+      "extracted": false,
+      "compiledDigest": "9d82ca80cd6713ad924a1b7d34bf181e9aab8fb991648393478bde4e16089d55"
+    }
+  },
+  "originalLiveBaseline": {
+    "shopping": {
+      "probes": 7,
+      "failedScenarios": 0,
+      "matchesFrozenGroundTruth": true
+    },
+    "booking": {
+      "probes": 8,
+      "failedScenarios": 0,
+      "matchesFrozenGroundTruth": true
+    }
+  },
+  "totals": {
+    "mutations": 8,
+    "detected": 0,
+    "missed": 0,
+    "inconclusive": 8
+  },
+  "detectionRate": null,
+  "results": [
+    {
+      "id": "SH-01",
+      "app": "shopping",
+      "category": "tax",
+      "title": "Tax rate 8.25% becomes 8.00%",
+      "file": "core.js",
+      "probes": [
+        "shop-bound-05"
+      ],
+      "mutationDigest": "3f816f8f99e56845df041e003430d2126dfa586cdd5c52a288c91a0c4ed89ca4",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 0,
+        "totalSteps": 6,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 6,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-bound-05",
+          "stepIndex": 0,
+          "action": {
+            "action": "increment",
+            "product": "planter"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-bound-05",
+          "stepIndex": 1,
+          "action": {
+            "action": "setField",
+            "field": "fullName",
+            "value": "Hugo Silva"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-bound-05",
+          "stepIndex": 2,
+          "action": {
+            "action": "setField",
+            "field": "email",
+            "value": "hugo.silva@example.com"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-02",
+      "app": "shopping",
+      "category": "shipping",
+      "title": "Standard shipping fee $6.95 becomes $7.95",
+      "file": "core.js",
+      "probes": [
+        "shop-rec-01"
+      ],
+      "mutationDigest": "34bf04ef5aa451e89331010def25176175c4b2b289d5a5208f6b60a6de9834e3",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 0,
+        "totalSteps": 9,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 9,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-rec-01",
+          "stepIndex": 0,
+          "action": {
+            "action": "increment",
+            "product": "lamp"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-rec-01",
+          "stepIndex": 1,
+          "action": {
+            "action": "increment",
+            "product": "mug"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-rec-01",
+          "stepIndex": 2,
+          "action": {
+            "action": "setCouponInput",
+            "value": "WELCOME10"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-03",
+      "app": "shopping",
+      "category": "shipping-threshold",
+      "title": "Free-shipping threshold $75.00 becomes $65.00",
+      "file": "core.js",
+      "probes": [
+        "shop-held-01"
+      ],
+      "mutationDigest": "fa1b6d8f1ab779818b46b57b5c7113278645f105767825696e1a8686d0454029",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 0,
+        "totalSteps": 8,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 6,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-held-01",
+          "stepIndex": 2,
+          "action": {
+            "action": "applyCoupon"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-held-01",
+          "stepIndex": 3,
+          "action": {
+            "action": "setField",
+            "field": "fullName",
+            "value": "Sara Khan"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-held-01",
+          "stepIndex": 4,
+          "action": {
+            "action": "setField",
+            "field": "email",
+            "value": "sara.khan@example.com"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-04",
+      "app": "shopping",
+      "category": "discount",
+      "title": "WELCOME10 percentage 10% becomes 12%",
+      "file": "core.js",
+      "probes": [
+        "shop-rec-01"
+      ],
+      "mutationDigest": "b8da249fcfe382d8b41618e2a052d1c38fb7b4db5584d65abffec9f39d57fc92",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 0,
+        "totalSteps": 9,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 6,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-rec-01",
+          "stepIndex": 3,
+          "action": {
+            "action": "applyCoupon"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-rec-01",
+          "stepIndex": 4,
+          "action": {
+            "action": "setField",
+            "field": "fullName",
+            "value": "Maya Chen"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-rec-01",
+          "stepIndex": 5,
+          "action": {
+            "action": "setField",
+            "field": "email",
+            "value": "maya.chen@example.com"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-05",
+      "app": "shopping",
+      "category": "discount-cap",
+      "title": "WELCOME10 discount cap $20.00 becomes $25.00",
+      "file": "core.js",
+      "probes": [
+        "shop-held-04"
+      ],
+      "mutationDigest": "03d1cee47980abd74026f01058b75fa21f1f3f7c1878a599ab2adf31c8352cf7",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 0,
+        "totalSteps": 10,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 6,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-held-04",
+          "stepIndex": 4,
+          "action": {
+            "action": "applyCoupon"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-held-04",
+          "stepIndex": 5,
+          "action": {
+            "action": "setField",
+            "field": "fullName",
+            "value": "Ravi Shah"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-held-04",
+          "stepIndex": 6,
+          "action": {
+            "action": "setField",
+            "field": "email",
+            "value": "ravi.shah@example.com"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-06",
+      "app": "shopping",
+      "category": "input-validation",
+      "title": "Maximum quantity 9 becomes 8",
+      "file": "core.js",
+      "probes": [
+        "shop-unseen-04"
+      ],
+      "mutationDigest": "e464e585c63811d971a87ebf65ea3ddd9c8656d61bbd589ed0ca2495589afb4f",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 10,
+        "totalSteps": 11,
+        "refutations": 8,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 2,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-unseen-04",
+          "stepIndex": 8,
+          "action": {
+            "action": "increment",
+            "product": "lamp"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-unseen-04",
+          "stepIndex": 9,
+          "action": {
+            "action": "increment",
+            "product": "lamp"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-07",
+      "app": "shopping",
+      "category": "input-validation",
+      "title": "Returns policy validation removed",
+      "file": "core.js",
+      "probes": [
+        "shop-held-05"
+      ],
+      "mutationDigest": "b2b18a01b6d462631a92abed745e494d195cba3cf5c3a4c879a86751b2efecd8",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 0,
+        "totalSteps": 12,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 2,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-held-05",
+          "stepIndex": 9,
+          "action": {
+            "action": "placeOrder"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        },
+        {
+          "scenarioId": "shop-held-05",
+          "stepIndex": 10,
+          "action": {
+            "action": "toggleReturns",
+            "value": true
+          },
+          "message": "browser action failed: locator.setChecked: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"field-acceptsReturns\"]')\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"checkbox\" data-testid=\"field-acceptsReturns\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    },
+    {
+      "id": "SH-08",
+      "app": "shopping",
+      "category": "threshold",
+      "title": "SAVE5 minimum $60.00 becomes $50.00",
+      "file": "core.js",
+      "probes": [
+        "shop-unseen-02"
+      ],
+      "mutationDigest": "ccd1dc1d76cecd8474ef2040aa6b0d92432dce575e70b85f9e39c94b49ea2ad0",
+      "originalDigest": "44a43a0ba92336578a11453a8dc27a7a76c011c8f2a24a3f5e71bdb4d069206d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "aligned": false,
+        "stepPerfect": false,
+        "comparedSteps": 1,
+        "totalSteps": 11,
+        "refutations": 0,
+        "alignmentMissing": 1,
+        "alignmentAmbiguous": 0
+      },
+      "liveMutantFailures": 1,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "shop-unseen-02",
+          "stepIndex": 3,
+          "action": {
+            "action": "applyCoupon"
+          },
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": false,
+      "status": "inconclusive"
+    }
+  ],
+  "reportDigest": "3e56c359fa1c365b0f507082e88302fa255e3696e72b062e3f9126dd0f8060e8"
+}

@@ -1,7 +1,8 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { DurableGenerationBudget } from "../extract/durable-budget.js";
 import { EXTRACTION_LIMITS } from "../extract/limits.js";
-import { ClientRateLimiter, GenerationBudget, Semaphore } from "../extract/limiter.js";
+import { ClientRateLimiter, GenerationBudget, Semaphore, type BudgetReservation } from "../extract/limiter.js";
 import {
   extractBehavioralModel,
   type ExtractionRecordingInput,
@@ -49,6 +50,7 @@ export type ServerExtractionResponse = {
 export type ExtractionServiceOptions = {
   apiKey?: string;
   usageLogPath?: string;
+  budgetStatePath?: string;
   budgetLimit?: number;
   transport?: GeminiTransport;
   now?: () => Date;
@@ -57,25 +59,6 @@ export type ExtractionServiceOptions = {
   maxRetries?: number;
   diagnostics?: ExtractionDiagnosticsStore;
 };
-
-function countPersistedGenerations(logPath: string): number {
-  if (!existsSync(logPath)) return 0;
-  try {
-    const lines = readFileSync(logPath, "utf8").split("\n").filter((line) => line.trim() !== "");
-    let count = 0;
-    for (const line of lines) {
-      try {
-        const entry = JSON.parse(line) as { purpose?: string };
-        if (entry.purpose === "extract" || entry.purpose === "repair") count += 1;
-      } catch {
-        // ignore malformed historical line
-      }
-    }
-    return count;
-  } catch {
-    return 0;
-  }
-}
 
 function fileUsageSink(logPath: string): (entry: ExtractionUsageEntry) => void {
   return (entry) => {
@@ -90,7 +73,7 @@ function fileUsageSink(logPath: string): (entry: ExtractionUsageEntry) => void {
  */
 export class ExtractionService {
   private readonly apiKey: string | undefined;
-  private readonly budget: GenerationBudget;
+  private readonly budget: BudgetReservation;
   private readonly budgetLimit: number;
   private readonly rateLimiter: ClientRateLimiter;
   private readonly concurrency: Semaphore;
@@ -103,10 +86,16 @@ export class ExtractionService {
   constructor(options: ExtractionServiceOptions = {}) {
     const logPath = options.usageLogPath ?? DEFAULT_USAGE_LOG;
     const limit = options.budgetLimit ?? configuredBudgetLimit() ?? EXTRACTION_LIMITS.defaultGenerationBudget;
-    const alreadyUsed = options.transport === undefined ? countPersistedGenerations(logPath) : 0;
     this.apiKey = options.apiKey ?? process.env["GEMINI_API_KEY"];
     this.budgetLimit = limit;
-    this.budget = new GenerationBudget(limit, alreadyUsed);
+    this.budget =
+      options.transport === undefined
+        ? new DurableGenerationBudget({
+            limit,
+            usageLogPath: logPath,
+            ...(options.budgetStatePath === undefined ? {} : { statePath: options.budgetStatePath }),
+          })
+        : new GenerationBudget(limit);
     this.rateLimiter = options.rateLimiter ?? new ClientRateLimiter({
       perMinute: EXTRACTION_LIMITS.perClientRequestsPerMinute,
       perDay: EXTRACTION_LIMITS.perClientRequestsPerDay,
@@ -131,7 +120,12 @@ export class ExtractionService {
   }
 
   budgetSnapshot(): { limit: number; used: number; remaining: number } {
-    return { limit: this.budgetLimit, used: this.budget.usedCount(), remaining: this.budget.remaining() };
+    try {
+      const used = this.budget.usedCount();
+      return { limit: this.budgetLimit, used, remaining: Math.max(this.budgetLimit - used, 0) };
+    } catch {
+      return { limit: this.budgetLimit, used: this.budgetLimit, remaining: 0 };
+    }
   }
 
   usageEntries(): ExtractionUsageEntry[] {
@@ -147,6 +141,17 @@ export class ExtractionService {
       usage: [] as ExtractionUsageEntry[],
       budget,
     };
+    if (this.budget instanceof DurableGenerationBudget) {
+      const health = this.budget.verifyState();
+      if (!health.ok) {
+        return {
+          ...base,
+          status: "extraction-failed",
+          code: "BUDGET_STATE_UNVERIFIABLE",
+          message: `Generation budget state could not be verified; no request was made: ${health.error}`,
+        };
+      }
+    }
     if (!request.consent) {
       return { ...base, status: "consent-required", code: "CONSENT_REQUIRED", message: "Explicit authorization consent is required before upload." };
     }

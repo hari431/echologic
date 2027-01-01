@@ -1,10 +1,11 @@
 # EL-06 — Live Mutation Laboratory
 
 **Status: infrastructure complete and validated with a clearly labelled offline reference model.**
-The demo-app detection numbers below remain **synthetic-model validation only** (no valid
-shopping/booking Gemini model exists). EL-03-R02 added a third-party tip mutation suite run with
-the actual extracted Gemini model: **3/6 detected (50%), 0 missed, 3 inconclusive** — reported in
-`reports/tip-calculator.mutations.json` and [EL-03-R02-LIVE-EXTRACTION.md](EL-03-R02-LIVE-EXTRACTION.md).
+The demo-app detection numbers below remain **synthetic-model validation only**. Actual-model
+mutation results: third-party tip suite **3/6 detected (50%), 0 missed, 3 inconclusive**; recovered
+shopping model **0/8 detected, 8 inconclusive** (model disagrees with the original on all probes).
+Mutation denominators include inconclusives. See `reports/tip-calculator.mutations.json`,
+`reports/mutations.shopping-live.json` and [EL-03-R03-BUDGET-QUALITY.md](EL-03-R03-BUDGET-QUALITY.md).
 
 ## 1. Method
 

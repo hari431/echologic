@@ -146,6 +146,7 @@ export function adaptGeminiModelResponse(raw: unknown): AdaptResult {
   checkCollectionKeys(source, "branchHypotheses", diagnostics);
 
   checkAmbiguousIdentifiers(source, diagnostics);
+  normalizeExpressionEscapesInModel(source, notes);
 
   if (diagnostics.length > 0) return { ok: false, diagnostics, notes };
 
@@ -262,3 +263,100 @@ function checkAmbiguousIdentifiers(source: Record<string, unknown>, diagnostics:
 }
 
 export { TOP_LEVEL_ALIASES, CANONICAL_TOP_LEVEL };
+
+const DSL_STRING_ESCAPES = new Set(["\\", '"', "'", "n", "t", "r"]);
+
+/**
+ * Inside expression string literals, an unknown backslash escape (for example `\.` or `\(`)
+ * is unambiguous: the model is writing a literal backslash for the inner regex engine but did
+ * not double it for the DSL lexer. Preserve the backslash by doubling it so the DSL tokenizer
+ * yields the literal regex escape. Known DSL escapes are left untouched.
+ */
+export function normalizeExpressionStringEscapes(expression: string): { value: string; changed: number } {
+  let out = "";
+  let index = 0;
+  let changed = 0;
+  while (index < expression.length) {
+    const ch = expression[index] as string;
+    if (ch !== '"' && ch !== "'") {
+      out += ch;
+      index += 1;
+      continue;
+    }
+    const quote = ch;
+    out += quote;
+    index += 1;
+    while (index < expression.length) {
+      const current = expression[index] as string;
+      if (current === quote) {
+        out += current;
+        index += 1;
+        break;
+      }
+      if (current === "\\") {
+        const next = expression[index + 1];
+        if (next === undefined) {
+          out += current;
+          index += 1;
+          break;
+        }
+        if (DSL_STRING_ESCAPES.has(next)) {
+          out += `\\${next}`;
+        } else {
+          out += `\\\\${next}`;
+          changed += 1;
+        }
+        index += 2;
+        continue;
+      }
+      out += current;
+      index += 1;
+    }
+  }
+  return { value: out, changed };
+}
+
+function normalizedExpression(value: unknown, path: string, notes: NormalizationNote[]): unknown {
+  if (typeof value !== "string") return value;
+  const result = normalizeExpressionStringEscapes(value);
+  if (result.changed === 0) return value;
+  notes.push({
+    path,
+    message: `normalized ${result.changed} unknown backslash escape(s) in expression string literal(s) by preserving the literal backslash`,
+    code: "EXPR_ESCAPE_NORMALIZED",
+  });
+  return result.value;
+}
+
+function normalizeExpressionEscapesInModel(source: Record<string, unknown>, notes: NormalizationNote[]): void {
+  if (Array.isArray(source["derived"])) {
+    source["derived"] = source["derived"].map((entry, index) => {
+      if (!isPlainObject(entry)) return entry;
+      return { ...entry, expr: normalizedExpression(entry["expr"], canonicalPath("derived", index, "expr"), notes) };
+    });
+  }
+  if (Array.isArray(source["transitions"])) {
+    source["transitions"] = source["transitions"].map((entry, index) => {
+      if (!isPlainObject(entry)) return entry;
+      const clone: Record<string, unknown> = { ...entry };
+      if (Array.isArray(entry["guards"])) {
+        clone["guards"] = entry["guards"].map((guard, guardIndex) =>
+          normalizedExpression(guard, `${canonicalPath("transitions", index, "guards")}[${guardIndex}]`, notes),
+        );
+      }
+      if (Array.isArray(entry["effects"])) {
+        clone["effects"] = entry["effects"].map((effect, effectIndex) => {
+          if (!isPlainObject(effect)) return effect;
+          return { ...effect, expr: normalizedExpression(effect["expr"], `${canonicalPath("transitions", index, "effects")}[${effectIndex}].expr`, notes) };
+        });
+      }
+      return clone;
+    });
+  }
+  if (Array.isArray(source["branchHypotheses"])) {
+    source["branchHypotheses"] = source["branchHypotheses"].map((entry, index) => {
+      if (!isPlainObject(entry)) return entry;
+      return { ...entry, expr: normalizedExpression(entry["expr"], canonicalPath("branchHypotheses", index, "expr"), notes) };
+    });
+  }
+}

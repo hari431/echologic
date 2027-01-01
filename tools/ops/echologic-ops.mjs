@@ -31,6 +31,7 @@ const STARTUP_LOG = path.join(LOG_DIR, "startup.log");
 const ERROR_LOG = path.join(LOG_DIR, "error.log");
 const BUILD_LOG = path.join(LOG_DIR, "build.log");
 const USAGE_LOG = path.join(ROOT, "data", "extraction-usage.jsonl");
+const BUDGET_STATE = path.join(ROOT, "data", "generation-budget.json");
 const NEXT_BIN = path.join(ROOT, "node_modules", "next", "dist", "bin", "next");
 const BUILD_ID = path.join(ROOT, ".next", "BUILD_ID");
 const DEFAULT_PORT = 3117;
@@ -375,14 +376,32 @@ function persistedGenerationCount() {
   }
 }
 
+function readBudgetReservationCount() {
+  if (!existsSync(BUDGET_STATE)) return { present: false, used: 0, error: null };
+  try {
+    const parsed = JSON.parse(readFileSync(BUDGET_STATE, "utf8"));
+    const baselineUsed = parsed?.baselineUsed;
+    const reserved = parsed?.reserved;
+    if (parsed?.schemaVersion !== 1 || !Number.isInteger(baselineUsed) || baselineUsed < 0 || !Number.isInteger(reserved) || reserved < 0) {
+      return { present: true, used: 0, error: "invalid state" };
+    }
+    return { present: true, used: baselineUsed + reserved, error: null };
+  } catch {
+    return { present: true, used: 0, error: "unreadable state" };
+  }
+}
+
 function offlineBudget() {
   const limit = generationBudgetLimit();
-  const used = persistedGenerationCount();
-  return { limit, used, remaining: Math.max(limit - used, 0) };
+  const ledgerUsed = persistedGenerationCount();
+  const state = readBudgetReservationCount();
+  const used = state.error === null ? Math.max(state.present ? state.used : 0, ledgerUsed) : limit;
+  return { limit, used, remaining: Math.max(limit - used, 0), stateError: state.error };
 }
 
 function formatBudget(budget) {
-  return `${budget.remaining} of ${budget.limit} generation requests remaining (${budget.used} used)`;
+  const suffix = budget.stateError ? ` — budget state ${budget.stateError}; failing closed` : "";
+  return `${budget.remaining} of ${budget.limit} generation requests remaining (${budget.used} used)${suffix}`;
 }
 
 function appendFileTail(file, lines = 12) {

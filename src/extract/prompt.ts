@@ -96,6 +96,27 @@ EXPRESSION DSL (parsed to an AST; never JavaScript)
   If a visible rule cannot be expressed in this subset, do not guess: add it to "unsupported"
   with reason "out-of-dsl".
 
+COMPLETENESS RULES (learned from the E02/EchoLogic extraction comparison)
+- Enumerate EVERY distinct visible control and input as its own action. Repeated rows each need
+  their own actions: if six products have increment and decrement controls, emit 12 actions, not
+  a sample of them.
+- Every action that visibly changes any value, selection, list, message or display MUST have at
+  least one transition, even when the screen stays the same. Use from == to for in-place changes
+  and effects to assign the updated variable. This includes quantity steppers, toggles, preset
+  buttons, split controls and people counters.
+- Do not mark a feature unsupported when its control is visible and its effect is visible. The
+  unsupported list is for behaviour whose effect cannot be determined, not for behaviour that
+  changes state without changing screen.
+- Derive every numeric value the interface displays (subtotal, discount, shipping, tax, total,
+  tip, per-person amount, fees) from the state variables, using the expression DSL.
+- Include every screen visible in the recordings, including confirmation, empty-cart and error
+  states. Use the exact visible heading as the title where possible; otherwise use a neutral id.
+- observed transitions need a valid recordingId and a time span within that recording. Approximate
+  action moments are acceptable; do not omit an observed transition because the exact span is
+  uncertain.
+- inferred transitions are only for branches no recording shows; they must be backed by a
+  branchHypothesis and have evidence: null.
+
 OUTPUT RULES
 - Return ONLY the JSON object matching the schema. No markdown fences, no commentary.
 - The response schema uses the compact property names "initial" (= initialScreen), "vars"

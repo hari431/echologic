@@ -1,5 +1,12 @@
+/** Budget contract shared by the in-memory and durable cross-process reservations. */
+export interface BudgetReservation {
+  usedCount(): number;
+  remaining(): number;
+  tryReserve(): boolean | Promise<boolean>;
+}
+
 /** Global generation-request budget (including retries and repair passes). */
-export class GenerationBudget {
+export class GenerationBudget implements BudgetReservation {
   private used: number;
   private readonly limit: number;
 

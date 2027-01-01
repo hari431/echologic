@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "app": "shopping",
+  "modelId": "extraction-shopping-lab-v1",
+  "compiledDigest": "93fabcf0c7f12322fa386c4ee387d6edc106d89c508eec52472affcc96768ef7",
+  "sourceModelDigest": "0a73583bf0c7e2ad777275ce5ace9483d7d1976b024c41ab37197c05e721915f",
+  "promptVersion": "el03-extract-v2",
+  "tiers": {
+    "recording": {
+      "scenarios": 6,
+      "steps": 39,
+      "comparedSteps": 1,
+      "screenMatched": 0,
+      "messageCompared": 0,
+      "messageMatched": 0,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 0,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "guard-failed": 1
+      }
+    },
+    "heldout": {
+      "scenarios": 6,
+      "steps": 61,
+      "comparedSteps": 4,
+      "screenMatched": 4,
+      "messageCompared": 4,
+      "messageMatched": 4,
+      "valuesChecked": 4,
+      "valuesMatched": 4,
+      "stepPerfect": 4,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {}
+    },
+    "unseen": {
+      "scenarios": 4,
+      "steps": 42,
+      "comparedSteps": 11,
+      "screenMatched": 10,
+      "messageCompared": 10,
+      "messageMatched": 10,
+      "valuesChecked": 10,
+      "valuesMatched": 2,
+      "stepPerfect": 2,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "guard-failed": 1
+      }
+    },
+    "boundary": {
+      "scenarios": 7,
+      "steps": 43,
+      "comparedSteps": 7,
+      "screenMatched": 7,
+      "messageCompared": 7,
+      "messageMatched": 5,
+      "valuesChecked": 7,
+      "valuesMatched": 3,
+      "stepPerfect": 3,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {}
+    }
+  },
+  "overall": {
+    "scenarios": 23,
+    "steps": 185,
+    "comparedSteps": 23,
+    "screenMatched": 21,
+    "messageCompared": 21,
+    "messageMatched": 19,
+    "valuesChecked": 21,
+    "valuesMatched": 9,
+    "stepPerfect": 9,
+    "stepPerfectScenarios": 0,
+    "nonAnswers": {
+      "guard-failed": 2
+    }
+  },
+  "ledger": {
+    "confirmed": [
+      "tr_inc_mug"
+    ],
+    "refuted": [
+      "tr_inc_lamp",
+      "tr_input_coupon",
+      "tr_apply_coupon_success"
+    ],
+    "unexplored": [
+      "tr_apply_coupon_invalid",
+      "tr_input_name",
+      "tr_input_email",
+      "tr_input_postcode",
+      "tr_toggle_terms",
+      "tr_place_order_success",
+      "tr_reset_order"
+    ],
+    "unsupported": []
+  },
+  "predictedBranches": [
+    {
+      "hypothesisId": "hyp_invalid_coupon",
+      "transitionId": "tr_apply_coupon_invalid",
+      "status": "unexplored"
+    },
+    {
+      "hypothesisId": "hyp_reset_order",
+      "transitionId": "tr_reset_order",
+      "status": "unexplored"
+    }
+  ],
+  "alignment": {
+    "resolved": 50,
+    "ambiguous": [
+      {
+        "scenarioId": "shop-held-02",
+        "stepIndex": 4,
+        "key": "decrement:mug",
+        "candidates": [
+          "act_inc_mug",
+          "act_remove_coupon"
+        ]
+      }
+    ],
+    "missing": [
+      {
+        "scenarioId": "shop-rec-01",
+        "stepIndex": 8,
+        "key": "script",
+        "reason": "action kind incompatible: step 7: action \"act_toggle_terms\" does not accept a value"
+      },
+      {
+        "scenarioId": "shop-rec-02",
+        "stepIndex": 0,
+        "key": "increment:clock",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-rec-03",
+        "stepIndex": 0,
+        "key": "increment:apron",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-rec-04",
+        "stepIndex": 8,
+        "key": "script",
+        "reason": "action kind incompatible: step 7: action \"act_toggle_terms\" does not accept a value"
+      },
+      {
+        "scenarioId": "shop-rec-05",
+        "stepIndex": 0,
+        "key": "increment:tray",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-held-01",
+        "stepIndex": 0,
+        "key": "increment:clock",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-held-03",
+        "stepIndex": 0,
+        "key": "increment:planter",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-held-04",
+        "stepIndex": 0,
+        "key": "increment:clock",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-held-05",
+        "stepIndex": 0,
+        "key": "increment:apron",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-held-06",
+        "stepIndex": 0,
+        "key": "increment:tray",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-unseen-01",
+        "stepIndex": 0,
+        "key": "increment:planter",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-unseen-02",
+        "stepIndex": 1,
+        "key": "increment:apron",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-unseen-03",
+        "stepIndex": 0,
+        "key": "increment:planter",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-unseen-04",
+        "stepIndex": 10,
+        "key": "reset",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-bound-01",
+        "stepIndex": 0,
+        "key": "increment:tray",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-bound-03",
+        "stepIndex": 8,
+        "key": "script",
+        "reason": "action kind incompatible: step 7: action \"act_toggle_terms\" does not accept a value"
+      },
+      {
+        "scenarioId": "shop-bound-05",
+        "stepIndex": 0,
+        "key": "increment:planter",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-bound-06",
+        "stepIndex": 0,
+        "key": "increment:apron",
+        "reason": "no model action label matches the scenario step aliases"
+      },
+      {
+        "scenarioId": "shop-bound-07",
+        "stepIndex": 0,
+        "key": "increment:clock",
+        "reason": "no model action label matches the scenario step aliases"
+      }
+    ],
+    "screenMappingMissing": [],
+    "valueMappingMissing": 0,
+    "valueMappingAmbiguous": 0
+  },
+  "refutations": [
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 1,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 10392,
+      "actual": 11087
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 2,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 15588,
+      "actual": 16283
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 3,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 20784,
+      "actual": 21479
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 4,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 25980,
+      "actual": 26675
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 5,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 31176,
+      "actual": 31871
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 6,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 36372,
+      "actual": 37067
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 7,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 41568,
+      "actual": 42263
+    },
+    {
+      "scenarioId": "shop-unseen-04",
+      "stepIndex": 8,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 46764,
+      "actual": 47459
+    },
+    {
+      "scenarioId": "shop-bound-02",
+      "stepIndex": 2,
+      "transitionId": "tr_apply_coupon_success",
+      "field": "message",
+      "expected": "WELCOME10 requires a merchandise subtotal of $50.00 or more.",
+      "actual": "Coupon WELCOME10 applied."
+    },
+    {
+      "scenarioId": "shop-bound-02",
+      "stepIndex": 2,
+      "transitionId": "tr_apply_coupon_success",
+      "field": "value",
+      "expected": 5891,
+      "actual": 5371
+    },
+    {
+      "scenarioId": "shop-bound-04",
+      "stepIndex": 1,
+      "transitionId": "tr_inc_lamp",
+      "field": "value",
+      "expected": 10392,
+      "actual": 11087
+    },
+    {
+      "scenarioId": "shop-bound-04",
+      "stepIndex": 2,
+      "transitionId": "tr_input_coupon",
+      "field": "value",
+      "expected": 10392,
+      "actual": 11087
+    },
+    {
+      "scenarioId": "shop-bound-04",
+      "stepIndex": 3,
+      "transitionId": "tr_apply_coupon_success",
+      "field": "message",
+      "expected": "SAVE5 requires at least two different products in your cart.",
+      "actual": "Coupon WELCOME10 applied."
+    },
+    {
+      "scenarioId": "shop-bound-04",
+      "stepIndex": 3,
+      "transitionId": "tr_apply_coupon_success",
+      "field": "value",
+      "expected": 10392,
+      "actual": 10048
+    }
+  ],
+  "reportDigest": "f00604bbb269237ea0381e693e8dbca7718a3c08d1a953e2c27be111842b5d4e"
+}

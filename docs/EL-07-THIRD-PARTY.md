@@ -1,10 +1,12 @@
 # EL-07 — Independent validation on an existing open-source application
 
-**Status: PARTIAL — live extraction succeeded on 2027-01-01 and the model compiles.** The extracted
-model scored recording 3/8, held-out 4/11 and boundary 3/6 step-perfect against the frozen oracle;
+**Status: PARTIAL — live extraction succeeded on 2027-01-01 and the model compiles.** Corrected
+step accuracy over all authored steps is **10/34 (29.4%)** (recording 3/8, held-out 4/11,
+boundary 3/6 compared steps, with 9 not-compared and 15 unmodelled steps reported separately);
 one predicted branch was confirmed live; the actual-model mutation run detected 3/6 (50%). The
 model covers only the bill input and the 20% preset, so the acceptance targets are missed. See
-[EL-03-R02-LIVE-EXTRACTION.md](EL-03-R02-LIVE-EXTRACTION.md) and
+[EL-03-R02-LIVE-EXTRACTION.md](EL-03-R02-LIVE-EXTRACTION.md),
+[EL-03-R03-BUDGET-QUALITY.md](EL-03-R03-BUDGET-QUALITY.md) and
 `reports/tip-calculator.verify.json`.
 
 ## 1. Application selection and provenance

@@ -2,9 +2,11 @@
 
 **Status: harness implemented and offline-validated on a clearly labelled reference model; one
 actual Gemini-extracted model now exists (third-party tip calculator) and is scored in
-`reports/tip-calculator.verify.json` (recording 3/8, held-out 4/11, boundary 3/6 step-perfect;
-ledger confirmed 1 / refuted 0 / unexplored 1 / unsupported 0). No shopping/booking Gemini model
-exists yet, so their demo-app conformance remains synthetic-reference only.** Phase A live extraction did not produce a valid model within the
+`reports/tip-calculator.verify.json`. EL-03-R03 corrected step accuracy (all authored steps,
+including unresolved/unmodelled failures): tip 10/34 (29.4%); recovered shopping 9/185 (4.9%).
+Ledger for tip: confirmed 1 / refuted 0 / unexplored 1 / unsupported 0. No valid booking Gemini
+model exists yet, so its demo-app conformance remains synthetic-reference only; see
+`reports/benchmark-audit.json` and [EL-03-R03-BUDGET-QUALITY.md](EL-03-R03-BUDGET-QUALITY.md).** Phase A live extraction did not produce a valid model within the
 six-request budget (see [EL-03-EXTRACTION.md](EL-03-EXTRACTION.md)), so the conformance numbers
 below come from hand-authored **offline synthetic reference models**
 (`fixtures/reference/*.model.json`, `geminiModel: "offline-synthetic-reference"`) and are not

@@ -1,0 +1,35 @@
+{
+  "provenance": "Sanitized raw Gemini response preserved from EL-03-R02 request #12 (data/extraction-diagnostics/efc34b13-cf77-4f55-a0d5-3563d6024ca0/raw-extract-0.txt)",
+  "requestId": "efc34b13-cf77-4f55-a0d5-3563d6024ca0",
+  "neutralLabel": "shopping-lab-v1",
+  "modelId": "extraction-shopping-lab-v1",
+  "geminiModel": "gemini-3.8-flash",
+  "promptVersion": "el03-extract-v2",
+  "extractedAt": "2027-01-01T13:41:21.702Z",
+  "recordings": [
+    {
+      "recordingId": "shopping-lab-v1-recording-1",
+      "durationMs": 11840
+    },
+    {
+      "recordingId": "shopping-lab-v1-recording-2",
+      "durationMs": 10720
+    },
+    {
+      "recordingId": "shopping-lab-v1-recording-3",
+      "durationMs": 11800
+    },
+    {
+      "recordingId": "shopping-lab-v1-recording-4",
+      "durationMs": 11840
+    },
+    {
+      "recordingId": "shopping-lab-v1-recording-5",
+      "durationMs": 5720
+    },
+    {
+      "recordingId": "shopping-lab-v1-recording-6",
+      "durationMs": 3400
+    }
+  ]
+}
