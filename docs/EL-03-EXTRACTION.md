@@ -36,8 +36,7 @@ is implemented, tested and committed.
 
 ## 2. Recording harness
 
-`npm run lab:record` starts the local lab server, opens a fresh Chromium context per scenario with
-1920×... viewport recording (1280×800 webm), drives only the scenario's actions with pauses so each
+`npm run lab:record` starts the local lab server, opens a fresh Chromium context per scenario with a 1280×800 webm video recording, drives only the scenario's actions with pauses so each
 action is readable, saves to `recordings-local/<recordingId>.webm`, then verifies each file:
 
 - EBML/WebM magic bytes (`1a 45 df a3`),
