@@ -10,8 +10,14 @@ inference at simulation time, so every prediction is reproducible and every disa
 falsifiable.
 
 > **Status: EL-01, EL-02, EL-04, EL-06 and EL-08 complete; EL-03, EL-05 and EL-07 partial with one
-> valid live Gemini model.** 261 tests pass. The append-only usage ledger holds 13 generation
-> records (8 prior + 5 during EL-03-R02). EL-03-R03 implemented durable cross-process budget
+> valid live Gemini model.** 266 tests pass. The append-only usage ledger holds 14 generation
+> records (13 historical + the single authorized EL-03-R04 attempt, which the free-tier provider
+> rejected with HTTP 503). EL-03-R04 added the revised 6-recording/41-action tip-calculator set
+> (2.2 s dwell, visible cursor, every preset/input/split/people control), reviewed prompt v3,
+> fixed first-step alignment in the verification harness and re-verified durable budget
+> enforcement across the CLI and Next.js (cap 14, restart and concurrent-reservation tests). No
+> revised model exists because the one authorized request failed, so live-generation comparison
+> axes are reported as null. EL-03-R03 implemented durable cross-process budget
 > reservation (lock + atomic state; 8-process concurrency test), recovered and compiled the
 > preserved shopping response offline via the general escape-normalization adapter rule, and
 > audited extraction quality against the E02 experiment. Corrected step accuracy is 10/34 (29.4%)
@@ -19,6 +25,7 @@ falsifiable.
 > (50%) for tip and 0/8 (all inconclusive) for shopping; E02-level accuracy was not reached. The
 > verification harness, mutation laboratory and Laboratory UI are validated with the actual
 > extracted models where available and clearly labelled synthetic reference models elsewhere; see
+> [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md),
 > [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md),
 > [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md),
 > [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md), [docs/EL-05-VERIFICATION.md](docs/EL-05-VERIFICATION.md),
@@ -105,6 +112,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/EL-07-THIRD-PARTY.md](docs/EL-07-THIRD-PARTY.md) | EL-07 record: vendored MIT tip calculator, recordings, frozen oracle, live extraction ledger |
 | [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md) | EL-03-R02 live extraction run: 13-record ledger, one valid tip-calculator model, conformance, mutation and UI results |
 | [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) | EL-03-R03: durable cross-process budget, offline shopping recovery, extraction quality vs E02, corrected benchmark audit |
+| [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md) | EL-03-R04: reference gap analysis, revised recordings/manifest, prompt v3 review, durable budget verification, one authorized request (503), comparative analysis |
 | [docs/EL-08-LABORATORY-UI.md](docs/EL-08-LABORATORY-UI.md) | EL-08 record: unified Testing Laboratory UI, API routes, evidence labels, screenshots and verification |
 
 ## Project status
@@ -114,7 +122,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | EL-00 Readiness & architecture | **Complete** | Docs only, no product code |
 | EL-01 Deterministic model core | **Complete** | Contract, expression DSL, compiler, pure simulator, two synthetic fixtures, CLI; 111 baseline tests; no Gemini call — see [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) |
 | EL-02 Demo applications & ground truth | **Complete** | Shopping checkout + booking wizard under `public/lab/`, independent oracle, 42 frozen scenarios, isolated answers, Playwright browser verification (408/408 steps), screenshots; 172 tests total — see [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) |
-| EL-03 Recording & live Gemini extraction | **Partial** | Recording harness, Next.js app, server-side `@google/genai` pipeline, simplified schema, adapter, diagnostics store, env loading, durable cross-process budget and prompt v3/2 fps sampling implemented. EL-03-R03 made zero generation requests, recovered the shopping response offline and added corrected benchmark audit. Ledger remains 13 records. See [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) and [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md) |
+| EL-03 Recording & live Gemini extraction | **Partial** | Recording harness, Next.js app, server-side `@google/genai` pipeline, simplified schema, adapter, diagnostics store, env loading, durable cross-process budget and prompt v3/2 fps sampling implemented. EL-03-R03 made zero generation requests, recovered the shopping response offline and added corrected benchmark audit. EL-03-R04 produced the revised 6-recording tip-calculator set and versioned manifest, reviewed prompt v3, fixed first-step alignment and used the single authorized request (HTTP 503; no revised model). Ledger is 14 records. See [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md), [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) and [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md) |
 | EL-04 Compiler integration & hardening | **Complete** | Reused EL-01 compiler + reachability, located diagnostics, CH-01 exact money helpers, CH-02 explicit non-finite non-answer, CH-03 regex value errors; live extracted tip and recovered shopping models compile with stable digests — see [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md) |
 | EL-05 Verification harness | **Partial** | Offline comparison against frozen ground truth, tier separation, deterministic alignment, ledger with confirmed/refuted/unexplored/unsupported, reproducible report digests; corrected step accuracy 10/34 for tip and 9/185 for recovered shopping; no booking Gemini model |
 | EL-06 Mutation laboratory | **Complete (offline); actual-model target missed** | 16 demo mutants detected 16/16 by synthetic reference models. Third-party tip suite with actual Gemini model: 3/6 (50%). Recovered shopping model: 0/8 detected, 8 inconclusive. Inconclusives included |

@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/benchmark/reference-gap.mjs",
+  "note": "Synthetic reference models are authored fixture models, not Gemini extractions. Step accuracy uses every authored scenario step. Failure causes are derived from the frozen oracle and the compiled reference models.",
+  "alignmentFix": "EL-03-R04: the harness now disambiguates a first-step ambiguous action label by the model's initial screen state. Before the fix book-rec-04 stopped at step 0 (5 steps not compared); after the fix all 223 booking and 185 shopping steps align.",
+  "apps": [
+    {
+      "app": "shopping",
+      "modelPath": "fixtures/reference/shopping.model.json",
+      "modelId": "reference-shopping-v1",
+      "authoredSteps": 185,
+      "stepPerfect": 173,
+      "stepPerfectScenarios": 21,
+      "scenarios": 23,
+      "alignment": {
+        "resolved": 185,
+        "ambiguous": [],
+        "missing": [],
+        "screenMappingMissing": [],
+        "valueMappingMissing": 0,
+        "valueMappingAmbiguous": 0
+      },
+      "nonAnswers": {},
+      "failureStepCounts": {
+        "verificationAlignment": 0,
+        "simulatorDefect": 0,
+        "modelLimitation": 12,
+        "failedSteps": 12
+      },
+      "failuresByCause": {
+        "model-limitation: coupon eligibility not re-evaluated after cart or delivery changes": 6,
+        "model-limitation: shipping formula treats FREESHIP as free on standard delivery": 6
+      },
+      "simulatorDefects": [],
+      "failingScenarios": [
+        {
+          "scenarioId": "shop-held-02",
+          "tier": "heldout",
+          "rootStepIndex": 4,
+          "classification": "model-limitation: coupon eligibility not re-evaluated after cart or delivery changes",
+          "failingSteps": [
+            {
+              "stepIndex": 4,
+              "kind": "refuted",
+              "detail": "message expected \"Coupon WELCOME10 was removed because it no longer applies.\" got null; total expected 5891 got 5371"
+            },
+            {
+              "stepIndex": 5,
+              "kind": "refuted",
+              "detail": "total expected 5891 got 5371"
+            },
+            {
+              "stepIndex": 6,
+              "kind": "refuted",
+              "detail": "total expected 5891 got 5371"
+            },
+            {
+              "stepIndex": 7,
+              "kind": "refuted",
+              "detail": "total expected 5891 got 5371"
+            },
+            {
+              "stepIndex": 8,
+              "kind": "refuted",
+              "detail": "total expected 5891 got 5371"
+            },
+            {
+              "stepIndex": 9,
+              "kind": "refuted",
+              "detail": "total expected 5891 got 5371"
+            }
+          ]
+        },
+        {
+          "scenarioId": "shop-held-03",
+          "tier": "heldout",
+          "rootStepIndex": 5,
+          "classification": "model-limitation: shipping formula treats FREESHIP as free on standard delivery",
+          "failingSteps": [
+            {
+              "stepIndex": 5,
+              "kind": "refuted",
+              "detail": "total expected 5242 got 4547"
+            },
+            {
+              "stepIndex": 6,
+              "kind": "refuted",
+              "detail": "total expected 5242 got 4547"
+            },
+            {
+              "stepIndex": 7,
+              "kind": "refuted",
+              "detail": "total expected 5242 got 4547"
+            },
+            {
+              "stepIndex": 8,
+              "kind": "refuted",
+              "detail": "total expected 5242 got 4547"
+            },
+            {
+              "stepIndex": 9,
+              "kind": "refuted",
+              "detail": "total expected 5242 got 4547"
+            },
+            {
+              "stepIndex": 10,
+              "kind": "refuted",
+              "detail": "total expected 5242 got 4547"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "app": "booking",
+      "modelPath": "fixtures/reference/booking.model.json",
+      "modelId": "reference-booking-v1",
+      "authoredSteps": 223,
+      "stepPerfect": 198,
+      "stepPerfectScenarios": 14,
+      "scenarios": 19,
+      "alignment": {
+        "resolved": 223,
+        "ambiguous": [],
+        "missing": [],
+        "screenMappingMissing": [],
+        "valueMappingMissing": 0,
+        "valueMappingAmbiguous": 0
+      },
+      "nonAnswers": {
+        "unmodelled": 2
+      },
+      "failureStepCounts": {
+        "verificationAlignment": 0,
+        "simulatorDefect": 0,
+        "modelLimitation": 25,
+        "failedSteps": 25
+      },
+      "failuresByCause": {
+        "model-limitation: promo eligibility not re-evaluated after service, add-on or day changes": 14,
+        "model-limitation: selecting a service does not clear add-ons unavailable for that service": 8,
+        "model-limitation: no transition declared for the action on the current screen": 2,
+        "model-limitation: guard checks the raw value length instead of the trimmed value": 1
+      },
+      "simulatorDefects": [],
+      "failingScenarios": [
+        {
+          "scenarioId": "book-held-03",
+          "tier": "heldout",
+          "rootStepIndex": 7,
+          "classification": "model-limitation: promo eligibility not re-evaluated after service, add-on or day changes",
+          "failingSteps": [
+            {
+              "stepIndex": 7,
+              "kind": "refuted",
+              "detail": "message expected \"Promo ADDON5 was removed because it no longer applies.\" got \"Promo ADDON5 applied.\"; total expected 11583 got 11042"
+            },
+            {
+              "stepIndex": 8,
+              "kind": "refuted",
+              "detail": "total expected 11583 got 11042"
+            },
+            {
+              "stepIndex": 9,
+              "kind": "refuted",
+              "detail": "total expected 11583 got 11042"
+            },
+            {
+              "stepIndex": 10,
+              "kind": "refuted",
+              "detail": "total expected 11583 got 11042"
+            },
+            {
+              "stepIndex": 11,
+              "kind": "refuted",
+              "detail": "total expected 11583 got 11042"
+            },
+            {
+              "stepIndex": 12,
+              "kind": "refuted",
+              "detail": "total expected 11583 got 11042"
+            },
+            {
+              "stepIndex": 13,
+              "kind": "refuted",
+              "detail": "total expected 11583 got 11042"
+            }
+          ]
+        },
+        {
+          "scenarioId": "book-unseen-01",
+          "tier": "unseen",
+          "rootStepIndex": 5,
+          "classification": "model-limitation: selecting a service does not clear add-ons unavailable for that service",
+          "failingSteps": [
+            {
+              "stepIndex": 5,
+              "kind": "refuted",
+              "detail": "message expected \"Hot Stone Therapy was removed because it is not available with Express Massage.\" got null; total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 6,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 7,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 8,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 9,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 10,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 11,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            },
+            {
+              "stepIndex": 12,
+              "kind": "refuted",
+              "detail": "total expected 7253 got 9201"
+            }
+          ]
+        },
+        {
+          "scenarioId": "book-unseen-02",
+          "tier": "unseen",
+          "rootStepIndex": 4,
+          "classification": "model-limitation: promo eligibility not re-evaluated after service, add-on or day changes",
+          "failingSteps": [
+            {
+              "stepIndex": 4,
+              "kind": "refuted",
+              "detail": "message expected \"Promo STUDENT20 was removed because it no longer applies.\" got \"Promo STUDENT20 applied.\"; total expected 11826 got 10203"
+            },
+            {
+              "stepIndex": 5,
+              "kind": "refuted",
+              "detail": "total expected 11826 got 10203"
+            },
+            {
+              "stepIndex": 6,
+              "kind": "refuted",
+              "detail": "total expected 11826 got 10203"
+            },
+            {
+              "stepIndex": 7,
+              "kind": "refuted",
+              "detail": "total expected 11826 got 10203"
+            },
+            {
+              "stepIndex": 8,
+              "kind": "refuted",
+              "detail": "total expected 11826 got 10203"
+            },
+            {
+              "stepIndex": 9,
+              "kind": "refuted",
+              "detail": "total expected 11826 got 10203"
+            },
+            {
+              "stepIndex": 10,
+              "kind": "refuted",
+              "detail": "total expected 11826 got 10203"
+            }
+          ]
+        },
+        {
+          "scenarioId": "book-unseen-04",
+          "tier": "unseen",
+          "rootStepIndex": 4,
+          "classification": "model-limitation: no transition declared for the action on the current screen",
+          "failingSteps": [
+            {
+              "stepIndex": 4,
+              "kind": "non-answer",
+              "outcome": "unmodelled",
+              "detail": "simulator reported a non-answer"
+            },
+            {
+              "stepIndex": 5,
+              "kind": "non-answer",
+              "outcome": "unmodelled",
+              "detail": "simulator reported a non-answer"
+            }
+          ]
+        },
+        {
+          "scenarioId": "book-bound-04",
+          "tier": "boundary",
+          "rootStepIndex": 6,
+          "classification": "model-limitation: guard checks the raw value length instead of the trimmed value",
+          "failingSteps": [
+            {
+              "stepIndex": 6,
+              "kind": "refuted",
+              "detail": "message expected \"Enter your full name.\" got \"Enter a 10-digit phone number.\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "historicalComparison": [
+    {
+      "app": "shopping",
+      "reportPath": "reports/reference-shopping.verify.json",
+      "stepPerfect": 173,
+      "authoredSteps": 185,
+      "comparedSteps": 185,
+      "ambiguousAlignments": 0,
+      "missingAlignments": 0
+    },
+    {
+      "app": "booking",
+      "reportPath": "reports/reference-booking.verify.json",
+      "stepPerfect": 193,
+      "authoredSteps": 223,
+      "comparedSteps": 218,
+      "ambiguousAlignments": 1,
+      "missingAlignments": 0
+    }
+  ],
+  "totals": {
+    "verificationAlignmentSteps": 0,
+    "simulatorDefectSteps": 0,
+    "modelLimitationSteps": 37,
+    "failedSteps": 37
+  }
+}

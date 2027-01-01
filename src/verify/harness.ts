@@ -5,6 +5,21 @@ import type { CompiledModel } from "../model/compiled.js";
 import { simulate, SimulationScriptError } from "../simulator/simulate.js";
 import { actionScriptSchema } from "../simulator/script.js";
 
+/**
+ * The screen state an action runs on. For step 0 the scenario starts at the model's initial
+ * screen, so ambiguous labels shared across screens (for example several "Continue" buttons)
+ * can be disambiguated by the initial screen instead of being reported as ambiguous.
+ */
+function expectedScreenState(
+  compiled: CompiledModel,
+  alignment: AppAlignment,
+  expectedSteps: ExpectedStepLike[],
+  stepIndex: number,
+): string | null {
+  if (stepIndex === 0) return screenStateOf(compiled, alignment, compiled.initialScreen);
+  return expectedSteps[stepIndex - 1]?.screen ?? expectedSteps[stepIndex - 1]?.step ?? null;
+}
+
 export const VERIFICATION_TIERS = ["recording", "heldout", "unseen", "boundary"] as const;
 export type VerificationTier = (typeof VERIFICATION_TIERS)[number];
 
@@ -255,8 +270,7 @@ export function verifyModel(input: VerifyInput): VerificationReport {
       let stopReason: string | null = null;
       for (const [stepIndex, step] of scenario.steps.entries()) {
         const key = stepKey(input.app, step);
-        const previousExpected = stepIndex === 0 ? null : (expectedSteps[stepIndex - 1]?.screen ?? expectedSteps[stepIndex - 1]?.step ?? null);
-        const resolution = resolveAction(compiled, input.alignment, key, previousExpected);
+        const resolution = resolveAction(compiled, input.alignment, key, expectedScreenState(compiled, input.alignment, expectedSteps, stepIndex));
         if (resolution.kind === "missing") {
           alignment.missing.push({ scenarioId: scenario.id, stepIndex, key, reason: resolution.reason });
           stopReason = "missing";
@@ -488,8 +502,7 @@ export function compareScenario(input: {
   for (const [stepIndex, step] of input.scenario.steps.entries()) {
     const key = stepKey(input.app, step);
     keys.push(`${key}${step.value === undefined ? "" : `=${String(step.value)}`}`);
-    const previousExpected = stepIndex === 0 ? null : (expectedSteps[stepIndex - 1]?.screen ?? expectedSteps[stepIndex - 1]?.step ?? null);
-    const resolution = resolveAction(compiled, input.alignment, key, previousExpected);
+    const resolution = resolveAction(compiled, input.alignment, key, expectedScreenState(compiled, input.alignment, expectedSteps, stepIndex));
     if (resolution.kind === "missing") {
       alignment.missing.push({ stepIndex, key, reason: resolution.reason });
       break;

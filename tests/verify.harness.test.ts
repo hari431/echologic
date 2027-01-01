@@ -105,6 +105,22 @@ describe("EL-05 verification harness", () => {
     expect(report.alignment.ambiguous[0]?.candidates).toEqual(expect.arrayContaining(["act-go", "act-go-duplicate"]));
   });
 
+  it("resolves a first-step ambiguous label using the model's initial screen", () => {
+    const model = buildModel((m) => {
+      m.actions.push({ id: "act-go-other", screenId: "scr-b", kind: "click", label: "Go" });
+    });
+    const report = verifyModel({
+      app: "shopping",
+      model,
+      scenarios: { recording: [{ id: "mini-first", tier: "recording", steps: [{ action: "increment", product: "lamp" }] }], heldout: [], unseen: [], boundary: [] },
+      expected: { recording: [{ id: "mini-first", steps: [{ screen: "state-b", message: { kind: "info", text: "Went." } }] }], heldout: [], unseen: [], boundary: [] },
+      alignment: ALIGNMENT,
+    });
+    expect(report.alignment.ambiguous).toEqual([]);
+    expect(report.alignment.resolved).toBe(1);
+    expect(report.overall.stepPerfect).toBe(1);
+  });
+
   it("lists non-answers and unsupported guards in the ledger rather than as confirmations", () => {
     const model = buildModel((m) => {
       m.transitions[1].guards = ["lower(x) == 'a'"];

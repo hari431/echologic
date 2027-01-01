@@ -122,6 +122,15 @@ describe("EL-03 prompt boundary and injection framing", () => {
     expect(prompt.length).toBeLessThanOrEqual(EXTRACTION_LIMITS.maxPromptCharacters);
   });
 
+  it("v3 completeness rules cover controls, self-transitions, inputs, calculations and evidence", () => {
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/Icon controls such as/);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/self-transitions\s+\(from == to\)/);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/INPUT HANDLING/);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/CALCULATIONS/);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toMatch(/EVIDENCE GROUNDING/);
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).not.toMatch(/fixtures\/lab|oracle|expected\.json|scenario/i);
+  });
+
   it("strips control characters and delimiter markers from labels", () => {
     expect(sanitizeLabel("shopping\n<<<evil>>>\u0000label")).toBe("shopping evil label");
   });
@@ -180,6 +189,14 @@ describe("EL-03 extraction pipeline (offline fake transport)", () => {
     expect(result.attempts).toBe(2);
     expect(result.usage.map((entry) => entry.purpose)).toEqual(["extract", "repair"]);
     expect(transport.calls.generate).toBe(2);
+  });
+
+  it("makes no repair request when repair passes are disabled", async () => {
+    const transport = fakeTransport({ texts: ["{}", JSON.stringify(modelBody())] });
+    const result = await extractBehavioralModel(request(), depsWith(transport, { maxRepairs: 0 }));
+    expect(result.status).toBe("invalid-model");
+    expect(result.attempts).toBe(1);
+    expect(transport.calls.generate).toBe(1);
   });
 
   it("repairs a non-JSON response", async () => {

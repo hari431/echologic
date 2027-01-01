@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "app": "booking",
+  "modelId": "reference-booking-v1",
+  "compiledDigest": "9d82ca80cd6713ad924a1b7d34bf181e9aab8fb991648393478bde4e16089d55",
+  "sourceModelDigest": "019dc44d07c17221cf103b229efb7b544e2216c8890b283be31407ebf9fa9477",
+  "promptVersion": "el06-reference-v1",
+  "tiers": {
+    "recording": {
+      "scenarios": 5,
+      "steps": 52,
+      "comparedSteps": 52,
+      "screenMatched": 52,
+      "messageCompared": 52,
+      "messageMatched": 52,
+      "valuesChecked": 52,
+      "valuesMatched": 52,
+      "stepPerfect": 52,
+      "stepPerfectScenarios": 5,
+      "nonAnswers": {}
+    },
+    "heldout": {
+      "scenarios": 5,
+      "steps": 72,
+      "comparedSteps": 72,
+      "screenMatched": 72,
+      "messageCompared": 72,
+      "messageMatched": 71,
+      "valuesChecked": 72,
+      "valuesMatched": 65,
+      "stepPerfect": 65,
+      "stepPerfectScenarios": 4,
+      "nonAnswers": {}
+    },
+    "unseen": {
+      "scenarios": 4,
+      "steps": 41,
+      "comparedSteps": 41,
+      "screenMatched": 39,
+      "messageCompared": 39,
+      "messageMatched": 37,
+      "valuesChecked": 39,
+      "valuesMatched": 24,
+      "stepPerfect": 24,
+      "stepPerfectScenarios": 1,
+      "nonAnswers": {
+        "unmodelled": 2
+      }
+    },
+    "boundary": {
+      "scenarios": 5,
+      "steps": 58,
+      "comparedSteps": 58,
+      "screenMatched": 58,
+      "messageCompared": 58,
+      "messageMatched": 57,
+      "valuesChecked": 58,
+      "valuesMatched": 58,
+      "stepPerfect": 57,
+      "stepPerfectScenarios": 4,
+      "nonAnswers": {}
+    }
+  },
+  "overall": {
+    "scenarios": 19,
+    "steps": 223,
+    "comparedSteps": 223,
+    "screenMatched": 221,
+    "messageCompared": 221,
+    "messageMatched": 217,
+    "valuesChecked": 221,
+    "valuesMatched": 199,
+    "stepPerfect": 198,
+    "stepPerfectScenarios": 14,
+    "nonAnswers": {
+      "unmodelled": 2
+    }
+  },
+  "ledger": {
+    "confirmed": [
+      "tr-service-deep-tissue",
+      "tr-service-facial",
+      "tr-continue-service-none",
+      "tr-addon-aromatherapy",
+      "tr-addon-scalp",
+      "tr-day-weekday",
+      "tr-promo-input",
+      "tr-promo-unknown",
+      "tr-promo-w15-min",
+      "tr-promo-w15-ok",
+      "tr-promo-s20-day",
+      "tr-promo-s20-ok",
+      "tr-promo-addon5-min",
+      "tr-promo-addon5-ok",
+      "tr-back-options",
+      "tr-back-details",
+      "tr-back-review",
+      "tr-field-notes",
+      "tr-details-name",
+      "tr-details-email",
+      "tr-details-notes"
+    ],
+    "refuted": [
+      "tr-service-express",
+      "tr-continue-service",
+      "tr-continue-options",
+      "tr-addon-hotstones",
+      "tr-day-saturday",
+      "tr-field-fullName",
+      "tr-field-email",
+      "tr-field-phone",
+      "tr-details-phone",
+      "tr-details-ok",
+      "tr-confirm"
+    ],
+    "unexplored": [
+      "tr-promo-empty",
+      "tr-promo-s20-min",
+      "tr-remove-promo",
+      "tr-reset"
+    ],
+    "unsupported": []
+  },
+  "predictedBranches": [],
+  "alignment": {
+    "resolved": 223,
+    "ambiguous": [],
+    "missing": [],
+    "screenMappingMissing": [],
+    "valueMappingMissing": 0,
+    "valueMappingAmbiguous": 0
+  },
+  "refutations": [
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 7,
+      "transitionId": "tr-addon-hotstones",
+      "field": "message",
+      "expected": "Promo ADDON5 was removed because it no longer applies.",
+      "actual": "Promo ADDON5 applied."
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 7,
+      "transitionId": "tr-addon-hotstones",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 8,
+      "transitionId": "tr-continue-options",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 9,
+      "transitionId": "tr-field-fullName",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 10,
+      "transitionId": "tr-field-email",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 11,
+      "transitionId": "tr-field-phone",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 12,
+      "transitionId": "tr-details-ok",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-held-03",
+      "stepIndex": 13,
+      "transitionId": "tr-confirm",
+      "field": "value",
+      "expected": 11583,
+      "actual": 11042
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 5,
+      "transitionId": "tr-service-express",
+      "field": "message",
+      "expected": "Hot Stone Therapy was removed because it is not available with Express Massage.",
+      "actual": null
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 5,
+      "transitionId": "tr-service-express",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 6,
+      "transitionId": "tr-continue-service",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 7,
+      "transitionId": "tr-continue-options",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 8,
+      "transitionId": "tr-field-fullName",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 9,
+      "transitionId": "tr-field-email",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 10,
+      "transitionId": "tr-field-phone",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 11,
+      "transitionId": "tr-details-ok",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-01",
+      "stepIndex": 12,
+      "transitionId": "tr-confirm",
+      "field": "value",
+      "expected": 7253,
+      "actual": 9201
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 4,
+      "transitionId": "tr-day-saturday",
+      "field": "message",
+      "expected": "Promo STUDENT20 was removed because it no longer applies.",
+      "actual": "Promo STUDENT20 applied."
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 4,
+      "transitionId": "tr-day-saturday",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 5,
+      "transitionId": "tr-continue-options",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 6,
+      "transitionId": "tr-field-fullName",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 7,
+      "transitionId": "tr-field-email",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 8,
+      "transitionId": "tr-field-phone",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 9,
+      "transitionId": "tr-details-ok",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-unseen-02",
+      "stepIndex": 10,
+      "transitionId": "tr-confirm",
+      "field": "value",
+      "expected": 11826,
+      "actual": 10203
+    },
+    {
+      "scenarioId": "book-bound-04",
+      "stepIndex": 6,
+      "transitionId": "tr-details-phone",
+      "field": "message",
+      "expected": "Enter your full name.",
+      "actual": "Enter a 10-digit phone number."
+    }
+  ],
+  "reportDigest": "0c3dbf475286795d57d30676cb42bfb89d3d1a45b2ae94e15761840793adb8da"
+}

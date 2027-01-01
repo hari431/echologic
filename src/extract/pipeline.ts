@@ -41,6 +41,8 @@ export type ExtractionDeps = {
   pollIntervalMs?: number;
   maxRetries?: number;
   maxCapacityRetries?: number;
+  /** Schema-repair passes allowed after an invalid response; 0 disables repair requests. */
+  maxRepairs?: number;
   diagnostics?: ExtractionDiagnosticsStore;
 };
 
@@ -284,6 +286,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   const pollIntervalMs = deps.pollIntervalMs ?? EXTRACTION_LIMITS.pollIntervalMs;
   const maxRetries = deps.maxRetries ?? EXTRACTION_LIMITS.maxRetries;
   const maxCapacityRetries = deps.maxCapacityRetries ?? EXTRACTION_LIMITS.maxCapacityRetries;
+  const maxRepairs = deps.maxRepairs ?? EXTRACTION_LIMITS.maxRepairs;
 
   const invalid = validateRequest(request);
   if (invalid !== null) {
@@ -557,7 +560,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     } catch {
       repairBudgetAvailable = false;
     }
-    if (!outcome.ok && repairBudgetAvailable) {
+    if (!outcome.ok && maxRepairs > 0 && repairBudgetAvailable) {
       repaired = true;
       const repair = await generateCall("repair", `${userPrompt}\n\n${buildRepairPrompt(first.text, outcome.diagnostics)}`);
       if (!repair.ok) return failureFromGeneration(repair, finishError);

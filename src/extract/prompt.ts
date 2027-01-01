@@ -99,23 +99,41 @@ EXPRESSION DSL (parsed to an AST; never JavaScript)
 COMPLETENESS RULES (learned from the E02/EchoLogic extraction comparison)
 - Enumerate EVERY distinct visible control and input as its own action. Repeated rows each need
   their own actions: if six products have increment and decrement controls, emit 12 actions, not
-  a sample of them.
+  a sample of them. Icon controls such as "+" and "-" are controls: emit a separate action for
+  each of them even when their effect is similar.
+- Controls that become visible only after a toggle (for example people counters after a split
+  toggle) still need their own actions and transitions once they are visible in any recording.
 - Every action that visibly changes any value, selection, list, message or display MUST have at
   least one transition, even when the screen stays the same. Use from == to for in-place changes
   and effects to assign the updated variable. This includes quantity steppers, toggles, preset
   buttons, split controls and people counters.
+- A single-screen application still needs one transition per action: self-transitions
+  (from == to) are the expected shape, not an exception. Prefer a separate self-transition for
+  each action over sharing one transition between different actions.
 - Do not mark a feature unsupported when its control is visible and its effect is visible. The
   unsupported list is for behaviour whose effect cannot be determined, not for behaviour that
-  changes state without changing screen.
-- Derive every numeric value the interface displays (subtotal, discount, shipping, tax, total,
-  tip, per-person amount, fees) from the state variables, using the expression DSL.
+  changes state without changing screen. If split, people, preset or reset controls are visible,
+  model them instead of listing them as unsupported.
+- INPUT HANDLING: for an input or select action, the typed or selected value is written to the
+  action's declared variable before guards and effects are evaluated. Guards on that action may
+  therefore reference the new value directly. Do not overwrite the input variable with a no-op
+  effect; use effects only when the action also updates some other state. A button that changes
+  a value (a preset or toggle) is a click action plus a transition effect.
+- CALCULATIONS: derive every numeric value the interface displays (subtotal, discount, shipping,
+  tax, total, tip, tip amount, per-person amount, fees) from the state variables, using the
+  expression DSL. Include conditional derived values where the display depends on a toggle (for
+  example a per-person amount shown only while splitting). Follow the MONEY RULE and use
+  roundHalfUp for exact integer conversion; never leave a displayed number unbound or guessed.
 - Include every screen visible in the recordings, including confirmation, empty-cart and error
   states. Use the exact visible heading as the title where possible; otherwise use a neutral id.
-- observed transitions need a valid recordingId and a time span within that recording. Approximate
-  action moments are acceptable; do not omit an observed transition because the exact span is
-  uncertain.
+- EVIDENCE GROUNDING: every observed transition needs a valid recordingId from the metadata and
+  a time span inside that recording's durationMs with 0 <= tStartMs < tEndMs. Approximate action
+  moments are acceptable, but never cite a recording or timestamp you did not observe, and do not
+  omit an observed transition because the exact span is uncertain. When the same action appears in
+  several recordings, cite the clearest one.
 - inferred transitions are only for branches no recording shows; they must be backed by a
-  branchHypothesis and have evidence: null.
+  branchHypothesis and have evidence: null. Do not use inferred transitions to cover behaviour
+  that was actually visible in a recording.
 
 OUTPUT RULES
 - Return ONLY the JSON object matching the schema. No markdown fences, no commentary.

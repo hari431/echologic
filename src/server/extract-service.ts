@@ -57,6 +57,7 @@ export type ExtractionServiceOptions = {
   rateLimiter?: ClientRateLimiter;
   concurrency?: Semaphore;
   maxRetries?: number;
+  maxRepairs?: number;
   diagnostics?: ExtractionDiagnosticsStore;
 };
 
@@ -81,6 +82,7 @@ export class ExtractionService {
   private readonly transport: GeminiTransport | undefined;
   private readonly now: () => Date;
   private readonly maxRetries: number;
+  private readonly maxRepairs: number;
   private readonly diagnostics: ExtractionDiagnosticsStore | undefined;
 
   constructor(options: ExtractionServiceOptions = {}) {
@@ -106,6 +108,8 @@ export class ExtractionService {
     this.now = options.now ?? (() => new Date());
     const retriesEnv = Number.parseInt(process.env["GEMINI_MAX_RETRIES"] ?? "", 10);
     this.maxRetries = options.maxRetries ?? (Number.isInteger(retriesEnv) && retriesEnv >= 0 ? retriesEnv : EXTRACTION_LIMITS.maxRetries);
+    const repairsEnv = Number.parseInt(process.env["GEMINI_MAX_REPAIRS"] ?? "", 10);
+    this.maxRepairs = options.maxRepairs ?? (Number.isInteger(repairsEnv) && repairsEnv >= 0 ? repairsEnv : EXTRACTION_LIMITS.maxRepairs);
     const diagnosticsEnabled = (process.env["EXTRACTION_DIAGNOSTICS"] ?? "on") !== "off";
     this.diagnostics =
       options.diagnostics ??
@@ -184,6 +188,7 @@ export class ExtractionService {
         usage: this.usage,
         now: this.now,
         maxRetries: this.maxRetries,
+        maxRepairs: this.maxRepairs,
         ...(this.diagnostics === undefined ? {} : { diagnostics: this.diagnostics }),
       },
     );

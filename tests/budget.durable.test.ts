@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { BudgetStateError, DurableGenerationBudget, countLedgerGenerations } from "../src/extract/durable-budget.js";
+import { ExtractionService } from "../src/server/extract-service.js";
 
 const WORKER = fileURLToPath(new URL("./helpers/budget-worker.mjs", import.meta.url));
 const dirs: string[] = [];
@@ -98,6 +99,53 @@ describe("durable cross-process generation budget", () => {
     await expect(budget.tryReserve()).rejects.toBeInstanceOf(BudgetStateError);
     expect(readFileSync(statePath, "utf8")).toBe("{not valid json");
     expect(budget.verifyState().ok).toBe(false);
+  });
+
+  it("keeps a reservation across a restart and blocks a resized instance until the cap is raised", async () => {
+    const dir = tempDir(Array.from({ length: 13 }, (_, index) => usageLine(index)));
+    const usageLog = join(dir, "extraction-usage.jsonl");
+    const statePath = join(dir, "state.json");
+    const first = new DurableGenerationBudget({ limit: 14, usageLogPath: usageLog, statePath });
+    expect(await first.tryReserve()).toBe(true);
+    expect(first.remaining()).toBe(0);
+
+    const afterRestart = new DurableGenerationBudget({ limit: 14, usageLogPath: usageLog, statePath });
+    expect(afterRestart.usedCount()).toBe(14);
+    expect(afterRestart.remaining()).toBe(0);
+    expect(await afterRestart.tryReserve()).toBe(false);
+
+    const raised = new DurableGenerationBudget({ limit: 15, usageLogPath: usageLog, statePath });
+    expect(await raised.tryReserve()).toBe(true);
+    expect(raised.usedCount()).toBe(15);
+    expect(JSON.parse(readFileSync(statePath, "utf8"))).toMatchObject({ baselineUsed: 13, reserved: 2 });
+    expect(readFileSync(usageLog, "utf8").trim().split("\n")).toHaveLength(13);
+  });
+
+  it("shares one durable budget between independent service instances (CLI and web entry points)", async () => {
+    const dir = tempDir(Array.from({ length: 13 }, (_, index) => usageLine(index)));
+    const usageLog = join(dir, "extraction-usage.jsonl");
+    const statePath = join(dir, "state.json");
+    const base = { apiKey: "test-key", usageLogPath: usageLog, budgetStatePath: statePath, budgetLimit: 14 };
+    const serviceA = new ExtractionService(base);
+    expect(serviceA.budgetSnapshot()).toEqual({ limit: 14, used: 13, remaining: 1 });
+    const invalid = await serviceA.run({ neutralLabel: "label", recordings: [], consent: true, clientId: "cli" });
+    expect(invalid.status).toBe("invalid-input");
+    expect(invalid.budget).toEqual({ limit: 14, used: 13, remaining: 1 });
+
+    const shared = new DurableGenerationBudget({ limit: 14, usageLogPath: usageLog, statePath });
+    expect(await shared.tryReserve()).toBe(true);
+
+    const serviceB = new ExtractionService(base);
+    expect(serviceB.budgetSnapshot()).toEqual({ limit: 14, used: 14, remaining: 0 });
+    const refused = await serviceB.run({
+      neutralLabel: "label",
+      recordings: [{ recordingId: "rec-1", neutralLabel: "label", bytes: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]), durationMs: 1000 }],
+      consent: true,
+      clientId: "web",
+    });
+    expect(refused.status).toBe("budget-exhausted");
+    expect(refused.code).toBe("GENERATION_BUDGET_EXHAUSTED");
+    expect(readFileSync(usageLog, "utf8").trim().split("\n")).toHaveLength(13);
   });
 
   it("does not consume a slot when the ledger already reached the cap", async () => {

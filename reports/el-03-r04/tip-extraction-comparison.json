@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "EL-03-R04",
+  "note": "The single authorized R04 request failed with HTTP 503, so no revised model exists. All comparison axes for the new extraction are null rather than estimated.",
+  "previousExtraction": {
+    "milestone": "EL-03-R02",
+    "requestId": "fb73c39d-ac9c-4bf9-a8c1-2090714148a7",
+    "promptVersion": "el03-extract-v2",
+    "geminiModel": "gemini-3.8-flash",
+    "recordings": "fixtures/thirdparty/recordings.manifest.json",
+    "recordingSetVersion": 1,
+    "videoFps": 1,
+    "latencyMs": 255375,
+    "tokens": {
+      "input": 2247,
+      "output": 1682,
+      "total": 5731
+    },
+    "compiledDigest": "8af99a5156b904dbbd7f765ed5def63badd1db26766f9b1be67cc5d802105cca",
+    "scenarioStepAccuracy": {
+      "stepPerfect": 10,
+      "authoredSteps": 34,
+      "comparedSteps": 25,
+      "nonAnswers": {
+        "unmodelled": 15
+      }
+    },
+    "recorded": {
+      "scenarios": 3,
+      "steps": 11,
+      "comparedSteps": 8,
+      "screenMatched": 3,
+      "messageCompared": 3,
+      "messageMatched": 3,
+      "valuesChecked": 12,
+      "valuesMatched": 12,
+      "stepPerfect": 3,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 5
+      }
+    },
+    "heldout": {
+      "scenarios": 4,
+      "steps": 16,
+      "comparedSteps": 11,
+      "screenMatched": 4,
+      "messageCompared": 4,
+      "messageMatched": 4,
+      "valuesChecked": 16,
+      "valuesMatched": 16,
+      "stepPerfect": 4,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 7
+      }
+    },
+    "boundary": {
+      "scenarios": 3,
+      "steps": 7,
+      "comparedSteps": 6,
+      "screenMatched": 3,
+      "messageCompared": 3,
+      "messageMatched": 3,
+      "valuesChecked": 12,
+      "valuesMatched": 12,
+      "stepPerfect": 3,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 3
+      }
+    },
+    "actionRecovery": {
+      "definition": "unique action keys exercised by frozen scenarios",
+      "oracleActions": 9,
+      "coveredActions": 7,
+      "recall": 0.7778,
+      "precision": 1,
+      "missingKeys": [
+        "clickPeoplePlus",
+        "setPeople"
+      ]
+    },
+    "transitionCoverage": {
+      "actions": 8,
+      "transitions": 2,
+      "screens": 1,
+      "unsupported": 1
+    },
+    "mutations": {
+      "detected": 3,
+      "total": 6,
+      "inconclusive": 3,
+      "rate": 0.5
+    },
+    "typedValueRecovery": {
+      "checked": 40,
+      "matched": 40
+    }
+  },
+  "currentAttempt": {
+    "milestone": "EL-03-R04",
+    "requestId": "63992a08-cc42-4e8b-9b83-f6d6e2da6083",
+    "promptVersion": "el03-extract-v3",
+    "geminiModel": "gemini-3.8-flash",
+    "recordings": "fixtures/thirdparty/recordings.revised.manifest.json",
+    "recordingSetVersion": 2,
+    "videoFps": 2,
+    "maxRetries": 0,
+    "maxRepairs": 0,
+    "outcome": "extraction-failed",
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503,
+    "latencyMs": 1880,
+    "attempts": 1,
+    "repaired": false,
+    "tokens": null,
+    "modelProduced": false,
+    "verification": null,
+    "mutations": null,
+    "actionRecovery": null,
+    "typedValueRecovery": null,
+    "providerMessage": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+  },
+  "budget": {
+    "cap": 14,
+    "usedAfter": 14,
+    "ledgerRecords": 14,
+    "historicalPreserved": 13,
+    "remaining": 0,
+    "state": {
+      "schemaVersion": 1,
+      "baselineUsed": 13,
+      "reserved": 1,
+      "updatedAt": "2027-01-01T14:49:10.278Z"
+    }
+  },
+  "comparisonAxes": [
+    {
+      "axis": "full scenario step accuracy",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "recorded accuracy",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "held-out accuracy",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "action precision and recall",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "transition coverage",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "unsupported behavior",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "typed-value recovery",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "mutation detection",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    },
+    {
+      "axis": "latency and token consumption",
+      "previous": true,
+      "revised": null,
+      "status": "not comparable: no revised model (HTTP 503)"
+    }
+  ]
+}

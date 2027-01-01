@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "recordingSet": "tip-calculator-revised-v1",
+  "app": "tip-calculator",
+  "note": "Recording-only flows for the EL-03-R04 revised recording set. They are authored to exercise every visible tip-calculator control with varied inputs; the frozen held-out, unseen, boundary scenarios and expected answers are not read by the recorder and stay isolated.",
+  "flows": [
+    {
+      "id": "tp-rev-01",
+      "title": "Every tip preset with a 90 dollar bill",
+      "steps": [
+        { "action": "setBill", "value": "90" },
+        { "action": "clickPreset", "value": "10" },
+        { "action": "clickPreset", "value": "15" },
+        { "action": "clickPreset", "value": "18" },
+        { "action": "clickPreset", "value": "20" },
+        { "action": "clickPreset", "value": "25" }
+      ]
+    },
+    {
+      "id": "tp-rev-02",
+      "title": "Custom bill and custom tip inputs",
+      "steps": [
+        { "action": "setBill", "value": "64.5" },
+        { "action": "setTip", "value": "12.5" },
+        { "action": "setBill", "value": "150" },
+        { "action": "setTip", "value": "22.5" },
+        { "action": "clickPreset", "value": "15" }
+      ]
+    },
+    {
+      "id": "tp-rev-03",
+      "title": "Split toggle with people plus, direct entry, minus and toggle off",
+      "steps": [
+        { "action": "setBill", "value": "120" },
+        { "action": "clickPreset", "value": "20" },
+        { "action": "clickSplit" },
+        { "action": "clickPeoplePlus" },
+        { "action": "clickPeoplePlus" },
+        { "action": "setPeople", "value": "6" },
+        { "action": "clickPeopleMinus" },
+        { "action": "clickSplit" }
+      ]
+    },
+    {
+      "id": "tp-rev-04",
+      "title": "People controls from direct entry to the maximum",
+      "steps": [
+        { "action": "setBill", "value": "84" },
+        { "action": "clickPreset", "value": "18" },
+        { "action": "clickSplit" },
+        { "action": "setPeople", "value": "3" },
+        { "action": "clickPeopleMinus" },
+        { "action": "setPeople", "value": "5" },
+        { "action": "clickPeoplePlus" },
+        { "action": "setPeople", "value": "50" }
+      ]
+    },
+    {
+      "id": "tp-rev-05",
+      "title": "Custom tip replaced by presets on changing bills",
+      "steps": [
+        { "action": "setBill", "value": "45" },
+        { "action": "clickPreset", "value": "25" },
+        { "action": "setTip", "value": "7.5" },
+        { "action": "clickPreset", "value": "10" },
+        { "action": "setBill", "value": "260" },
+        { "action": "clickPreset", "value": "18" }
+      ]
+    },
+    {
+      "id": "tp-rev-06",
+      "title": "Combined split flow with changing bill, tip and people",
+      "steps": [
+        { "action": "setBill", "value": "200" },
+        { "action": "clickPreset", "value": "15" },
+        { "action": "clickSplit" },
+        { "action": "clickPeoplePlus" },
+        { "action": "setBill", "value": "75.5" },
+        { "action": "setTip", "value": "20" },
+        { "action": "clickPeoplePlus" },
+        { "action": "clickSplit" }
+      ]
+    }
+  ]
+}

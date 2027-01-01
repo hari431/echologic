@@ -1,4 +1,5 @@
 const parsedVideoFps = Number.parseFloat(process.env["GEMINI_VIDEO_FPS"] ?? "");
+const parsedMaxRepairs = Number.parseInt(process.env["GEMINI_MAX_REPAIRS"] ?? "", 10);
 
 /** Static bounds and controls for the EL-03 Gemini extraction pipeline. */
 export const EXTRACTION_LIMITS = {
@@ -25,6 +26,11 @@ export const EXTRACTION_LIMITS = {
   generateTimeoutMs: 300_000,
   /** Bounded retries for 429 and 503 only. */
   maxRetries: 2,
+  /**
+   * Schema-repair passes allowed after an invalid model response. 1 is the default; a controlled
+   * single-request experiment sets GEMINI_MAX_REPAIRS=0 so an invalid response costs no extra call.
+   */
+  maxRepairs: Number.isInteger(parsedMaxRepairs) && parsedMaxRepairs >= 0 ? parsedMaxRepairs : 1,
   /**
    * Capacity (HTTP 503) retries are capped separately and use a longer backoff so a burst of
    * provider capacity errors cannot consume the whole assignment budget in one extraction.
