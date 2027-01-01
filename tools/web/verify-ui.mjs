@@ -114,7 +114,21 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForSelector("text=Behavioral library");
 
-  // Home -> capability card to Reconstruct
+  // Home: snapshot provenance counts and every homepage action
+  const homeText = await page.locator("main").innerText();
+  check(homeText.includes("1 live Gemini") && homeText.includes("1 recovered Gemini"), "home: library snapshot distinguishes live and recovered Gemini counts");
+  await page.getByRole("button", { name: /Reconstruct an application/ }).click();
+  await page.locator("main h1", { hasText: "Reconstruct an application" }).waitFor();
+  check(true, "home hero primary action navigates to Reconstruct");
+  await page.locator("aside.sidebar nav button.nav-item", { hasText: "Home" }).click();
+  await page.getByRole("button", { name: /Explore a demo/ }).click();
+  await page.locator("main h1", { hasText: "Explore demo applications" }).waitFor();
+  check(true, "home hero secondary action navigates to Explore Demos");
+  await page.locator("aside.sidebar nav button.nav-item", { hasText: "Home" }).click();
+  await page.getByRole("button", { name: /Change Detection/ }).first().click();
+  await page.locator("main h1", { hasText: "Detect meaningful behavior changes" }).waitFor();
+  check(true, "home Change Detection card navigates to Change Detection");
+  await page.locator("aside.sidebar nav button.nav-item", { hasText: "Home" }).click();
   await page.getByRole("button", { name: /Behavior Explorer/ }).first().click();
   await page.locator("main h1", { hasText: "Explore the behavioral model" }).waitFor();
   check(true, "home capability card navigates to Behavior Explorer");
@@ -150,21 +164,44 @@ try {
   await page.waitForSelector("table.compare-table");
   check(true, "simulator: predicted vs observed comparison renders");
   await page.selectOption("#sim-model-select", "live-shopping-recovered");
+  await page.waitForSelector(".badge.info");
+  check(
+    (await page.locator("section.card").first().innerText()).includes("Deterministically recovered Gemini"),
+    "simulator: recovered shopping model shows the recovered-Gemini badge",
+  );
+  await page.selectOption("#sim-model-select", "tip-calculator-extracted");
   await page.waitForSelector(".badge.live");
   check(
     (await page.locator("section.card").first().innerText()).includes("Live Gemini extraction"),
-    "simulator: recovered shopping model shows the live Gemini badge",
+    "simulator: tip-calculator model shows the live Gemini badge",
   );
+  await page.selectOption("#sim-model-select", "reference-shopping");
+  await page.waitForSelector(".badge.synthetic");
   await page.screenshot({ path: resolve(outputDir, "el-ui-01-simulator-workflow.png"), fullPage: true });
   checks.push("shot el-ui-01-simulator-workflow.png");
 
-  // Verification: switch to the live recovered shopping report
+  // Verification: separate accuracy/coverage metrics and provenance badges
   await openSection(page, SECTIONS[4], VIEWPORTS[0]);
+  const syntheticVerificationText = (await page.locator("main").innerText()).toLowerCase();
+  check(syntheticVerificationText.includes("full-scenario accuracy"), "verification: full-scenario accuracy is shown separately");
+  check(syntheticVerificationText.includes("compared-step accuracy"), "verification: compared-step accuracy is shown separately");
+  check(syntheticVerificationText.includes("comparison coverage"), "verification: comparison coverage is shown separately");
+  check(syntheticVerificationText.includes("21 / 23 (91.3%)"), "verification: synthetic shopping full-scenario accuracy matches report 21/23");
   await page.selectOption("#report-select", "reports/live/shopping.verify.json");
   await page.waitForTimeout(200);
   const verificationText = await page.locator("main").innerText();
-  check(verificationText.includes("185"), "verification: live recovered shopping report shows its 185-step denominator");
-  check(verificationText.includes("Live Gemini extraction"), "verification: live report carries its evidence badge");
+  check(verificationText.includes("185"), "verification: recovered shopping report shows its 185-step denominator");
+  check(verificationText.includes("0 / 23 (0.0%)"), "verification: recovered shopping full-scenario accuracy is 0/23");
+  check(verificationText.includes("9 / 23 (39.1%)"), "verification: recovered shopping compared-step accuracy is 9/23");
+  check(verificationText.includes("23 / 185 (12.4%)"), "verification: recovered shopping comparison coverage is 23/185");
+  check(verificationText.includes("Deterministically recovered Gemini"), "verification: recovered report carries the recovered-Gemini badge");
+  await page.selectOption("#report-select", "reports/tip-calculator.verify.json");
+  await page.waitForTimeout(200);
+  const tipVerificationText = await page.locator("main").innerText();
+  check(tipVerificationText.includes("Live Gemini extraction"), "verification: tip report carries the live Gemini badge");
+  check(tipVerificationText.includes("10 / 25 (40.0%)") && tipVerificationText.includes("25 / 34 (73.5%)"), "verification: tip report shows step accuracy 10/25 at 73.5% coverage");
+  await page.screenshot({ path: resolve(outputDir, "el-ui-01-verification-metrics.png"), fullPage: true });
+  checks.push("shot el-ui-01-verification-metrics.png");
 
   // Change detection: three reports, correct labels, read-only behaviour
   await openSection(page, SECTIONS[5], VIEWPORTS[0]);
@@ -178,19 +215,36 @@ try {
   const tipText = await page.locator("main").innerText();
   check(tipText.includes("3 / 6"), "change detection: live tip report displays 3 / 6");
   check(tipText.includes("Live Gemini extraction"), "change detection: live tip report is labelled live Gemini");
-  check(tipText.includes("Synthetic reference") === false, "change detection: live tip report is not labelled synthetic");
+  check(tipText.includes("Synthetic reference — not Gemini") === false, "change detection: live tip report is not labelled synthetic");
+  check(tipText.includes("Historical evidence — committed report, read only"), "change detection: live tip report is marked as historical evidence");
+  check(tipText.includes("Historical evidence vs executable verification"), "change detection: historical vs executable explanation is present");
+  check(tipText.includes("Run selected (") === false, "change detection: historical report exposes no run controls");
+  await page.selectOption("#mutation-report-select", "reports/mutations.shopping-live.json");
+  await page.waitForTimeout(200);
+  const recoveredText = await page.locator("main").innerText();
+  check(recoveredText.includes("0 / 8"), "change detection: recovered shopping report displays 0 / 8");
+  check(recoveredText.includes("Deterministically recovered Gemini"), "change detection: recovered shopping report carries the recovered-Gemini badge");
   await page.selectOption("#mutation-report-select", "reports/mutations.verify.json");
   await page.waitForTimeout(200);
   const syntheticText = await page.locator("main").innerText();
   check(syntheticText.includes("16 / 16"), "change detection: synthetic report displays 16 / 16");
   check(syntheticText.includes("Run selected (16)"), "change detection: synthetic report exposes the runnable mutants");
+  check(syntheticText.includes("Executable verification — runnable in this session"), "change detection: runnable suite is marked executable");
 
-  // Laboratory: diagnostics, budget and mutation summary
+  // Laboratory: diagnostics, budget, historical mutation evidence and accuracy metrics
   await openSection(page, SECTIONS[6], VIEWPORTS[0]);
   const labText = await page.locator("main").innerText();
+  const labLower = labText.toLowerCase();
   check(labText.includes("16 / 16 detected"), "laboratory: synthetic mutation summary is 16 / 16");
   check(labText.includes("3 / 6 detected"), "laboratory: live tip mutation summary is 3 / 6");
-  check(labText.includes("0 / 8 detected"), "laboratory: live shopping mutation summary is 0 / 8");
+  check(labText.includes("0 / 8 detected"), "laboratory: recovered shopping mutation summary is 0 / 8");
+  check(labText.includes("Recovered Gemini conformance reports"), "laboratory: recovered Gemini conformance count is shown separately");
+  check(labText.includes("Historical evidence — committed report"), "laboratory: mutation reports are marked historical evidence");
+  check(labText.includes("Historical evidence vs executable verification"), "laboratory: historical vs executable distinction is stated");
+  check(
+    labLower.includes("full-scenario accuracy") && labLower.includes("compared-step accuracy") && labLower.includes("comparison coverage"),
+    "laboratory: conformance summary separates the three metrics",
+  );
   check(labText.includes("Diagnostics & budget"), "laboratory: diagnostics and budget section present");
   check(labText.includes("Generation usage"), "laboratory: generation usage table present");
 
@@ -217,8 +271,16 @@ try {
   check(library.models.length === 4, `api: library returns four models (${library.models.length})`);
   check(
     library.reports.mutations.length === 3 &&
-      library.reports.mutations.filter((entry) => entry.extracted).every((entry) => entry.kind === "live-gemini"),
-    "api: mutation reports keep their evidence kind",
+      library.reports.mutations.some((entry) => entry.kind === "synthetic-reference" && !entry.extracted) &&
+      library.reports.mutations.some((entry) => entry.kind === "live-gemini" && entry.extracted) &&
+      library.reports.mutations.some((entry) => entry.kind === "recovered-gemini" && entry.extracted),
+    "api: mutation reports keep their three provenance kinds",
+  );
+  check(
+    library.models.filter((model) => model.sourceKind === "recovered-gemini").length === 1 &&
+      library.models.filter((model) => model.sourceKind === "live-gemini").length === 1 &&
+      library.models.filter((model) => model.sourceKind === "synthetic-reference").length === 2,
+    "api: models keep synthetic, live and recovered provenance",
   );
 
   await context.close();

@@ -74,7 +74,7 @@ export function DemosView({ library }: { library: LibraryResponse | null }) {
             <div key={model.id} className="mini-card">
               <strong>{model.name}</strong>
               <div className="chip-row">
-                <SourceBadge extracted={model.extracted} />
+                <SourceBadge extracted={model.extracted} kind={model.sourceKind} />
                 <Badge tone={model.compiles ? "ok" : "err"}>{model.compiles ? "compiles" : "did not compile"}</Badge>
               </div>
               <p className="note">{model.label}</p>

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { compileModel } from "../compiler/compile.js";
 
-export type ModelSourceKind = "synthetic-reference" | "live-gemini";
+export type ModelSourceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini";
 
 export type LabModelSummary = {
   id: string;
@@ -105,11 +105,11 @@ export function listModels(): LabModelSummary[] {
     ),
     summarizeModel(
       "live-shopping-recovered",
-      "Shopper's Corner — live Gemini extraction (recovered offline)",
+      "Shopper's Corner — deterministically recovered Gemini model",
       "shopping",
-      "live-gemini",
+      "recovered-gemini",
       true,
-      "Live Gemini extraction recovered offline from the preserved request #12 response",
+      "Deterministically recovered Gemini extraction: preserved request #12 response normalized offline via allowed alias and escape rules, with no new generation call",
       resolve(root, "fixtures/extract/shopping.live.json"),
     ),
     summarizeModel(
@@ -145,9 +145,9 @@ export function loadReports(): LabReports {
   if (liveShoppingReport !== null) {
     conformance.push({
       source: "reports/live/shopping.verify.json",
-      kind: "live-gemini",
+      kind: "recovered-gemini",
       extracted: true,
-      label: "Live Gemini extraction (recovered offline) — shopping conformance",
+      label: "Deterministically recovered Gemini model — shopping conformance (offline normalization of request #12)",
       report: liveShoppingReport,
     });
   }
@@ -168,7 +168,7 @@ export function loadReports(): LabReports {
       source: "reports/mutations.verify.json",
       kind: "synthetic-reference",
       extracted: false,
-      label: "Mutation lab — synthetic reference demo models (not a Gemini accuracy claim)",
+      label: "Mutation lab — synthetic reference demo models (not a Gemini accuracy claim, rerunnable in this session)",
       runnable: true,
       report: syntheticMutations,
     });
@@ -177,9 +177,9 @@ export function loadReports(): LabReports {
   if (shoppingMutations !== null) {
     mutations.push({
       source: "reports/mutations.shopping-live.json",
-      kind: "live-gemini",
+      kind: "recovered-gemini",
       extracted: true,
-      label: "Mutation lab — live Gemini recovered shopping model",
+      label: "Mutation lab — deterministically recovered Gemini shopping model (historical evidence)",
       runnable: false,
       report: shoppingMutations,
     });
@@ -190,7 +190,7 @@ export function loadReports(): LabReports {
       source: "reports/tip-calculator.mutations.json",
       kind: "live-gemini",
       extracted: true,
-      label: "Mutation lab — live Gemini tip-calculator model (third-party)",
+      label: "Mutation lab — live Gemini tip-calculator model (third-party, historical evidence)",
       runnable: false,
       report: tipMutations,
     });

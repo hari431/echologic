@@ -203,10 +203,8 @@ export function ReconstructView({
                 )}
               </p>
               {diagnostics.length > 0 && (
-                <WarningNote title={`${diagnostics.length} diagnostic${diagnostics.length === 1 ? "" : "s"} reported`}>
-                  {diagnostics.filter((item) => item.severity === "error").length} error(s),{" "}
-                  {diagnostics.filter((item) => item.severity !== "error").length} warning(s). The full list is in Testing
-                  Laboratory → Diagnostics and budget.{" "}
+                <WarningNote title={`${diagnostics.length} extraction diagnostic${diagnostics.length === 1 ? "" : "s"} recorded`}>
+                  Technical diagnostics are kept in Testing Laboratory → Diagnostics &amp; budget.{" "}
                   <button type="button" className="link-btn" onClick={() => onNavigate("laboratory")}>
                     Open diagnostics
                   </button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LibraryResponse } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
+import { accuracyLine, conformanceSummary } from "../../lib/metrics";
 import { Badge, Button, Card, EmptyState, LoadingState, ProgressBar, SectionHead, SourceBadge } from "../ui";
 
 const TIERS = ["recording", "heldout", "unseen", "boundary"];
@@ -42,7 +43,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                 </option>
               ))}
             </select>
-            {entry !== undefined && <SourceBadge extracted={entry.extracted} />}
+            {entry !== undefined && <SourceBadge extracted={entry.extracted} kind={entry.kind} />}
           </div>
           {entry !== undefined && (
             <Button
@@ -67,44 +68,73 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
           <Card accent="teal">
             <SectionHead
               title={`Metrics by tier (${report.app})`}
-              subtitle="Numerators and denominators are explicit; no metric is shown without its evidence label."
+              subtitle="Full-scenario accuracy, compared-step accuracy and comparison coverage are reported separately with their own denominators."
             />
-            <div className="overall-strip">
-              <div>
-                <span className="eyebrow">Overall step-perfect</span>
-                <strong>
-                  {report.overall.stepPerfect} / {report.overall.comparedSteps} ({pct(report.overall.stepPerfect, report.overall.comparedSteps)})
-                </strong>
-              </div>
-              <ProgressBar
-                numerator={report.overall.stepPerfect}
-                denominator={report.overall.comparedSteps}
-                label={`${pct(report.overall.stepPerfect, report.overall.comparedSteps)} of compared steps are step-perfect`}
-              />
-              <div className="overall-chips">
-                <Badge tone="info">{report.overall.scenarios} scenarios</Badge>
-                <Badge tone="neutral">{report.overall.steps} steps</Badge>
-                <Badge tone="accent">{report.overall.comparedSteps} compared</Badge>
-              </div>
+            <div className="accuracy-grid">
+              {(() => {
+                const summary = conformanceSummary(report.overall);
+                return (
+                  <>
+                    <div className="accuracy-card accent-violet">
+                      <span className="eyebrow">{summary.fullScenarioAccuracy.label}</span>
+                      <strong>{accuracyLine(summary.fullScenarioAccuracy)}</strong>
+                      <ProgressBar
+                        numerator={summary.fullScenarioAccuracy.numerator}
+                        denominator={summary.fullScenarioAccuracy.denominator}
+                        label={`Full-scenario accuracy ${accuracyLine(summary.fullScenarioAccuracy)}`}
+                      />
+                      <span className="note">{summary.fullScenarioAccuracy.definition}</span>
+                    </div>
+                    <div className="accuracy-card accent-teal">
+                      <span className="eyebrow">{summary.comparedStepAccuracy.label}</span>
+                      <strong>{accuracyLine(summary.comparedStepAccuracy)}</strong>
+                      <ProgressBar
+                        numerator={summary.comparedStepAccuracy.numerator}
+                        denominator={summary.comparedStepAccuracy.denominator}
+                        label={`Compared-step accuracy ${accuracyLine(summary.comparedStepAccuracy)}`}
+                      />
+                      <span className="note">{summary.comparedStepAccuracy.definition}</span>
+                    </div>
+                    <div className="accuracy-card accent-blue">
+                      <span className="eyebrow">{summary.comparisonCoverage.label}</span>
+                      <strong>{accuracyLine(summary.comparisonCoverage)}</strong>
+                      <ProgressBar
+                        numerator={summary.comparisonCoverage.numerator}
+                        denominator={summary.comparisonCoverage.denominator}
+                        label={`Comparison coverage ${accuracyLine(summary.comparisonCoverage)}`}
+                      />
+                      <span className="note">{summary.comparisonCoverage.definition}</span>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
-            <div className="table-scroll">
+            <div className="overall-chips">
+              <Badge tone="info">{report.overall.scenarios} scenarios</Badge>
+              <Badge tone="neutral">{report.overall.steps} steps</Badge>
+              <Badge tone="accent">{report.overall.comparedSteps} compared</Badge>
+              <Badge tone="warn">{report.overall.steps - report.overall.comparedSteps} not compared</Badge>
+            </div>
+            <div className="table-scroll metric-table">
               <table className="data">
                 <thead>
                   <tr>
                     <th>Tier</th>
                     <th>Scenarios</th>
                     <th>Steps</th>
+                    <th>Coverage</th>
+                    <th>Compared-step accuracy</th>
+                    <th>Full-scenario accuracy</th>
                     <th>Screen matched</th>
                     <th>Message matched</th>
                     <th>Values matched</th>
-                    <th>Step-perfect</th>
-                    <th>Step-perfect scenarios</th>
                   </tr>
                 </thead>
                 <tbody>
                   {TIERS.map((tier) => {
                     const metrics = report.tiers[tier];
                     if (metrics === undefined) return null;
+                    const tierSummary = conformanceSummary(metrics);
                     return (
                       <tr key={tier}>
                         <td>
@@ -112,6 +142,9 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                         </td>
                         <td>{metrics.scenarios}</td>
                         <td>{metrics.steps}</td>
+                        <td>{accuracyLine(tierSummary.comparisonCoverage)}</td>
+                        <td>{accuracyLine(tierSummary.comparedStepAccuracy)}</td>
+                        <td>{accuracyLine(tierSummary.fullScenarioAccuracy)}</td>
                         <td>
                           {metrics.screenMatched} / {metrics.comparedSteps} ({pct(metrics.screenMatched, metrics.comparedSteps)})
                         </td>
@@ -120,12 +153,6 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                         </td>
                         <td>
                           {metrics.valuesMatched} / {metrics.valuesChecked} ({pct(metrics.valuesMatched, metrics.valuesChecked)})
-                        </td>
-                        <td>
-                          {metrics.stepPerfect} / {metrics.comparedSteps} ({pct(metrics.stepPerfect, metrics.comparedSteps)})
-                        </td>
-                        <td>
-                          {metrics.stepPerfectScenarios} / {metrics.scenarios} ({pct(metrics.stepPerfectScenarios, metrics.scenarios)})
                         </td>
                       </tr>
                     );
@@ -136,6 +163,9 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                     </td>
                     <td>{report.overall.scenarios}</td>
                     <td>{report.overall.steps}</td>
+                    <td>{accuracyLine(conformanceSummary(report.overall).comparisonCoverage)}</td>
+                    <td>{accuracyLine(conformanceSummary(report.overall).comparedStepAccuracy)}</td>
+                    <td>{accuracyLine(conformanceSummary(report.overall).fullScenarioAccuracy)}</td>
                     <td>
                       {report.overall.screenMatched} / {report.overall.comparedSteps} ({pct(report.overall.screenMatched, report.overall.comparedSteps)})
                     </td>
@@ -144,12 +174,6 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                     </td>
                     <td>
                       {report.overall.valuesMatched} / {report.overall.valuesChecked} ({pct(report.overall.valuesMatched, report.overall.valuesChecked)})
-                    </td>
-                    <td>
-                      {report.overall.stepPerfect} / {report.overall.comparedSteps} ({pct(report.overall.stepPerfect, report.overall.comparedSteps)})
-                    </td>
-                    <td>
-                      {report.overall.stepPerfectScenarios} / {report.overall.scenarios} ({pct(report.overall.stepPerfectScenarios, report.overall.scenarios)})
                     </td>
                   </tr>
                 </tbody>

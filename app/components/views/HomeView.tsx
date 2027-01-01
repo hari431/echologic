@@ -1,5 +1,6 @@
 import type { BudgetResponse, LibraryResponse } from "../../lib/types";
 import type { SectionId } from "../../lib/navigation";
+import { provenanceCounts } from "../../lib/provenance";
 import { Icon, type IconName } from "../Icon";
 import { Badge, Card, Chip, EvidenceLegend, LoadingState, SectionHead } from "../ui";
 
@@ -62,10 +63,11 @@ export function HomeView({
   onNavigate: (section: SectionId) => void;
 }) {
   const models = library?.models ?? [];
-  const syntheticModels = models.filter((model) => !model.extracted).length;
-  const liveModels = models.filter((model) => model.extracted).length;
+  const modelCounts = provenanceCounts(models.map((model) => ({ kind: model.sourceKind })));
   const conformanceReports = library?.reports.conformance ?? [];
   const mutationReports = library?.reports.mutations ?? [];
+  const conformanceCounts = provenanceCounts(conformanceReports);
+  const mutationCounts = provenanceCounts(mutationReports);
 
   return (
     <div className="stack">
@@ -163,10 +165,13 @@ export function HomeView({
             <span className="snapshot-label">Behavioral models available</span>
             <span className="snapshot-split">
               <Badge tone="synthetic" icon="beaker">
-                {syntheticModels} synthetic reference
+                {modelCounts["synthetic-reference"]} synthetic reference
               </Badge>
               <Badge tone="live" icon="spark">
-                {liveModels} live Gemini
+                {modelCounts["live-gemini"]} live Gemini
+              </Badge>
+              <Badge tone="info" icon="reset">
+                {modelCounts["recovered-gemini"]} recovered Gemini
               </Badge>
             </span>
           </Card>
@@ -174,16 +179,18 @@ export function HomeView({
             <span className="snapshot-value">{conformanceReports.length}</span>
             <span className="snapshot-label">Conformance reports on disk</span>
             <span className="snapshot-split">
-              <Badge tone="synthetic">{conformanceReports.filter((entry) => !entry.extracted).length} synthetic</Badge>
-              <Badge tone="live">{conformanceReports.filter((entry) => entry.extracted).length} live</Badge>
+              <Badge tone="synthetic">{conformanceCounts["synthetic-reference"]} synthetic</Badge>
+              <Badge tone="live">{conformanceCounts["live-gemini"]} live</Badge>
+              <Badge tone="info">{conformanceCounts["recovered-gemini"]} recovered</Badge>
             </span>
           </Card>
           <Card accent="amber" className="snapshot-card">
             <span className="snapshot-value">{mutationReports.length}</span>
             <span className="snapshot-label">Mutation reports on disk</span>
             <span className="snapshot-split">
-              <Badge tone="synthetic">{mutationReports.filter((entry) => !entry.extracted).length} synthetic</Badge>
-              <Badge tone="live">{mutationReports.filter((entry) => entry.extracted).length} live</Badge>
+              <Badge tone="synthetic">{mutationCounts["synthetic-reference"]} synthetic</Badge>
+              <Badge tone="live">{mutationCounts["live-gemini"]} live</Badge>
+              <Badge tone="info">{mutationCounts["recovered-gemini"]} recovered</Badge>
             </span>
           </Card>
         </div>

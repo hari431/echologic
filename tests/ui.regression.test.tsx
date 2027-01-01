@@ -118,7 +118,8 @@ describe("EL-UI-01 homepage is capability-focused, not benchmark-focused", () =>
     const markup = html(<HomeView library={library} status={status} onNavigate={() => undefined} />);
     expect(markup).toContain(`<span class="snapshot-value">${library.models.length}</span>`);
     expect(markup).toContain("2 synthetic reference");
-    expect(markup).toContain("2 live Gemini");
+    expect(markup).toContain("1 live Gemini");
+    expect(markup).toContain("1 recovered Gemini");
     expect(markup).not.toContain("3/6");
     expect(markup).not.toContain("16/16");
   });
@@ -132,13 +133,18 @@ describe("EL-UI-01 homepage is capability-focused, not benchmark-focused", () =>
 });
 
 describe("EL-UI-01 reusable states and evidence labels", () => {
-  it("distinguishes live Gemini extractions from synthetic reference models", () => {
+  it("distinguishes live Gemini, deterministically recovered Gemini and synthetic reference models", () => {
     const live = html(<SourceBadge extracted />);
     const synthetic = html(<SourceBadge extracted={false} />);
+    const recovered = html(<SourceBadge extracted kind="recovered-gemini" />);
     expect(live).toContain("Live Gemini extraction");
     expect(synthetic).toContain("Synthetic reference — not Gemini");
+    expect(recovered).toContain("Deterministically recovered Gemini");
     expect(live).toContain("badge live");
     expect(synthetic).toContain("badge synthetic");
+    expect(recovered).toContain("badge info");
+    expect(html(<SourceBadge extracted={false} kind="synthetic-reference" />)).toContain("Synthetic reference — not Gemini");
+    expect(html(<SourceBadge extracted kind="live-gemini" />)).toContain("Live Gemini extraction");
   });
 
   it("provides loading, empty, error and unsupported state components", () => {
@@ -192,9 +198,10 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
       />,
     );
     expect(markup).toContain("Extraction complete");
-    expect(markup).toContain("1 diagnostic reported");
+    expect(markup).toContain("1 extraction diagnostic recorded");
     expect(markup).toContain("Open diagnostics");
     expect(markup).toContain("Export model JSON");
+    expect(markup).not.toContain("normalized</li>");
   });
 
   it("Explorer and Simulator keep the model library selector with evidence badges", () => {
@@ -203,29 +210,73 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     const simulator = html(<SimulatorView library={library} />);
     expect(simulator).toContain("sim-model-select");
     expect(simulator).toContain("Shopper&#x27;s Corner — synthetic reference model");
-    expect(simulator).toContain("Shopper&#x27;s Corner — live Gemini extraction (recovered offline)");
+    expect(simulator).toContain("Shopper&#x27;s Corner — deterministically recovered Gemini model");
     expect(simulator).toContain("No model selected");
   });
 
-  it("Verification lists all four reports including the live recovered shopping model", () => {
+  it("Verification lists all four reports with separate accuracy, coverage and provenance", () => {
     const markup = html(<VerificationView library={library} />);
     expect(markup).toContain("reports/reference-shopping.verify.json");
     expect(markup).toContain("reports/reference-booking.verify.json");
     expect(markup).toContain("reports/live/shopping.verify.json");
     expect(markup).toContain("reports/tip-calculator.verify.json");
+    expect(markup).toContain("Full-scenario accuracy");
+    expect(markup).toContain("Compared-step accuracy");
+    expect(markup).toContain("Comparison coverage");
+    expect(markup).toContain("21 / 23 (91.3%)");
+    expect(markup).toContain("173 / 185 (93.5%)");
+    expect(markup).toContain("185 / 185 (100.0%)");
+    expect(markup).toContain("Synthetic reference — not Gemini");
     expect(markup).toContain("Confirmed (");
     expect(markup).toContain("Refutations (");
+    const liveMarkup = html(
+      <VerificationView
+        library={{
+          ...library,
+          reports: { ...library.reports, conformance: library.reports.conformance.filter((entry) => entry.kind === "live-gemini") },
+        }}
+      />,
+    );
+    expect(liveMarkup).toContain("Live Gemini extraction");
+    expect(liveMarkup).toContain("10 / 25 (40.0%)");
+    expect(liveMarkup).toContain("25 / 34 (73.5%)");
+    const recoveredMarkup = html(
+      <VerificationView
+        library={{
+          ...library,
+          reports: { ...library.reports, conformance: library.reports.conformance.filter((entry) => entry.kind === "recovered-gemini") },
+        }}
+      />,
+    );
+    expect(recoveredMarkup).toContain("Deterministically recovered Gemini");
+    expect(recoveredMarkup).toContain("0 / 23 (0.0%)");
+    expect(recoveredMarkup).toContain("9 / 23 (39.1%)");
+    expect(recoveredMarkup).toContain("23 / 185 (12.4%)");
   });
 
-  it("Change Detection lists synthetic 16/16 and live 3/6 and 0/8 reports with correct labels", () => {
+  it("Change Detection lists synthetic 16/16 and live 3/6 and recovered 0/8 reports with correct labels", () => {
     const markup = html(<ChangeDetectionView library={library} />);
     expect(markup).toContain("16/16 detected");
     expect(markup).toContain("3/6 detected");
     expect(markup).toContain("0/8 detected");
-    expect(markup).toContain("synthetic reference demo models (not a Gemini accuracy claim)");
-    expect(markup).toContain("live Gemini tip-calculator model");
-    expect(markup).toContain("live Gemini recovered shopping model");
-    expect(markup).toContain("Runnable in this session");
+    expect(markup).toContain("synthetic reference demo models (not a Gemini accuracy claim, rerunnable in this session)");
+    expect(markup).toContain("live Gemini tip-calculator model (third-party, historical evidence)");
+    expect(markup).toContain("deterministically recovered Gemini shopping model (historical evidence)");
+    expect(markup).toContain("Executable verification — runnable in this session");
+    expect(markup).toContain("Historical evidence vs executable verification");
+    expect(markup).toContain("Historical evidence — committed report on disk");
+
+    const historical = html(
+      <ChangeDetectionView
+        library={{ ...library, reports: { ...library.reports, mutations: library.reports.mutations.filter((entry) => !entry.runnable) } }}
+      />,
+    );
+    expect(historical).toContain("Historical evidence — committed report, read only");
+    expect(historical).toContain("Deterministically recovered Gemini");
+    expect(historical).toContain("live Gemini tip-calculator model (third-party, historical evidence)");
+    expect(historical).toContain("3/6 detected");
+    expect(historical).toContain("0/8 detected");
+    expect(historical).not.toContain("Run selected (");
   });
 
   it("Laboratory lists every mutation report separately and keeps diagnostics and budget details", () => {
@@ -260,6 +311,11 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     expect(markup).toContain("16 / 16 detected");
     expect(markup).toContain("3 / 6 detected");
     expect(markup).toContain("0 / 8 detected");
+    expect(markup).toContain("Historical evidence — committed report");
+    expect(markup).toContain("Historical evidence vs executable verification");
+    expect(markup).toContain("Recovered Gemini conformance reports");
+    expect(markup).toContain("Full-scenario accuracy");
+    expect(markup).toContain("Comparison coverage");
     expect(markup).toContain("Diagnostics &amp; budget");
     expect(markup).toContain("Latest extraction diagnostics");
     expect(markup).toContain("upstream 503");
@@ -272,6 +328,7 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     const markup = html(<DemosView library={library} />);
     expect(markup).toContain("Model provenance");
     expect(markup).toContain("Live Gemini extraction");
+    expect(markup).toContain("Deterministically recovered Gemini");
     expect(markup).toContain("Synthetic reference — not Gemini");
     expect(markup).toContain("/lab/shopping/index.html");
     expect(markup).toContain("Willow &amp; Stone booking wizard");

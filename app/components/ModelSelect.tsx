@@ -27,7 +27,7 @@ export function ModelSelect({
           </option>
         ))}
       </select>
-      {current !== undefined && <SourceBadge extracted={current.extracted} />}
+      {current !== undefined && <SourceBadge extracted={current.extracted} kind={current.sourceKind} />}
     </div>
   );
 }

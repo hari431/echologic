@@ -276,6 +276,21 @@ glance while preserving every existing capability and honest evidence label.
   change detection, laboratory, demos) behave as before; no hardcoded metrics; no console errors.
 - **Demo contribution:** the judge-facing product shell and navigation.
 
+### EL-UI-02 — Minor UI corrections
+**Status: complete (2027-01-01), baseline `1aacf67` — provenance split into synthetic reference, live Gemini extraction and deterministically recovered Gemini; full-scenario accuracy, compared-step accuracy and comparison coverage shown separately from actual report data; historical mutation evidence distinguished from executable verification; diagnostics kept in Testing Laboratory; table typography and responsive polish across all eight sections; 292 tests pass (291 baseline preserved), browser verification 134/134, zero Gemini generation requests — see [EL-UI-02.md](EL-UI-02.md).**
+
+**Goal:** correct evidence semantics and metric presentation without redesigning the product.
+
+- Show three separate accuracy/coverage metrics derived from report fields, each with its own
+  numerator and denominator; never collapse them into a single percentage.
+- Label every model and report with its true provenance and explain what “deterministically
+  recovered” means.
+- Mark committed mutation reports as historical evidence; only in-session runs and simulator
+  comparisons count as executable verification.
+- **Acceptance:** all navigation and homepage actions work; no hardcoded metrics; no console
+  errors; all eight sections remain responsive.
+- **Demo contribution:** evidence that reads honestly at a glance during the judged walkthrough.
+
 ### EL-09 — Hardening, deployment, submission pack
 **Goal:** submit.
 

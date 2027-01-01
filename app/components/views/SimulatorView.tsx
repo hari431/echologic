@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ComparisonResponse, LibraryResponse, SimulationResponse } from "../../lib/types";
+import { provenanceSentence } from "../../lib/provenance";
 import { ModelSelect } from "../ModelSelect";
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
 
@@ -262,10 +263,7 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
           <>
             <p className="note">
               Run the chosen frozen scenario against the selected model. The simulator provides the prediction and the
-              frozen oracle (captured from the real demo app) provides the observation.{" "}
-              {model.extracted
-                ? "Live extracted model."
-                : "Synthetic reference model — this is a tooling test, not Gemini accuracy."}
+              frozen oracle (captured from the real demo app) provides the observation. {provenanceSentence(model.sourceKind)}
             </p>
             <div className="control-row">
               <label htmlFor="scenario-app" className="field">
@@ -392,7 +390,7 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
         )}
         {model !== undefined && (
           <p className="note">
-            <SourceBadge extracted={model.extracted} />
+            <SourceBadge extracted={model.extracted} kind={model.sourceKind} />
           </p>
         )}
       </Card>

@@ -1,5 +1,7 @@
 import type { BudgetResponse, ExtractResponse, LibraryResponse } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
+import { accuracyLine, conformanceSummary } from "../../lib/metrics";
+import { provenanceCounts } from "../../lib/provenance";
 import { Badge, Button, Card, EmptyState, LoadingState, MetricCard, ProgressBar, SectionHead, SourceBadge, WarningNote } from "../ui";
 
 export function LaboratoryView({
@@ -15,8 +17,8 @@ export function LaboratoryView({
 }) {
   const conformance = library?.reports.conformance ?? [];
   const mutations = library?.reports.mutations ?? [];
-  const liveConformance = conformance.filter((entry) => entry.extracted);
-  const syntheticConformance = conformance.filter((entry) => !entry.extracted);
+  const conformanceCounts = provenanceCounts(conformance);
+  const mutationCounts = provenanceCounts(mutations);
   const usage = lastResult !== null && lastResult.usage.length > 0 ? lastResult.usage : status?.usage ?? [];
   const diagnostics = lastResult?.diagnostics ?? [];
 
@@ -30,26 +32,33 @@ export function LaboratoryView({
         <MetricCard
           accent="violet"
           icon="beaker"
-          value={syntheticConformance.length}
+          value={conformanceCounts["synthetic-reference"]}
           label="Synthetic reference conformance reports"
-          note="Offline models, frozen scenarios"
-        />
-        <MetricCard
-          accent="blue"
-          icon="spark"
-          value={liveConformance.length}
-          label="Live extraction conformance reports"
-          note={liveConformance.length === 0 ? "No live report on disk" : "Gemini extracted models"}
+          note="Offline models, frozen scenarios — not Gemini accuracy"
         />
         <MetricCard
           accent="teal"
-          icon="swap"
-          value={mutations.length}
-          label="Mutation reports on disk"
-          note={`${mutations.filter((entry) => entry.extracted).length} live · ${mutations.filter((entry) => !entry.extracted).length} synthetic`}
+          icon="spark"
+          value={conformanceCounts["live-gemini"]}
+          label="Live Gemini conformance reports"
+          note={conformanceCounts["live-gemini"] === 0 ? "No live report on disk" : "Live generation output, verified offline"}
+        />
+        <MetricCard
+          accent="blue"
+          icon="reset"
+          value={conformanceCounts["recovered-gemini"]}
+          label="Recovered Gemini conformance reports"
+          note="Preserved Gemini response normalized deterministically"
         />
         <MetricCard
           accent="amber"
+          icon="swap"
+          value={mutations.length}
+          label="Historical mutation reports on disk"
+          note={`${mutationCounts["live-gemini"]} live · ${mutationCounts["recovered-gemini"]} recovered · ${mutationCounts["synthetic-reference"]} synthetic`}
+        />
+        <MetricCard
+          accent="violet"
           icon="pulse"
           value={status === null ? "—" : `${status.budget.used}/${status.budget.limit}`}
           label="Gemini generation requests used"
@@ -60,19 +69,21 @@ export function LaboratoryView({
       <Card accent="violet">
         <SectionHead
           title="Conformance summary"
-          subtitle="Every report keeps its evidence label, denominators and digest."
+          subtitle="Full-scenario accuracy, compared-step accuracy and comparison coverage are reported separately for every report."
         />
         {conformance.length === 0 ? (
           <EmptyState title="No conformance reports" icon="check" />
         ) : (
           <div className="table-scroll">
-            <table className="data">
+            <table className="data metric-table">
               <thead>
                 <tr>
                   <th>Report</th>
                   <th>Evidence</th>
                   <th>Scenarios</th>
-                  <th>Step-perfect</th>
+                  <th>Coverage</th>
+                  <th>Compared-step accuracy</th>
+                  <th>Full-scenario accuracy</th>
                   <th>Screen</th>
                   <th>Message</th>
                   <th>Values</th>
@@ -83,18 +94,19 @@ export function LaboratoryView({
               <tbody>
                 {conformance.map((entry) => {
                   const overall = entry.report.overall;
+                  const summary = conformanceSummary(overall);
                   return (
                     <tr key={entry.source}>
                       <td>
                         <code>{entry.source}</code>
                       </td>
                       <td>
-                        <SourceBadge extracted={entry.extracted} />
+                        <SourceBadge extracted={entry.extracted} kind={entry.kind} />
                       </td>
                       <td>{overall.scenarios}</td>
-                      <td>
-                        {overall.stepPerfect} / {overall.comparedSteps} ({pct(overall.stepPerfect, overall.comparedSteps)})
-                      </td>
+                      <td>{accuracyLine(summary.comparisonCoverage)}</td>
+                      <td>{accuracyLine(summary.comparedStepAccuracy)}</td>
+                      <td>{accuracyLine(summary.fullScenarioAccuracy)}</td>
                       <td>
                         {overall.screenMatched} / {overall.comparedSteps}
                       </td>
@@ -115,13 +127,22 @@ export function LaboratoryView({
             </table>
           </div>
         )}
+        <p className="note">
+          Comparison coverage = compared steps ÷ total steps · compared-step accuracy = step-perfect steps ÷ compared
+          steps · full-scenario accuracy = scenarios with every compared step correct ÷ scenarios.
+        </p>
       </Card>
 
       <Card accent="blue">
         <SectionHead
           title="Mutation laboratory summary"
-          subtitle="Synthetic reference detection and live-model detection are reported separately and never conflated."
+          subtitle="Historical mutation evidence, reported separately per provenance and never conflated with Gemini accuracy."
         />
+        <WarningNote title="Historical evidence vs executable verification">
+          These mutation reports are committed evidence captured by earlier laboratory runs — they are recorded results,
+          not a live verification of the current code. Executable verification in this session comes from running the
+          synthetic mutant suite in Change Detection and from simulator predictions compared against the frozen oracle.
+        </WarningNote>
         {mutations.length === 0 ? (
           <EmptyState title="No mutation reports" icon="swap" />
         ) : (
@@ -132,7 +153,10 @@ export function LaboratoryView({
                   <strong>
                     {entry.report.totals.detected} / {entry.report.totals.mutations} detected ({pct(entry.report.totals.detected, entry.report.totals.mutations)})
                   </strong>
-                  <SourceBadge extracted={entry.extracted} />
+                  <SourceBadge extracted={entry.extracted} kind={entry.kind} />
+                  <Badge tone="warn" icon="info">
+                    Historical evidence — committed report
+                  </Badge>
                   <span className="note">
                     missed {entry.report.totals.missed} · inconclusive {entry.report.totals.inconclusive}
                   </span>
@@ -189,8 +213,10 @@ export function LaboratoryView({
             with HTTP 503 and no revised model is claimed.
           </p>
           <p className="note">
-            The recovered shopping model is a live Gemini extraction preserved offline from request #12; its conformance
-            and mutation results are reported alongside the synthetic reference reports.
+            The recovered shopping model is a deterministically recovered Gemini extraction: the preserved request #12
+            response was normalized offline by the allowed alias and escape rules with no new generation call. Its
+            conformance and mutation results are reported under the recovered-Gemini provenance, separate from live
+            Gemini extractions and synthetic references.
           </p>
         </Card>
 

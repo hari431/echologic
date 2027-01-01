@@ -1157,6 +1157,50 @@ button.subtab.active {
   margin-top: 2px;
 }
 
+.accuracy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.accuracy-card {
+  --accent: var(--violet);
+  --tint: var(--violet-tint);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  background: #fbfcff;
+}
+
+.accuracy-card strong {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.accuracy-card .eyebrow {
+  color: var(--accent);
+}
+
+.metric-table {
+  margin-top: 12px;
+}
+
+.metric-table th,
+.metric-table td {
+  padding: 7px 8px;
+  font-size: 12px;
+}
+
+.metric-table td:first-child,
+.metric-table td strong {
+  white-space: nowrap;
+}
+
 .overall-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1199,7 +1243,7 @@ table.data td {
   border-bottom: 1px solid var(--border);
   padding: 8px 9px;
   vertical-align: top;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 table.data th {
@@ -1676,6 +1720,10 @@ iframe.lab-frame.tall {
 
   .snapshot-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .accuracy-grid {
+    grid-template-columns: 1fr;
   }
 }
 

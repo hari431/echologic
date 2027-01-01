@@ -36,11 +36,13 @@ export type BudgetResponse = {
   promptVersion?: string;
 };
 
+export type ProvenanceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini";
+
 export type ModelEntry = {
   id: string;
   name: string;
   app: string | null;
-  sourceKind: string;
+  sourceKind: ProvenanceKind;
   extracted: boolean;
   label: string;
   path: string;
@@ -105,7 +107,7 @@ export type TierMetrics = {
 
 export type ConformanceEntry = {
   source: string;
-  kind: string;
+  kind: ProvenanceKind;
   extracted: boolean;
   label: string;
   report: ConformanceReport;
@@ -139,7 +141,7 @@ export type MutationReport = {
 
 export type MutationEntry = {
   source: string;
-  kind: string;
+  kind: ProvenanceKind;
   extracted: boolean;
   label: string;
   runnable: boolean;

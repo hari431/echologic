@@ -1,5 +1,27 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ProvenanceKind } from "../lib/types";
 import { Icon, type IconName } from "./Icon";
+
+const PROVENANCE_META: Record<ProvenanceKind, { tone: Tone; label: string; icon: IconName; title: string }> = {
+  "live-gemini": {
+    tone: "live",
+    label: "Live Gemini extraction",
+    icon: "spark",
+    title: "Model produced by a live Gemini generation call.",
+  },
+  "recovered-gemini": {
+    tone: "info",
+    label: "Deterministically recovered Gemini",
+    icon: "reset",
+    title: "Gemini response recovered offline from a preserved payload via deterministic normalization — no new generation call.",
+  },
+  "synthetic-reference": {
+    tone: "synthetic",
+    label: "Synthetic reference — not Gemini",
+    icon: "beaker",
+    title: "Hand-built offline reference model; not Gemini output.",
+  },
+};
 
 export type Tone = "live" | "synthetic" | "ok" | "warn" | "err" | "info" | "neutral" | "accent";
 
@@ -12,19 +34,27 @@ export function Badge({ tone = "neutral", children, icon }: { tone?: Tone; child
   );
 }
 
+export function ProvenanceBadge({ provenance }: { provenance: ProvenanceKind }) {
+  const meta = PROVENANCE_META[provenance];
+  return (
+    <span className={`badge ${meta.tone}`} title={meta.title}>
+      <Icon name={meta.icon} size={13} />
+      {meta.label}
+    </span>
+  );
+}
+
 export function SourceBadge({ extracted, kind }: { extracted: boolean; kind?: string }) {
-  if (extracted) {
+  if (kind === "recovered-gemini") return <ProvenanceBadge provenance="recovered-gemini" />;
+  if (kind === "live-gemini" || (kind === undefined && extracted)) return <ProvenanceBadge provenance="live-gemini" />;
+  if (kind === "partial") {
     return (
-      <Badge tone="live" icon="spark">
-        Live Gemini extraction
+      <Badge tone="warn" icon="alert">
+        Blocked / partial
       </Badge>
     );
   }
-  return (
-    <Badge tone="synthetic" icon="beaker">
-      {kind === "partial" ? "Blocked / partial" : "Synthetic reference — not Gemini"}
-    </Badge>
-  );
+  return <ProvenanceBadge provenance="synthetic-reference" />;
 }
 
 export function Chip({ children, icon }: { children: ReactNode; icon?: IconName }) {
@@ -196,15 +226,15 @@ export function EvidenceLegend() {
   return (
     <div className="evidence-legend">
       <div className="legend-row">
-        <Badge tone="live" icon="spark">
-          Live Gemini extraction
-        </Badge>
-        <span className="note">Model came from a real Gemini generation call; accuracy claims apply only to these.</span>
+        <ProvenanceBadge provenance="live-gemini" />
+        <span className="note">Model came from a live Gemini generation call; accuracy claims apply to these.</span>
       </div>
       <div className="legend-row">
-        <Badge tone="synthetic" icon="beaker">
-          Synthetic reference — not Gemini
-        </Badge>
+        <ProvenanceBadge provenance="recovered-gemini" />
+        <span className="note">Gemini response recovered offline deterministically from a preserved payload — no new generation call.</span>
+      </div>
+      <div className="legend-row">
+        <ProvenanceBadge provenance="synthetic-reference" />
         <span className="note">Hand-built offline reference model used to validate the harness and mutation lab.</span>
       </div>
       <div className="legend-row">

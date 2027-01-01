@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LibraryResponse } from "../../lib/types";
 import { downloadJson } from "../../lib/client";
+import { provenanceSentence } from "../../lib/provenance";
 import { GraphView } from "../GraphView";
 import { ModelSelect } from "../ModelSelect";
 import { Badge, Button, Card, EmptyState, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
@@ -87,10 +88,7 @@ export function ExplorerView({ library }: { library: LibraryResponse | null }) {
         )}
         <p className="note">
           Extracted at {shape.meta.extractedAt} · Gemini model <code>{shape.meta.geminiModel}</code> · prompt version{" "}
-          <code>{shape.meta.promptVersion}</code>.{" "}
-          {model.extracted
-            ? "This model came from a live Gemini call."
-            : "This is a hand-built offline reference used to validate tooling — no Gemini accuracy claim is made for it."}
+          <code>{shape.meta.promptVersion}</code>. {provenanceSentence(model.sourceKind)}
         </p>
         <div className="subtabs" role="tablist" aria-label="Model inspection views">
           {VIEWS.map(([id, label]) => (
@@ -320,7 +318,7 @@ export function ExplorerView({ library }: { library: LibraryResponse | null }) {
       )}
 
       <p className="note">
-        <SourceBadge extracted={model.extracted} /> — evidence label for the selected model.
+        <SourceBadge extracted={model.extracted} kind={model.sourceKind} /> — evidence label for the selected model.
       </p>
     </div>
   );

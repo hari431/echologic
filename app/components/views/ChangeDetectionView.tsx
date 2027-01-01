@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LibraryResponse, MutationReport } from "../../lib/types";
-import { pct } from "../../lib/client";
-import { downloadJson } from "../../lib/client";
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, MetricCard, SectionHead, SourceBadge } from "../ui";
+import { downloadJson, pct } from "../../lib/client";
+import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, MetricCard, SectionHead, SourceBadge, WarningNote } from "../ui";
 
 export function ChangeDetectionView({ library }: { library: LibraryResponse | null }) {
   const entries = library?.reports.mutations ?? [];
@@ -79,15 +78,28 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
                 </option>
               ))}
             </select>
-            <SourceBadge extracted={entry.extracted} />
+            <SourceBadge extracted={entry.extracted} kind={entry.kind} />
           </div>
-          <Badge tone="neutral">{entry.runnable ? "Runnable in this session" : "Committed result — read only"}</Badge>
+          {entry.runnable ? (
+            <Badge tone="info" icon="play">
+              Executable verification — runnable in this session
+            </Badge>
+          ) : (
+            <Badge tone="warn" icon="info">
+              Historical evidence — committed report, read only
+            </Badge>
+          )}
         </div>
         <p className="note">
           {entry.label}. Each mutant is a one-line change applied to a temporary copy of a live demo application, served
           and driven through Playwright. A mutant counts as detected only when the model agrees with the original app and
           disagrees with the mutated app.
         </p>
+        <WarningNote title="Historical evidence vs executable verification">
+          {entry.runnable
+            ? `The committed ${entry.report.totals.detected}/${entry.report.totals.mutations} result is historical evidence. Clicking Run selected executes the mutants now and replaces the table with a fresh run from this session.`
+            : "This report is committed historical evidence recorded when the laboratory ran; it cannot be re-executed here. Select the synthetic reference suite to execute mutants in this session, or compare a model against the frozen oracle in Simulator."}
+        </WarningNote>
         <div className="card-grid">
           <MetricCard
             accent="teal"
@@ -108,7 +120,7 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
             icon="swap"
             value={report.results.length}
             label="Results in this report"
-            note={entry.runnable && fresh !== null ? "Fresh run from this session" : "Committed report on disk"}
+            note={entry.runnable && fresh !== null ? "Fresh run — executable verification in this session" : "Historical evidence — committed report on disk"}
           />
         </div>
         <p className="usage-line">
@@ -116,6 +128,10 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
         </p>
         {entry.runnable ? (
           <>
+            <p className="note">
+              Executable verification: running the selected mutants copies the demo apps, applies the mutations and
+              compares live traces against the synthetic reference model.
+            </p>
             <div className="button-row">
               <Button variant="secondary" onClick={() => setSelected(entry.report.results.map((result) => result.id))}>
                 Select all
@@ -142,8 +158,8 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
           </>
         ) : (
           <p className="note">
-            This report is a committed result from the live Gemini model. Fresh runs in this session apply to the
-            synthetic reference demo suite; select it above to execute mutants.
+            Read-only historical evidence: fresh mutant runs in this session apply to the synthetic reference demo suite.
+            Select it above to execute mutants, or use Simulator to compare a model with the frozen oracle.
           </p>
         )}
       </Card>
