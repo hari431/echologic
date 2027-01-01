@@ -253,7 +253,7 @@ expression parsing belongs to EL-01).
 - [ ] Project description (problem, who it helps, how it works)
 - [ ] Focus area: Future of Work
 - [ ] 60–120 s demo video in English (or with English subtitles), YouTube/Vimeo/Loom, no slide-only deck
-- [ ] 150–300 word write-up on runtime Gemini use plus all third-party/starter disclosures
+- [ ] 150–300 word write-up on runtime Gemini use plus all third-party/starter disclosures, including AI-assisted development
 - [ ] Team members listed (solo or up to four) and eligibility / official rules confirmed
 - [ ] Event Waiver accepted
 - [ ] Submission submitted before **10 Jan 2027, 11:59 PM PST (11 Jan 2027, 07:59 UTC / 1:29 PM IST)**

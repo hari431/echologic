@@ -124,6 +124,20 @@ eligibility verification before prizes are awarded.
   disclosures; team members (solo or up to four) and optional focus area; eligibility and Official
   Rules confirmation (`ROADMAP.md §7` has the checklist).
 
+### 2.6 Discord clarification (1 January 2027)
+
+The Cerebral Valley Discord app confirmed on 1 January 2027 that **third-party AI development
+tools are permitted**, provided the submitted project calls Gemini at runtime and its core is
+original work built during the hackathon.
+
+- **Tooling:** AI coding agents may be used to write and review code. Gemini remains the only AI
+  inference API the submitted application calls at runtime — a product constraint on top of the
+  runtime Gemini rule (§2.3).
+- **Disclosure:** AI-assisted development is disclosed transparently in the submission write-up.
+  Capy's Git co-author attribution on commits is retained, and Git history is not rewritten.
+- **Originality:** the submitted core is authored inside the build window (31 Dec 2026 – 10 Jan
+  2027). The in-window experiments E01/E02 are disclosed as prior exploration (§2.3, §4).
+
 ---
 
 ## 3. Competitor research
