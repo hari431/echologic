@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "note": "Deterministic action and screen alignment authored from the visible UI labels of the EL-02 demo applications (public/lab), independent of any extracted model. A model action matches a scenario step when its normalized visible label equals or contains one of the aliases below. Ambiguous, missing and non-answer cases are reported, never guessed.",
+  "apps": {
+    "shopping": {
+      "actionAliases": {
+        "increment:lamp": ["add one aster desk lamp", "increase quantity aster desk lamp", "aster desk lamp +", "increment lamp", "add lamp"],
+        "increment:mug": ["add one kiln ceramic mug", "increase quantity kiln ceramic mug", "kiln ceramic mug +", "increment mug", "add mug"],
+        "increment:apron": ["add one field linen apron", "increase quantity field linen apron", "field linen apron +", "increment apron", "add apron"],
+        "increment:clock": ["add one oak wall clock", "increase quantity oak wall clock", "oak wall clock +", "increment clock", "add clock"],
+        "increment:tray": ["add one walnut serving tray", "increase quantity walnut serving tray", "walnut serving tray +", "increment tray", "add tray"],
+        "increment:planter": ["add one glazed planter", "increase quantity glazed planter", "glazed planter +", "increment planter", "add planter"],
+        "decrement:lamp": ["remove one aster desk lamp", "decrease quantity aster desk lamp", "aster desk lamp -", "decrement lamp"],
+        "decrement:mug": ["remove one kiln ceramic mug", "decrease quantity kiln ceramic mug", "kiln ceramic mug -", "decrement mug"],
+        "decrement:apron": ["remove one field linen apron", "decrease quantity field linen apron", "field linen apron -", "decrement apron"],
+        "decrement:clock": ["remove one oak wall clock", "decrease quantity oak wall clock", "oak wall clock -", "decrement clock"],
+        "decrement:tray": ["remove one walnut serving tray", "decrease quantity walnut serving tray", "walnut serving tray -", "decrement tray"],
+        "decrement:planter": ["remove one glazed planter", "decrease quantity glazed planter", "glazed planter -", "decrement planter"],
+        "setCouponInput": ["coupon code", "enter coupon code", "coupon"],
+        "applyCoupon": ["apply coupon", "apply"],
+        "removeCoupon": ["remove coupon", "remove"],
+        "setDelivery:standard": ["standard delivery", "standard"],
+        "setDelivery:express": ["express delivery", "express"],
+        "setDelivery:pickup": ["pickup", "collect in store"],
+        "setField:fullName": ["full name"],
+        "setField:email": ["email", "email address"],
+        "setField:postcode": ["delivery postcode", "postcode"],
+        "toggleReturns": ["i accept the returns policy", "accept returns policy", "returns policy"],
+        "placeOrder": ["place order"],
+        "reset": ["reset demo", "reset"]
+      },
+      "screenTitles": {
+        "checkout": ["your cart", "checkout", "shopper's corner", "cart", "checkout details"],
+        "confirmation": ["order confirmed", "confirmation", "order confirmation", "thank you"]
+      },
+      "valueCheck": {
+        "oracleField": "totalCents",
+        "modelNameInclude": "total",
+        "modelNameExclude": ["subtotal"]
+      }
+    },
+    "booking": {
+      "actionAliases": {
+        "selectService:deep-tissue": ["deep tissue massage", "deep tissue"],
+        "selectService:express": ["express massage", "express"],
+        "selectService:facial": ["radiance facial", "facial"],
+        "toggleAddon:aromatherapy": ["aromatherapy oils", "aromatherapy"],
+        "toggleAddon:hotstones": ["hot stone therapy", "hot stones", "hotstones"],
+        "toggleAddon:scalp": ["scalp renewal", "scalp"],
+        "setDay:weekday": ["weekday"],
+        "setDay:saturday": ["saturday"],
+        "setPromoInput": ["promo code", "promotion code", "promo"],
+        "applyPromo": ["apply promo", "apply"],
+        "removePromo": ["remove promo", "remove"],
+        "setField:fullName": ["full name"],
+        "setField:email": ["email", "email address"],
+        "setField:phone": ["phone", "phone number"],
+        "setField:notes": ["notes", "anything we should know"],
+        "continue": ["continue"],
+        "back": ["back"],
+        "confirm": ["confirm booking", "confirm"],
+        "reset": ["reset demo", "reset"]
+      },
+      "screenTitles": {
+        "service": ["choose your service", "service", "choose a service", "services"],
+        "options": ["options", "extras", "add-ons", "customise your visit", "customize your visit"],
+        "details": ["your details", "details", "customer details"],
+        "review": ["review", "review booking", "review your booking"],
+        "confirmation": ["booking confirmed", "confirmation", "confirmation screen"]
+      },
+      "valueCheck": {
+        "oracleField": "totalCents",
+        "modelNameInclude": "total",
+        "modelNameExclude": ["subtotal"]
+      }
+    }
+  }
+}
