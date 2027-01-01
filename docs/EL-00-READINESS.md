@@ -37,58 +37,107 @@ build to run yet, so the usual "run the tests first" baseline is vacuous at this
 
 ## 2. Hackathon rules
 
-### 2.1 Sources and how far each one can be trusted
+### 2.1 Sources (all official, read 2027-01-01)
 
-| Source | Status | What it establishes |
-|---|---|---|
-| https://cerebralvalley.ai/e/gemini-new-year-hackathon (public event page) | **Verified** (fetched 2027-01-01) | Hosts, format, window, prize pool, entry model |
-| https://cerebralvalley.ai/e/gemini-new-year-hackathon/details | **Not accessible** — redirects to `/auth/login` | The authoritative rules, eligibility, judging criteria and submission requirements are behind owner login |
-| https://cerebralvalley.beehiiv.com/p/announcing-the-gemini-api-hackathon-with-google-deepmind | **Verified** (secondary, official CV newsletter) | Hosts, dates, prize split, open to all experience levels |
-| https://www.agenthustles.com/h/…gemini-new-year-hackathon-50-000-cash-closes-10-jan/ | **Unverified secondary** (claims to quote the official submission guide) | Submission checklist, demo video length, explanation word count, team size, exclusions |
-| https://aicontest.info/contest/gemini-api-new-year-virtual-hackathon-2027/ | **Unverified secondary** (independent aggregator, re-checked 2027-01-01) | Confirms the details page is login-gated and that judging criteria and submission deliverables are not public |
+| Source | What it establishes |
+|---|---|
+| **Participant Guide** (pasted by the owner, 2027-01-01) | Rules, eligibility, deliverables, judging weights, deadlines |
+| **Submission Guide & Criteria** — https://cdn.cerebralvalley.ai/build-the-future-with-the-gemini-api-submission-guide-e857793d34b0b7bd.pdf | IP, original-work terms, required submission fields, eligibility |
+| **Builder Guide** — https://cdn.cerebralvalley.ai/build-the-future-with-the-gemini-api-builder-guide-cca7e3317d3ed8be.pdf | Free tier, rate limits, starter stack |
+| **Public event page** — https://cerebralvalley.ai/e/gemini-new-year-hackathon | Hosts, window, prize split |
+| **Waiver** — https://cerebralvalley.ai/e/gemini-new-year-hackathon/waiver | Must be accepted by every participant (not read in EL-00) |
 
-### 2.2 Confirmed (public event page and CV newsletter)
+### 2.2 Format, timing and eligibility (confirmed)
 
-- **Hosts:** Google DeepMind & Cerebral Valley. **Format:** remote/virtual.
-- **Window:** 31 December 2026, 9:00 AM PST → 10 January 2027, 11:59 PM PST.
-- **Prize pool:** $50,000 USD — $25,000 / $10,000 / $5,000 for 1st / 2nd / 3rd and $2,000 each for
-  five honourable mentions.
-- **Entry:** open to developers of all experience levels; registration is by application and
-  **approved in batches once eligibility is confirmed**; event details are only visible on the
-  `/details` page after approval.
-- **Theme:** build with the Gemini API something that benefits humanity.
+- **Format:** 100% virtual and asynchronous. **Team:** solo or up to four; one authorised
+  representative.
+- **Build window:** 31 December 2026, 9:00 AM PT → 10 January 2027, 11:59 PM PT
+  (11 January 2027, 07:59 UTC). **Judging:** 11–15 January 2027. **Winners:** 16 January 2027
+  (subject to volume). Demo must stay publicly available through judging.
+- **Entry:** free; no build-window credits provided; free tier allowed, paid tier optional.
+- **Eligibility:** age of majority in the jurisdiction of residence (20+ in Taiwan); void in Italy,
+  Quebec, Crimea, Cuba, Iran, Syria, North Korea, Sudan, Belarus, Russia and other US-sanctioned
+  territories; employees/contractors/interns of Google, Google DeepMind and Cerebral Valley,
+  judges, immediate family, household members and government employees are excluded; employer
+  consent is warranted when building within work scope; the Event Waiver must be accepted.
+- **Prizes:** $50,000 total — $25,000 / $10,000 / $5,000 for 1st / 2nd / 3rd, $2,000 each for five
+  honourable mentions. One prize per project.
+- **IP:** the entrant keeps 100% ownership and grants Google and Cerebral Valley a perpetual,
+  worldwide, royalty-free, non-exclusive licence to evaluate and promote the project.
+- **Focus areas (optional):** science and discovery; the future of work; communities and daily
+  life. No required tracks.
 
-### 2.3 UNVERIFIED — requires the approved account to open `/details`
+### 2.3 Mandatory product and originality rules (confirmed)
 
-These items must be read from the official page and copied into this file before the first
-submission artefact is produced. Everything here is currently taken from a secondary write-up or
-from inference, and is flagged as such.
+- **Runtime Gemini API:** *every submitted project must call the Gemini API at runtime.*
+  Submissions that fail Gemini API verification are disqualified regardless of score. (The
+  submission guide also notes Google's API key security guidance: keys stay server-side; the
+  Gemini API rejects unrestricted standard keys.)
+- **Public and open:** the GitHub repository (with README) or a remixable Google AI Studio link,
+  and the live app, must be publicly accessible without a paywall for judges to review.
+- **New work only:** the core project must be built newly between 31 Dec 2026 and 10 Jan 2027 as
+  original work. An existing project may not be presented as your own. The demo must highlight
+  only what the team built during the hackathon, and judges must be able to clearly identify it —
+  failure to clearly identify original contributions results in disqualification.
+- **Permitted alongside Gemini:** standard open-source libraries, authorized third-party APIs,
+  Google AI Studio starter templates and local Gemma 4 offline/hybrid features. All starter
+  templates, open-source packages and third-party APIs must be disclosed in the write-up.
+- **Banned categories** (project would be disallowed or penalised): AI mental-health advisor,
+  basic RAG, Streamlit apps, image analysers, "AI for education" chatbot, AI job screener,
+  AI nutrition coach, personality analysers, any medical advice, **any project where a dashboard
+  is the main feature**, sports analysers or coaches.
+- **Disqualifiers:** violating legal/ethical/platform policies, using code/data/assets without
+  rights, reusing prior work, failing Gemini API verification.
 
-| Rule | Current best reading | Confidence |
-|---|---|---|
-| Exact submission deadline | 10 Jan 2027, 11:59 PM Pacific = 11 Jan 2027, 07:59 UTC = 11 Jan 2027, 08:59 IST | Deadline window confirmed by the event page; exact timezone conversion consistent across two secondaries |
-| Deliverables | Public GitHub repo with README (or a remixable AI Studio link); 60–120 s demo video in English or with English subtitles; project description; 150–300 word Gemini-usage explanation; disclosure of libraries and third-party APIs | Secondary only |
-| Judging criteria and weights | Not published publicly; the aggregator explicitly notes criteria are behind `/details` | Unknown |
-| Eligibility | Age of majority (20 in Taiwan); territorial exclusions reportedly include Italy and Quebec | Secondary only |
-| Team size | Up to four, per the secondary write-up | Secondary only |
-| Reuse of prior experimental code | Presumed allowed if pre-existing or built inside the window and it is part of a larger project, with the new work being the core of it | **Assumed, not confirmed** — directly relevant to the E01/E02 assets |
-| Permitted third-party libraries and APIs | Standard: open-source libraries allowed and must be disclosed; "Gemini API must be the sole AI inference API" is an **owner product constraint**, not a rule we have read | Assumed |
-| Demo availability | Demo must stay online through judging; hosting cost is the participant's | Secondary only |
-| Licensing of the project | Entrant retains ownership and grants hosts a non-exclusive licence to evaluate and promote | Secondary only |
+### 2.4 Judging criteria and weights (confirmed)
 
-**Owner action needed:** once the account is approved, open the `/details` page and paste the
-rules, eligibility, judging criteria and submission format into a new section here.
+| Criterion | Weight |
+|---|---|
+| Technical Execution | 40% |
+| Potential Impact | 25% |
+| Innovation and Wow Factor | 20% |
+| Presentation and Demo | 15% |
 
-### 2.4 What the rules imply for the build today
+Judges review submitted projects asynchronously via the judging platform; top projects undergo
+final technical and eligibility verification before prizes are awarded.
 
-Even with the unverified items, four constraints are safe to design around:
+### 2.5 Required submission fields (confirmed)
 
-1. **One public, readable repository.** Everything that matters must be in `echologic`, with a
-   README that lets a judge understand the idea without running it.
-2. **A demo that anyone can open.** Hosted, no payment, API key kept server-side.
-3. **A short video that shows one complete story** — recording in, verified model out.
-4. **Disclose every library.** Our stack choices are listed in
-   [ARCHITECTURE.md §8](ARCHITECTURE.md#8-proposed-stack) with their licenses.
+| Item | Requirement |
+|---|---|
+| Project title and pitch | Clear name plus one-line pitch (≤ 160 characters per the submission guide; the Participant Guide says 150) |
+| Project description | Problem solved, who it helps, how it works |
+| Live working app URL | Public, no paywall, live through judging |
+| Code link | Public GitHub repo with README, or remixable AI Studio link |
+| Demo video | 60–120 s, English or English subtitles, on YouTube/Vimeo/Loom; no slide-only decks; only the first 2 minutes are watched |
+| Gemini write-up | 150–300 words on runtime Gemini use and all third-party/starter disclosures |
+| Team and focus area | Solo or up to four members; focus area optional |
+| Eligibility confirmation | Age of majority, territory, original work, Official Rules |
+
+### 2.6 What the rules mean for EchoLogic (compliance decisions)
+
+1. **The Gemini call is on the live request path.** Uploading a recording triggers extraction inside
+   the deployed app — that is the runtime Gemini call the rules require. The compiled model's
+   simulation and verification remain inference-free, and Gemini stays the only AI inference API.
+   The 150–300 word write-up will state exactly this.
+2. **The demo is not a dashboard.** The core feature is video-to-model reconstruction and
+   verification; the Testing Laboratory is a runner, not a metrics dashboard.
+3. **Originality of the in-window experiments.** E01/E02 were created on 2027-01-01, inside the
+   build window, and never presented as a product. EchoLogic re-implements techniques in
+   TypeScript; the write-up will disclose them as in-window exploration, and E02's numbers will not
+   be presented as EchoLogic results.
+4. **Public by submission.** The repo and app must be public and live through 11–15 January
+   judging; hosting, API key security and the demo video are EL-08 deliverables.
+5. **One small open item:** the older cached copy of the submission guide (same CDN, different
+   hash) quotes 29 Dec–4 Jan dates; the Participant Guide and the current submission guide agree
+   on 31 Dec–10 Jan, which is what this repository uses. The Event Waiver page has not been read.
+
+### 2.7 Status of previously unverified items
+
+All items previously marked UNVERIFIED in this section — deliverables, judging weights,
+eligibility, team size, prior-code reuse and the runtime Gemini requirement — are now confirmed
+from the Participant Guide and the Submission Guide. The only remaining open items are the Event
+Waiver text (owner must accept it) and the corrected date window noted above.
 
 ---
 
@@ -152,31 +201,34 @@ compile, independent verification with mutation testing* — is the defensible p
 Full detail is in [REUSE-ASSESSMENT.md](REUSE-ASSESSMENT.md).
 
 - `C:\Muni\TimeMachine-E02` — Gemini on screen recordings → executable branching model → verified
-  against two synthetic HTML apps. Reported verdict: **PARTIAL** by its own strict criterion
-  (10/11 recorded flows step-perfect; 99.1% held-out transition accuracy; 14/14 mutants detected;
-  deterministic replay with Gemini removed). No git repository, no `LICENSE` file.
+  against two synthetic HTML apps. Reported verdict: **PARTIAL** (10/11 recorded flows
+  step-perfect; 99.1% held-out transition accuracy; 14/14 mutants detected; deterministic replay
+  with Gemini removed). No git repository, no `LICENSE` file.
 - `C:\Muni\RuleCompiler-E01` — natural-language policies → typed IR → Z3 checks. Reported verdict:
   **PASS** (69/69 held-out cases, determinism, explicit abstention). No git repository, no
   `LICENSE` file.
 
 Both were created on 2027-01-01, inside the hackathon window, and neither was ever pushed to
-GitHub. They are prior art we own; whether reusing them is permitted by the rules is **UNVERIFIED**
-(§2.3). Recommendation in the reuse assessment: re-implement techniques in TypeScript rather than
-porting files, and re-author fixtures and demo apps fresh.
+GitHub. The rules now confirm that the core project must be built newly during 31 Dec 2026 –
+10 Jan 2027 and that prior work may not be presented as the submission (§2.3); E01/E02 are
+in-window exploration and will be disclosed as such. Recommendation in the reuse assessment:
+re-implement techniques in TypeScript rather than porting files, and re-author fixtures and demo
+apps fresh.
 
 ---
 
 ## 5. Decisions requiring owner approval
 
-| # | Decision | Recommendation | Why it needs a call |
+| # | Decision | Recommendation | Status / why it needs a call |
 |---|---|---|---|
-| D1 | **Licence** for `echologic` | Add `LICENSE` (MIT or Apache-2.0) and a "third-party not built during the event" disclosure | Public submissions usually benefit from an explicit licence; open question on how prior experiments are attributed |
-| D2 | **Where the demo is hosted** | Vercel free tier (Next.js) or a single container; key only in host environment variables | Costs money or account access; hosting must stay online through judging |
-| D3 | **Model choice and cost ceiling** | `gemini-3.8-flash` (verified available in E01/E02), structured output pinned; keep free-tier quota (≈20 requests/model/day observed) as the hard limit | Free-tier quota blocked a re-extraction in E02; a paid key changes the budget |
-| D4 | **Reuse of E01/E02 code** | Techniques only; re-write cleanly in TypeScript; re-author fixtures | Depends on the login-gated rules on prior code (§2.3) |
-| D5 | **Demo applications** | Ship both a shopping checkout and a booking wizard as deterministic HTML/JS with a DOM-free core | Defines the lab and the recording set; "shopping and booking" was specified, the exact flows are an owner choice |
-| D6 | **Whether to commit `/details` rules text into the repo** | Yes, once available, minus personal/account data | Copyright and privacy of the rules text |
-| D7 | **Public vs private repo during development** | Develop private or locally, publish at submission time | The rules appear to require a public repo at submission; visibility timing is the owner's choice |
+| D1 | **Licence** for `echologic` | Add `LICENSE` (MIT or Apache-2.0); the entrant keeps 100% IP | Open — public repo benefits from an explicit licence |
+| D2 | **Where the demo is hosted** | Vercel free tier (Next.js) or a single container; key only in host environment variables | Open — the submission guide also notes up to 10 free Cloud Run publishes from AI Studio; hosting must stay live through 15 Jan |
+| D3 | **Model choice and cost ceiling** | `gemini-3.8-flash` (verified available in E01/E02), structured output pinned; free-tier quota (≈20 requests/model/day observed) as the default limit | Open — a paid key changes the budget |
+| D4 | **Reuse of E01/E02 code** | Techniques only; re-write in TypeScript; re-author fixtures; disclose the in-window experiments | **Resolved by rules** — new work only, but in-window experiments are allowed if clearly identified; the disclosure is mandatory |
+| D5 | **Demo applications** | Ship both a shopping checkout and a booking wizard as deterministic HTML/JS with a DOM-free core | Open — exact flows are an owner choice |
+| D6 | **Whether to commit rules text into the repo** | Keep only the summary in §2, not the pasted guide verbatim | Open — copyright of the official text |
+| D7 | **Public vs private repo during development** | Develop locally, publish before submission | **Resolved by rules** — the repo and live app must be public for judging |
+| D8 | **Event Waiver** | Owner accepts at https://cerebralvalley.ai/e/gemini-new-year-hackathon/waiver | Open — required of every participant |
 
 ---
 
@@ -199,19 +251,26 @@ porting files, and re-author fixtures and demo apps fresh.
    measurement protocol with a "not established" section, keep metric definitions fixed before
    extraction, and use unseen-scenario verification rather than recorded replay as the headline
    number.
+4. **Runtime Gemini API compliance.** Judges disqualify projects that fail Gemini API
+   verification. The Gemini call must therefore be on the live request path (upload → extract),
+   server-side, and the deployed demo must genuinely use it. Mitigation: build extraction into the
+   live app from EL-03, add a startup/deploy smoke check that performs a real structured-output
+   call, and state the runtime call explicitly in the 150–300 word write-up.
 
 Secondary risks: scope creep into a full test-automation platform before the vertical slice
 works; the extraction schema's expressiveness capping accuracy (adding `len()`/`matches()` in E02
-was the difference between 92.7% and 100% recorded replay); and the login-gated rules remaining
-unread.
+was the difference between 92.7% and 100% recorded replay); and hosting that lapses before
+judging ends on 15 January.
 
 ---
 
 ## 7. Readiness verdict
 
 - Repository is a clean slate on `main`; nothing to preserve.
-- Hackathon window is confirmed; only the submission mechanics and judging weights still need the
-  owner's logged-in account.
+- Hackathon window, eligibility, deliverables, submission fields and judging weights (40/25/20/15)
+  are confirmed from the Participant Guide and the Submission Guide.
+- The mandatory runtime Gemini API requirement is satisfied by design: the live app calls Gemini
+  on the upload → extraction path, and that call is the only inference in the product.
 - Prior evidence is strong enough to justify the design but not strong enough to claim
   generalization.
 - Architecture, roadmap and safety controls are specified and internally consistent.

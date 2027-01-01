@@ -42,8 +42,9 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 
 - It is **not** a claim of complete software equivalence from video. Behaviour with no evidence
   is reported as `unsupported`, never invented.
-- It is **not** an inference product at runtime. Gemini runs only during extraction; the shipped
-  product executes compiled models deterministically offline.
+- It is **not** an inference engine at simulation time. Gemini is called once per extraction when
+  a recording is uploaded — the product's runtime Gemini call — and the compiled model then
+  executes deterministically offline.
 - It is **not** a rating engine, a code generator, or a replacement for human review.
 
 ## Documentation
@@ -78,6 +79,8 @@ Full rationale and alternatives are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 ## Hackathon context
 
 Built for the *Build the future with the Gemini API: New Year Virtual Hackathon* hosted by Google
-DeepMind and Cerebral Valley (31 Dec 2026 – 10 Jan 2027). Gemini API is the sole AI inference API
-in the shipped product. Rule verification status and the items still awaiting the login-gated
-details page are recorded in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).
+DeepMind and Cerebral Valley (31 Dec 2026 – 10 Jan 2027, judged 11–15 Jan 2027 on Technical
+Execution 40%, Potential Impact 25%, Innovation and Wow Factor 20%, Presentation and Demo 15%).
+The submitted project must call the Gemini API at runtime: the live app calls it on the
+upload → extraction path, and Gemini is the sole AI inference API in the product. Rules, eligibility
+and the current submission checklist are recorded in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).

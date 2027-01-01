@@ -68,9 +68,11 @@ Gemini removed. Verdict in that report: **PARTIAL** by its own strict recorded-r
 - Author/owner: this repository's owner. No third-party code embedded beyond PyPI dependencies
   (`google-genai` Apache-2.0, `playwright` Apache-2.0, Chromium) recorded in its report.
 - No `LICENSE`, no Git history, no remote: the provenance is the local directory only.
-- Created inside the hackathon window on 2027-01-01. Whether the rules require the core to be
-  written during the window and how prior/parallel work must be disclosed is **UNVERIFIED**
-  (see EL-00-READINESS §2.3).
+- Created inside the hackathon window on 2027-01-01. The confirmed rules require the core project
+  to be built newly between 31 Dec 2026 and 10 Jan 2027, forbid presenting prior work as the
+  submission, and require judges to be able to identify what was built during the event
+  (EL-00-READINESS §2.3). These experiments are in-window exploration and will be disclosed as
+  such; they are not the submission.
 
 ---
 
@@ -133,8 +135,9 @@ Same as E02: owner-authored, PyPI-only dependencies (`google-genai` Apache-2.0, 
 **Rule:** nothing from either directory is copied into `echologic`. EL-01 onward re-implements the
 techniques in TypeScript with new fixtures, because (a) the two codebases are Python and the
 product is one TypeScript application, (b) E02's own defects require schema changes anyway, and
-(c) a clean re-implementation avoids any question about pre-existing code under the hackathon
-rules while the actual rules text is still behind the login.
+(c) the submitted core must be new work built inside the window, clearly identifiable as such — a
+clean re-implementation makes that unambiguous and only requires disclosing the in-window
+experiments as exploration.
 
-**Open question for the owner:** confirm from the login-gated rules whether prior in-window
-experimental code may be carried forward, and record the answer here.
+**Confirmed by the rules:** E01/E02 remain in-window exploration, not the submission; the utility
+here is technique, not code.

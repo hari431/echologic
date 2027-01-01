@@ -187,27 +187,40 @@ with no Gemini call.
 
 - Deploy the demo with the key in host environment variables; rate limit the upload route; verify
   upload caps, deletion after extraction, and the sandboxed demo iframe.
+- Verify the runtime Gemini API path end to end from the deployed URL (a real upload triggers a
+  real structured-output call) — judging disqualifies projects that fail Gemini API verification.
 - Record the 60–120 s demo video; write the description and the 150–300 word Gemini-usage
   explanation; disclose every library and its licence; confirm the public repository renders
   the README.
-- Re-read the login-gated `/details` rules and update
-  [EL-00-READINESS.md §2](EL-00-READINESS.md#2-hackathon-rules) with what they actually say.
-- **Acceptance:** deployed URL serves the lab; the offline reproduction command from the README
-  succeeds on a clean machine; the submission checklist in §7 is fully ticked.
+- Confirm the Event Waiver is accepted and the submission form's eligibility checkbox is ticked.
+- **Acceptance:** deployed URL serves the lab and a live upload returns a compiled model; the
+  offline reproduction command from the README succeeds on a clean machine; the submission
+  checklist in §7 is fully ticked.
 - **Demo contribution:** the public submission.
 
 ---
 
-## 7. Submission checklist (to be confirmed against the official `/details` page)
+## 7. Submission checklist (confirmed requirements)
 
-- [ ] Public GitHub repository `echologic` with a complete README
-- [ ] Working, hosted demo with the Gemini key server-side and no payment required
-- [ ] 60–120 s demo video in English (or with English subtitles)
-- [ ] Project description and 150–300 word explanation of how Gemini is used
-- [ ] Disclosure of libraries and third-party APIs (from ARCHITECTURE.md §8)
-- [ ] Eligibility confirmed (age, territory) and rules text recorded in EL-00-READINESS.md §2
-- [ ] Submission made before 10 Jan 2027, 11:59 PM PST
-- [ ] Demo left online through judging
+- [ ] Public GitHub repository `echologic` with a complete README (or remixable AI Studio link)
+- [ ] Live, hosted demo, public and without paywall, left online through 11–15 Jan judging
+- [ ] Gemini API called at runtime by the live app, with the key server-side
+- [ ] Project title and one-line pitch (≤ 160 characters)
+- [ ] Project description (problem, who it helps, how it works)
+- [ ] 60–120 s demo video in English (or with English subtitles), YouTube/Vimeo/Loom, no slide-only deck
+- [ ] 150–300 word write-up on runtime Gemini use plus all third-party/starter disclosures
+- [ ] Team members listed (solo or up to four) and eligibility / official rules confirmed
+- [ ] Event Waiver accepted
+- [ ] Submission submitted before 10 Jan 2027, 11:59 PM PT (11 Jan 2027, 07:59 UTC)
+
+### Judging alignment
+
+| Criterion (weight) | Strongest evidence we can show |
+|---|---|
+| Technical Execution (40%) | Deterministic compiled model, offline reproduction with digests, independent oracle, held-out and mutation results |
+| Potential Impact (25%) | Authorized recordings → behavioural model: regression testing, documentation, and modernization of apps where source or access is limited |
+| Innovation and Wow Factor (20%) | Video-only reconstruction of arithmetic/guards/messages; an unseen branch predicted and then confirmed live; abstention instead of guesses |
+| Presentation and Demo (15%) | One 60–120 s story in the lab: upload recording → model → conformance ledger → mutation result |
 
 ---
 

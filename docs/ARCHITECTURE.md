@@ -9,7 +9,10 @@
 
 1. **Video is the only evidence that reaches Gemini.** No source code, DOM, selectors, network
    capture, test scripts, expected values or answer keys are ever placed in a Gemini prompt.
-2. **Gemini only extracts.** It never decides truth, never executes, and is not called at runtime.
+2. **Gemini only extracts, and it runs on the live request path.** Uploading a recording calls
+   Gemini inside the deployed application (the hackathon's runtime requirement). It never decides
+   truth and never executes; once a model is compiled, simulation and verification make no
+   inference calls.
 3. **Deterministic where it matters.** Compilation, simulation and verification are pure,
    offline and reproducible by digest.
 4. **No silent substitution.** A value or guard that cannot be established for the target is
