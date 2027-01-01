@@ -105,19 +105,24 @@ describe("evidence isolation and application determinism", () => {
     }
   });
 
-  it("declares no Gemini dependency and only the expected development tools", () => {
+  it("declares only the EL-03 server dependencies and the expected development tools", () => {
     const manifest = JSON.parse(readFileSync(resolve(REPO_ROOT, "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;
     };
-    expect(Object.keys(manifest.dependencies)).toEqual(["zod"]);
+    expect(Object.keys(manifest.dependencies).sort()).toEqual(["@google/genai", "next", "react", "react-dom", "zod"]);
     expect(Object.keys(manifest.devDependencies).sort()).toEqual([
       "@types/node",
+      "@types/react",
+      "@types/react-dom",
       "playwright",
       "tsx",
       "typescript",
       "vitest",
     ]);
-    expect(JSON.stringify(manifest)).not.toContain("@google/genai");
+    // Gemini is the sole AI inference provider and is never reachable from the demo app sources.
+    for (const file of appTextFiles) {
+      expect(appText(file), relative(REPO_ROOT, file)).not.toMatch(/@google\/genai|openai|anthropic|mistral|cohere/i);
+    }
   });
 });

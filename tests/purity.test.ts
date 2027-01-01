@@ -49,18 +49,29 @@ describe("deterministic core is pure", () => {
     expect(importers).toEqual(["src/model/canonical.ts"]);
   });
 
-  it("has no dependency on the Gemini SDK anywhere in the tree", () => {
+  it("keeps the Gemini SDK out of the deterministic core and pins every dependency exactly", () => {
     const manifest = JSON.parse(readFileSync(resolve(REPO_ROOT, "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;
     };
-    expect(Object.keys(manifest.dependencies)).toEqual(["zod"]);
+    expect(Object.keys(manifest.dependencies).sort()).toEqual(["@google/genai", "next", "react", "react-dom", "zod"]);
     expect(Object.keys(manifest.devDependencies).sort()).toEqual([
       "@types/node",
+      "@types/react",
+      "@types/react-dom",
       "playwright",
       "tsx",
       "typescript",
       "vitest",
     ]);
+    for (const [name, version] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
+      expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+    }
+    // The core directories scanned above never import the Gemini SDK; only src/extract and
+    // src/server (the server-side extraction path) may.
+    const coreImporters = files.filter((file) => /@google\/genai/.test(readFileSync(file, "utf8")));
+    expect(coreImporters).toEqual([]);
+    const otherProviders = Object.keys(manifest.dependencies).filter((name) => /openai|anthropic|mistral|cohere|ollama|vertex/i.test(name));
+    expect(otherProviders).toEqual([]);
   });
 });

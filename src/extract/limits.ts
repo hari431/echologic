@@ -1,0 +1,42 @@
+/** Static bounds and controls for the EL-03 Gemini extraction pipeline. */
+export const EXTRACTION_LIMITS = {
+  /** The single verified free-tier model. Deprecated or unavailable models are never called. */
+  model: "gemini-3.8-flash",
+  promptVersion: "el03-extract-v1",
+  maxRecordingBytes: 100 * 1024 * 1024,
+  maxDurationMs: 3 * 60 * 1000,
+  /** Upload timeout and Files API processing poll budget. */
+  uploadTimeoutMs: 120_000,
+  processingTimeoutMs: 120_000,
+  pollIntervalMs: 2_000,
+  /** Generation request timeout; a timed-out call still counts against the request budget. */
+  generateTimeoutMs: 300_000,
+  /** Bounded retries for 429 and 503 only. */
+  maxRetries: 2,
+  retryBaseDelayMs: 2_000,
+  retryJitterMs: 1_000,
+  /** Assignment-wide cap on generation requests, including retries and the repair pass. */
+  defaultGenerationBudget: 6,
+  maxConcurrentExtractions: 1,
+  perClientRequestsPerMinute: 3,
+  perClientRequestsPerDay: 10,
+  maxPromptCharacters: 12_000,
+} as const;
+
+export type AllowedVideoMime = "video/webm" | "video/mp4";
+
+export const ALLOWED_VIDEO_TYPES: readonly AllowedVideoMime[] = ["video/webm", "video/mp4"];
+
+/** Sniffs the container from magic bytes; the client-declared MIME type is never trusted alone. */
+export function sniffVideoMime(bytes: Uint8Array): AllowedVideoMime | null {
+  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return "video/webm";
+  if (bytes.length >= 12) {
+    const box = String.fromCharCode(bytes[4] as number, bytes[5] as number, bytes[6] as number, bytes[7] as number);
+    if (box === "ftyp") return "video/mp4";
+  }
+  return null;
+}
+
+export function extensionForMime(mime: AllowedVideoMime): string {
+  return mime === "video/webm" ? "webm" : "mp4";
+}

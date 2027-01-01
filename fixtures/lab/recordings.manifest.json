@@ -1,0 +1,822 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "el02-lab-v1",
+  "generatedBy": "tools/lab/record.mjs",
+  "note": "Recordings live under recordings-local/ (git-ignored). Only the webm file and the neutral label are ever sent to Gemini; scenario ids, application names and steps stay local.",
+  "recordings": [
+    {
+      "recordingId": "application-a_recording_01",
+      "neutralLabel": "shopping-1",
+      "file": "recordings-local/application-a_recording_01.webm",
+      "mimeType": "video/webm",
+      "bytes": 1280599,
+      "sha256": "5d4c568c794e5f1d68665544c1c80513b53f174775950e4f9ffd59be7b230ea5",
+      "durationMs": 8640,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 432,
+            "meanLuma": 239.27,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 1296,
+            "meanLuma": 239.34,
+            "stdLuma": 24.36
+          },
+          {
+            "atMs": 2160,
+            "meanLuma": 239.42,
+            "stdLuma": 24.36
+          },
+          {
+            "atMs": 3024,
+            "meanLuma": 238.73,
+            "stdLuma": 24.36
+          },
+          {
+            "atMs": 3888,
+            "meanLuma": 241.84,
+            "stdLuma": 23.59
+          },
+          {
+            "atMs": 4752,
+            "meanLuma": 241.84,
+            "stdLuma": 23.62
+          },
+          {
+            "atMs": 5616,
+            "meanLuma": 242.31,
+            "stdLuma": 23.5
+          },
+          {
+            "atMs": 6480,
+            "meanLuma": 238.89,
+            "stdLuma": 26.29
+          },
+          {
+            "atMs": 7344,
+            "meanLuma": 238.88,
+            "stdLuma": 26.31
+          },
+          {
+            "atMs": 8208,
+            "meanLuma": 238.88,
+            "stdLuma": 26.31
+          }
+        ],
+        "distinctFramePairs": 5,
+        "maxMeanAbsDiff": 14.194,
+        "readable": true
+      },
+      "scenarioId": "shop-rec-01",
+      "app": "shopping"
+    },
+    {
+      "recordingId": "application-a_recording_02",
+      "neutralLabel": "shopping-2",
+      "file": "recordings-local/application-a_recording_02.webm",
+      "mimeType": "video/webm",
+      "bytes": 966188,
+      "sha256": "d70bc8bf6a522b315518eb6a39dbe8ad26f9e822a70f209a8685bf0d28dbe1f5",
+      "durationMs": 7800,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 390,
+            "meanLuma": 239.29,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 1170,
+            "meanLuma": 239.35,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 1950,
+            "meanLuma": 242.54,
+            "stdLuma": 22.99
+          },
+          {
+            "atMs": 2730,
+            "meanLuma": 242.42,
+            "stdLuma": 23.07
+          },
+          {
+            "atMs": 3510,
+            "meanLuma": 242.4,
+            "stdLuma": 23.08
+          },
+          {
+            "atMs": 4290,
+            "meanLuma": 242.32,
+            "stdLuma": 23.13
+          },
+          {
+            "atMs": 5070,
+            "meanLuma": 242.29,
+            "stdLuma": 23.17
+          },
+          {
+            "atMs": 5850,
+            "meanLuma": 238.86,
+            "stdLuma": 26.26
+          },
+          {
+            "atMs": 6630,
+            "meanLuma": 238.86,
+            "stdLuma": 26.28
+          },
+          {
+            "atMs": 7410,
+            "meanLuma": 238.86,
+            "stdLuma": 26.28
+          }
+        ],
+        "distinctFramePairs": 5,
+        "maxMeanAbsDiff": 14.94,
+        "readable": true
+      },
+      "scenarioId": "shop-rec-02",
+      "app": "shopping"
+    },
+    {
+      "recordingId": "application-a_recording_03",
+      "neutralLabel": "shopping-3",
+      "file": "recordings-local/application-a_recording_03.webm",
+      "mimeType": "video/webm",
+      "bytes": 1048300,
+      "sha256": "11d7e8d6a8bff05422e8f61b2e52936d439133accde607e5bc0d7b1ef3008f11",
+      "durationMs": 8440,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 422,
+            "meanLuma": 239.27,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 1266,
+            "meanLuma": 239.32,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 2110,
+            "meanLuma": 243.01,
+            "stdLuma": 23.13
+          },
+          {
+            "atMs": 2954,
+            "meanLuma": 242.9,
+            "stdLuma": 23.15
+          },
+          {
+            "atMs": 3798,
+            "meanLuma": 242.81,
+            "stdLuma": 23.23
+          },
+          {
+            "atMs": 4642,
+            "meanLuma": 242.79,
+            "stdLuma": 23.27
+          },
+          {
+            "atMs": 5486,
+            "meanLuma": 242.8,
+            "stdLuma": 23.26
+          },
+          {
+            "atMs": 6330,
+            "meanLuma": 242.23,
+            "stdLuma": 22.96
+          },
+          {
+            "atMs": 7174,
+            "meanLuma": 238.94,
+            "stdLuma": 26.25
+          },
+          {
+            "atMs": 8018,
+            "meanLuma": 238.94,
+            "stdLuma": 26.25
+          }
+        ],
+        "distinctFramePairs": 4,
+        "maxMeanAbsDiff": 14.887,
+        "readable": true
+      },
+      "scenarioId": "shop-rec-03",
+      "app": "shopping"
+    },
+    {
+      "recordingId": "application-a_recording_04",
+      "neutralLabel": "shopping-4",
+      "file": "recordings-local/application-a_recording_04.webm",
+      "mimeType": "video/webm",
+      "bytes": 1272977,
+      "sha256": "29098b1665fe15dc6195b841a5a3919d39e9f2d2f7c826fd85d339bbad6d4126",
+      "durationMs": 8600,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 430,
+            "meanLuma": 239.27,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 1290,
+            "meanLuma": 239.34,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 2150,
+            "meanLuma": 239.42,
+            "stdLuma": 24.36
+          },
+          {
+            "atMs": 3010,
+            "meanLuma": 238.8,
+            "stdLuma": 24.3
+          },
+          {
+            "atMs": 3870,
+            "meanLuma": 241.9,
+            "stdLuma": 23.52
+          },
+          {
+            "atMs": 4730,
+            "meanLuma": 241.91,
+            "stdLuma": 23.55
+          },
+          {
+            "atMs": 5590,
+            "meanLuma": 242.38,
+            "stdLuma": 23.43
+          },
+          {
+            "atMs": 6450,
+            "meanLuma": 238.95,
+            "stdLuma": 26.26
+          },
+          {
+            "atMs": 7310,
+            "meanLuma": 238.93,
+            "stdLuma": 26.27
+          },
+          {
+            "atMs": 8170,
+            "meanLuma": 238.93,
+            "stdLuma": 26.27
+          }
+        ],
+        "distinctFramePairs": 5,
+        "maxMeanAbsDiff": 14.159,
+        "readable": true
+      },
+      "scenarioId": "shop-rec-04",
+      "app": "shopping"
+    },
+    {
+      "recordingId": "application-a_recording_05",
+      "neutralLabel": "shopping-5",
+      "file": "recordings-local/application-a_recording_05.webm",
+      "mimeType": "video/webm",
+      "bytes": 677111,
+      "sha256": "b2bd0a7fc9055e8f0af722124796aa651aafd880c0139f33ada2bff2dbe609e9",
+      "durationMs": 4360,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 218,
+            "meanLuma": 239.26,
+            "stdLuma": 24.34
+          },
+          {
+            "atMs": 654,
+            "meanLuma": 239.22,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 1090,
+            "meanLuma": 239.3,
+            "stdLuma": 24.34
+          },
+          {
+            "atMs": 1526,
+            "meanLuma": 239.3,
+            "stdLuma": 24.34
+          },
+          {
+            "atMs": 1962,
+            "meanLuma": 239.11,
+            "stdLuma": 24.73
+          },
+          {
+            "atMs": 2398,
+            "meanLuma": 238.68,
+            "stdLuma": 24.32
+          },
+          {
+            "atMs": 2834,
+            "meanLuma": 238.71,
+            "stdLuma": 24.32
+          },
+          {
+            "atMs": 3270,
+            "meanLuma": 238.71,
+            "stdLuma": 24.32
+          },
+          {
+            "atMs": 3706,
+            "meanLuma": 238.71,
+            "stdLuma": 24.32
+          },
+          {
+            "atMs": 4142,
+            "meanLuma": 238.71,
+            "stdLuma": 24.32
+          }
+        ],
+        "distinctFramePairs": 2,
+        "maxMeanAbsDiff": 9.805,
+        "readable": true
+      },
+      "scenarioId": "shop-rec-05",
+      "app": "shopping"
+    },
+    {
+      "recordingId": "application-a_recording_06",
+      "neutralLabel": "shopping-6",
+      "file": "recordings-local/application-a_recording_06.webm",
+      "mimeType": "video/webm",
+      "bytes": 313518,
+      "sha256": "070df35854326be61c99f410832cd8005a3c1ed03abe82c810970533f5c328d3",
+      "durationMs": 2520,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 126,
+            "meanLuma": 239.3,
+            "stdLuma": 24.36
+          },
+          {
+            "atMs": 378,
+            "meanLuma": 239.29,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 630,
+            "meanLuma": 239.27,
+            "stdLuma": 24.35
+          },
+          {
+            "atMs": 882,
+            "meanLuma": 239.26,
+            "stdLuma": 24.36
+          },
+          {
+            "atMs": 1134,
+            "meanLuma": 238.13,
+            "stdLuma": 26.03
+          },
+          {
+            "atMs": 1386,
+            "meanLuma": 238.13,
+            "stdLuma": 26.03
+          },
+          {
+            "atMs": 1638,
+            "meanLuma": 238.13,
+            "stdLuma": 26.03
+          },
+          {
+            "atMs": 1890,
+            "meanLuma": 238.13,
+            "stdLuma": 26.03
+          },
+          {
+            "atMs": 2142,
+            "meanLuma": 238.13,
+            "stdLuma": 26.03
+          },
+          {
+            "atMs": 2394,
+            "meanLuma": 238.13,
+            "stdLuma": 26.03
+          }
+        ],
+        "distinctFramePairs": 1,
+        "maxMeanAbsDiff": 6.273,
+        "readable": true
+      },
+      "scenarioId": "shop-rec-06",
+      "app": "shopping"
+    },
+    {
+      "recordingId": "application-b_recording_01",
+      "neutralLabel": "booking-1",
+      "file": "recordings-local/application-b_recording_01.webm",
+      "mimeType": "video/webm",
+      "bytes": 1243671,
+      "sha256": "d8d7f7f452533e638bd0813cb9b7e664f19d1f05ec231c63a7b0f552f988de6c",
+      "durationMs": 10800,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 540,
+            "meanLuma": 240.43,
+            "stdLuma": 18.5
+          },
+          {
+            "atMs": 1620,
+            "meanLuma": 239.18,
+            "stdLuma": 19.5
+          },
+          {
+            "atMs": 2700,
+            "meanLuma": 241.48,
+            "stdLuma": 18.56
+          },
+          {
+            "atMs": 3780,
+            "meanLuma": 240.57,
+            "stdLuma": 18.82
+          },
+          {
+            "atMs": 4860,
+            "meanLuma": 240.22,
+            "stdLuma": 18.32
+          },
+          {
+            "atMs": 5940,
+            "meanLuma": 242.16,
+            "stdLuma": 17.7
+          },
+          {
+            "atMs": 7020,
+            "meanLuma": 242.14,
+            "stdLuma": 17.72
+          },
+          {
+            "atMs": 8100,
+            "meanLuma": 236.26,
+            "stdLuma": 33.08
+          },
+          {
+            "atMs": 9180,
+            "meanLuma": 240.62,
+            "stdLuma": 21.05
+          },
+          {
+            "atMs": 10260,
+            "meanLuma": 240.64,
+            "stdLuma": 21.05
+          }
+        ],
+        "distinctFramePairs": 8,
+        "maxMeanAbsDiff": 10.202,
+        "readable": true
+      },
+      "scenarioId": "book-rec-01",
+      "app": "booking"
+    },
+    {
+      "recordingId": "application-b_recording_02",
+      "neutralLabel": "booking-2",
+      "file": "recordings-local/application-b_recording_02.webm",
+      "mimeType": "video/webm",
+      "bytes": 1098323,
+      "sha256": "a99126cccc347d8f4b58b15e93d11fc7c596a6e4d6b98c5df4ff6a4eff911b81",
+      "durationMs": 10000,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 500,
+            "meanLuma": 240.45,
+            "stdLuma": 18.5
+          },
+          {
+            "atMs": 1500,
+            "meanLuma": 239.48,
+            "stdLuma": 18.81
+          },
+          {
+            "atMs": 2500,
+            "meanLuma": 241.8,
+            "stdLuma": 18.27
+          },
+          {
+            "atMs": 3500,
+            "meanLuma": 241.63,
+            "stdLuma": 18.33
+          },
+          {
+            "atMs": 4500,
+            "meanLuma": 242.37,
+            "stdLuma": 17.56
+          },
+          {
+            "atMs": 5500,
+            "meanLuma": 242.22,
+            "stdLuma": 17.63
+          },
+          {
+            "atMs": 6500,
+            "meanLuma": 242.14,
+            "stdLuma": 17.67
+          },
+          {
+            "atMs": 7500,
+            "meanLuma": 236.51,
+            "stdLuma": 32.95
+          },
+          {
+            "atMs": 8500,
+            "meanLuma": 240.7,
+            "stdLuma": 20.95
+          },
+          {
+            "atMs": 9500,
+            "meanLuma": 240.7,
+            "stdLuma": 20.95
+          }
+        ],
+        "distinctFramePairs": 6,
+        "maxMeanAbsDiff": 10.019,
+        "readable": true
+      },
+      "scenarioId": "book-rec-02",
+      "app": "booking"
+    },
+    {
+      "recordingId": "application-b_recording_03",
+      "neutralLabel": "booking-3",
+      "file": "recordings-local/application-b_recording_03.webm",
+      "mimeType": "video/webm",
+      "bytes": 1180412,
+      "sha256": "925709282f719b3c2517491190ec5a59752e4077e2b9215d862a832d6031a392",
+      "durationMs": 10760,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 538,
+            "meanLuma": 240.46,
+            "stdLuma": 18.51
+          },
+          {
+            "atMs": 1614,
+            "meanLuma": 239.45,
+            "stdLuma": 18.88
+          },
+          {
+            "atMs": 2690,
+            "meanLuma": 242.02,
+            "stdLuma": 18.14
+          },
+          {
+            "atMs": 3766,
+            "meanLuma": 241.86,
+            "stdLuma": 18.19
+          },
+          {
+            "atMs": 4842,
+            "meanLuma": 241.76,
+            "stdLuma": 17.45
+          },
+          {
+            "atMs": 5918,
+            "meanLuma": 242.27,
+            "stdLuma": 17.52
+          },
+          {
+            "atMs": 6994,
+            "meanLuma": 242.24,
+            "stdLuma": 17.55
+          },
+          {
+            "atMs": 8070,
+            "meanLuma": 236.56,
+            "stdLuma": 32.91
+          },
+          {
+            "atMs": 9146,
+            "meanLuma": 240.75,
+            "stdLuma": 20.88
+          },
+          {
+            "atMs": 10222,
+            "meanLuma": 240.75,
+            "stdLuma": 20.88
+          }
+        ],
+        "distinctFramePairs": 8,
+        "maxMeanAbsDiff": 10.023,
+        "readable": true
+      },
+      "scenarioId": "book-rec-03",
+      "app": "booking"
+    },
+    {
+      "recordingId": "application-b_recording_04",
+      "neutralLabel": "booking-4",
+      "file": "recordings-local/application-b_recording_04.webm",
+      "mimeType": "video/webm",
+      "bytes": 846831,
+      "sha256": "604937f932f87a95c3a45e41725a6862233cd04ca9c6eb9ab8ee901805ac689a",
+      "durationMs": 5960,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 298,
+            "meanLuma": 240.48,
+            "stdLuma": 18.51
+          },
+          {
+            "atMs": 894,
+            "meanLuma": 240.44,
+            "stdLuma": 18.5
+          },
+          {
+            "atMs": 1490,
+            "meanLuma": 240.1,
+            "stdLuma": 18.78
+          },
+          {
+            "atMs": 2086,
+            "meanLuma": 239.44,
+            "stdLuma": 18.88
+          },
+          {
+            "atMs": 2682,
+            "meanLuma": 242.75,
+            "stdLuma": 17.9
+          },
+          {
+            "atMs": 3278,
+            "meanLuma": 242.42,
+            "stdLuma": 17.48
+          },
+          {
+            "atMs": 3874,
+            "meanLuma": 242.04,
+            "stdLuma": 18.03
+          },
+          {
+            "atMs": 4470,
+            "meanLuma": 242.06,
+            "stdLuma": 18.05
+          },
+          {
+            "atMs": 5066,
+            "meanLuma": 242.06,
+            "stdLuma": 18.04
+          },
+          {
+            "atMs": 5662,
+            "meanLuma": 242.08,
+            "stdLuma": 18.05
+          }
+        ],
+        "distinctFramePairs": 5,
+        "maxMeanAbsDiff": 7.166,
+        "readable": true
+      },
+      "scenarioId": "book-rec-04",
+      "app": "booking"
+    },
+    {
+      "recordingId": "application-b_recording_05",
+      "neutralLabel": "booking-5",
+      "file": "recordings-local/application-b_recording_05.webm",
+      "mimeType": "video/webm",
+      "bytes": 1250155,
+      "sha256": "c18fa9034aa342c4be24ecf375504fbb1b60e84f4b84520d56b2cbef82f3d0a5",
+      "durationMs": 10680,
+      "width": 1280,
+      "height": 800,
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "readability": {
+        "sampledFrames": [
+          {
+            "atMs": 534,
+            "meanLuma": 240.43,
+            "stdLuma": 18.5
+          },
+          {
+            "atMs": 1602,
+            "meanLuma": 239.17,
+            "stdLuma": 19.5
+          },
+          {
+            "atMs": 2670,
+            "meanLuma": 242,
+            "stdLuma": 18.46
+          },
+          {
+            "atMs": 3738,
+            "meanLuma": 241.08,
+            "stdLuma": 17.94
+          },
+          {
+            "atMs": 4806,
+            "meanLuma": 240.37,
+            "stdLuma": 18.18
+          },
+          {
+            "atMs": 5874,
+            "meanLuma": 242.23,
+            "stdLuma": 17.6
+          },
+          {
+            "atMs": 6942,
+            "meanLuma": 242.19,
+            "stdLuma": 17.63
+          },
+          {
+            "atMs": 8010,
+            "meanLuma": 236.37,
+            "stdLuma": 33.02
+          },
+          {
+            "atMs": 9078,
+            "meanLuma": 240.68,
+            "stdLuma": 20.98
+          },
+          {
+            "atMs": 10146,
+            "meanLuma": 240.68,
+            "stdLuma": 20.98
+          }
+        ],
+        "distinctFramePairs": 8,
+        "maxMeanAbsDiff": 10.163,
+        "readable": true
+      },
+      "scenarioId": "book-rec-05",
+      "app": "booking"
+    }
+  ]
+}

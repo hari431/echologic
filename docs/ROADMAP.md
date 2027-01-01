@@ -159,6 +159,10 @@ tests), typecheck, build and `npm run lab:verify` pass. EL-03 has not been start
 - **Demo contribution:** the lab shows two apps and their ground truth with zero mismatches.
 
 ### EL-03 — Gemini extraction pipeline (live runtime call)
+**Status: PARTIAL (2027-01-01).** Recording harness (11/11 verified), Next.js app, server-side
+`@google/genai` pipeline, upload caps, budgets, one repair pass, bounded retries and cleanup are
+implemented and covered by 28 tests. The live call is blocked by a missing `GEMINI_API_KEY`
+(0/6 requests); see [EL-03-EXTRACTION.md](EL-03-EXTRACTION.md).
 **Goal:** the deployed request path calls Gemini live on video and returns a valid model.
 
 - Server-side Gemini client (`@google/genai`), Files API upload with a neutral label, structured
@@ -176,6 +180,9 @@ tests), typecheck, build and `npm run lab:verify` pass. EL-03 has not been start
 - **Demo contribution:** upload a recording to the live app and inspect the returned typed model.
 
 ### EL-04 — Model validation, linking, diagnostics and compiled digest
+**Status: complete (2027-01-01).** Reachability, located diagnostics, CH-01/02/03 hardening,
+compiled digest reproducibility and CLI/UI diagnostic surfacing are implemented; live-artifact
+compile awaits EL-03 key access. See [EL-04-COMPILER.md](EL-04-COMPILER.md).
 **Goal:** any extracted model is compiled or rejected with a located reason (model-level checks;
 expression parsing belongs to EL-01).
 
@@ -189,6 +196,10 @@ expression parsing belongs to EL-01).
 - **Demo contribution:** compile diagnostics panel showing why something is unsupported.
 
 ### EL-05 — Independent verification harness and conformance ledger
+**Status: harness implemented and offline-validated (2027-01-01).** `src/verify`, deterministic
+alignment profile (`fixtures/verify/alignment.json`), tier-separated metrics, ledger,
+confirmed/refuted scoring and reproducible report digests; 8 tests. Full conformance numbers wait
+for an extracted model because EL-03 live extraction is blocked.
 **Goal:** the model is scored against the oracle on recorded, held-out and predicted scenarios.
 
 - Run the simulator and the oracle on the same scripts; compare state, message and value checks;

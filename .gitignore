@@ -23,3 +23,6 @@ recordings-local/
 .DS_Store
 Thumbs.db
 *.log
+
+# typescript incremental build info
+*.tsbuildinfo

@@ -9,13 +9,14 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-02 complete — demo applications and ground truth.** The EL-01 deterministic core
-> is preserved, and two fresh deterministic demo applications (shopping checkout and booking
-> wizard) now ship with an independent oracle, 42 frozen scenarios, isolated answer fixtures and
-> Playwright verification of the live UI. No Gemini call and no API key are used. Extraction and
-> the Testing Laboratory are next (see [docs/ROADMAP.md](docs/ROADMAP.md),
-> [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) and
-> [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md)).
+> **Status: EL-04 complete; EL-03 partial; EL-05 harness offline-validated.** EL-01/EL-02 remain
+> intact (226 tests). EL-03 ships the Playwright recording harness (11/11 neutral recordings
+> verified), the Next.js application and the server-side `@google/genai` extraction pipeline with
+> validation, one repair pass, bounded retries, budget/rate limits and cleanup; the live Gemini
+> call is blocked only by a missing `GEMINI_API_KEY` (see [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md)).
+> EL-04 hardens the reused compiler (reachability, located diagnostics, CH-01 money precision,
+> CH-02 non-finite non-answers, CH-03 regex limits). EL-05 adds the offline verification harness
+> and conformance ledger (see [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md)).
 
 ## The pipeline
 
@@ -46,11 +47,14 @@ booking wizard), unseen test scenarios, mutation testing and benchmarks in the s
 
 ```bash
 npm ci            # pinned dependencies from package-lock.json
-npm test          # 172 tests: core (111 baseline) + EL-02 oracle, app and isolation tests
+npm test          # 226 tests: core, EL-02 oracle/apps, EL-03 extraction, EL-04 hardening, EL-05 harness
 npm run build     # strict TypeScript build to dist/
 npm run demo      # compile + simulate the booking fixture twice; digests must be identical
 npm run lab:serve # demo apps at http://127.0.0.1:4317/shopping/ and /booking/
 npm run lab:verify # Playwright: 42 scenarios / 408 steps against the live apps
+npm run lab:record # record the 11 recording-tier scenarios to neutral webm files + manifest
+npm run web:build  # Next.js app (UI + /api/extract + /api/status + /lab/*)
+npm run web:start  # serve the lab UI on http://127.0.0.1:3117
 ```
 
 Other commands:
@@ -85,7 +89,9 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md) | Normative expression-language semantics: grammar, types, `round2`, safe regex subset, bounds, malformed vs unsupported |
 | [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) | EL-01 milestone record: contracts, validation rules, simulator semantics, CLI, fixtures, tests, limitations |
 | [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) | EL-02 milestone record: application behaviour, scenario inventory, evidence isolation, launch and verification instructions, screenshots, limitations |
-| [docs/COMPILER-HARDENING-FINDINGS.md](docs/COMPILER-HARDENING-FINDINGS.md) | Tracked EL-01 findings (CH-01 numeric precision, CH-02 non-finite arithmetic, CH-03 regex limits) for later compiler hardening |
+| [docs/COMPILER-HARDENING-FINDINGS.md](docs/COMPILER-HARDENING-FINDINGS.md) | EL-01 findings CH-01/CH-02/CH-03, resolved in EL-04 |
+| [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md) | EL-03 record: recording harness and inventory, Next.js app, Gemini pipeline, controls, limits, live blocker |
+| [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md) | EL-04 record: validation, reachability, diagnostics, money precision, non-finite and regex hardening |
 
 ## Project status
 
@@ -94,7 +100,10 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | EL-00 Readiness & architecture | **Complete** | Docs only, no product code |
 | EL-01 Deterministic model core | **Complete** | Contract, expression DSL, compiler, pure simulator, two synthetic fixtures, CLI; 111 baseline tests; no Gemini call — see [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) |
 | EL-02 Demo applications & ground truth | **Complete** | Shopping checkout + booking wizard under `public/lab/`, independent oracle, 42 frozen scenarios, isolated answers, Playwright browser verification (408/408 steps), screenshots; 172 tests total — see [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) |
-| EL-03 … EL-09 | Not started | Extraction, verification, live-app mutation, third-party validation, UI, submission |
+| EL-03 Recording & live Gemini extraction | **Partial** | Recording harness (11/11 verified), Next.js app, server-side `@google/genai` pipeline, prompt-injection boundary, one repair pass, bounded retries, budget/rate limits, guaranteed cleanup, 28 offline tests; live call **blocked by missing `GEMINI_API_KEY`** (0/6 calls) — see [docs/EL-03-EXTRACTION.md](docs/EL-03-EXTRACTION.md) |
+| EL-04 Compiler integration & hardening | **Complete** | Reused EL-01 compiler + reachability, located diagnostics, CH-01 exact money helpers, CH-02 explicit non-finite non-answer, CH-03 regex value errors; 10 mock/hardening tests — see [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md) |
+| EL-05 Verification harness | **Harness validated offline** | Offline comparison against frozen ground truth, tier separation, deterministic alignment, ledger with confirmed/refuted/unexplored/unsupported, reproducible report digests; 8 tests; full metrics await an extracted model |
+| EL-06 … EL-09 | Not started | Mutation, third-party validation, full Laboratory UI, submission |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,
 Zod-validated model contract, a hand-written expression parser, and a deterministic simulator).

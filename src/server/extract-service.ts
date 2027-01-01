@@ -1,0 +1,191 @@
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { EXTRACTION_LIMITS } from "../extract/limits.js";
+import { ClientRateLimiter, GenerationBudget, Semaphore } from "../extract/limiter.js";
+import {
+  extractBehavioralModel,
+  type ExtractionRecordingInput,
+  type ExtractionResult,
+} from "../extract/pipeline.js";
+import type { GeminiTransport } from "../extract/transport.js";
+import { createGeminiTransport } from "../extract/transport.js";
+import { createUsageRecorder, type ExtractionUsageEntry, type UsageRecorder } from "../extract/usage.js";
+import type { CompileDiagnostic } from "../compiler/compile.js";
+import type { BehavioralModel } from "../model/schema.js";
+
+const DEFAULT_USAGE_LOG = resolve(process.cwd(), "data/extraction-usage.jsonl");
+const DEFAULT_BUDGET = Number.parseInt(process.env["GEMINI_MAX_GENERATION_REQUESTS"] ?? "", 10);
+
+export type ServerExtractionRequest = {
+  neutralLabel: string;
+  recordings: ExtractionRecordingInput[];
+  modelId?: string;
+  consent: boolean;
+  clientId: string;
+};
+
+export type ServerExtractionResponse = {
+  status: ExtractionResult["status"] | "consent-required" | "rate-limited" | "key-missing";
+  requestId: string;
+  code?: string;
+  message?: string;
+  model?: BehavioralModel;
+  compiledDigest?: string;
+  diagnostics: Array<CompileDiagnostic | { path: string; message: string; code?: string }>;
+  repaired?: boolean;
+  attempts: number;
+  usage: ExtractionUsageEntry[];
+  budget: { limit: number; used: number; remaining: number };
+};
+
+export type ExtractionServiceOptions = {
+  apiKey?: string;
+  usageLogPath?: string;
+  budgetLimit?: number;
+  transport?: GeminiTransport;
+  now?: () => Date;
+  rateLimiter?: ClientRateLimiter;
+  concurrency?: Semaphore;
+};
+
+function countPersistedGenerations(logPath: string): number {
+  if (!existsSync(logPath)) return 0;
+  try {
+    const lines = readFileSync(logPath, "utf8").split("\n").filter((line) => line.trim() !== "");
+    let count = 0;
+    for (const line of lines) {
+      try {
+        const entry = JSON.parse(line) as { purpose?: string };
+        if (entry.purpose === "extract" || entry.purpose === "repair") count += 1;
+      } catch {
+        // ignore malformed historical line
+      }
+    }
+    return count;
+  } catch {
+    return 0;
+  }
+}
+
+function fileUsageSink(logPath: string): (entry: ExtractionUsageEntry) => void {
+  return (entry) => {
+    mkdirSync(dirname(logPath), { recursive: true });
+    appendFileSync(logPath, `${JSON.stringify(entry)}\n`, "utf8");
+  };
+}
+
+/**
+ * Server-side extraction service. The Gemini key is read from the host environment here and
+ * handed only to the transport; it is never returned, logged or written to a usage record.
+ */
+export class ExtractionService {
+  private readonly apiKey: string | undefined;
+  private readonly budget: GenerationBudget;
+  private readonly budgetLimit: number;
+  private readonly rateLimiter: ClientRateLimiter;
+  private readonly concurrency: Semaphore;
+  private readonly usage: UsageRecorder;
+  private readonly transport: GeminiTransport | undefined;
+  private readonly now: () => Date;
+
+  constructor(options: ExtractionServiceOptions = {}) {
+    const logPath = options.usageLogPath ?? DEFAULT_USAGE_LOG;
+    const limit =
+      options.budgetLimit ??
+      (Number.isInteger(DEFAULT_BUDGET) && DEFAULT_BUDGET > 0 ? DEFAULT_BUDGET : EXTRACTION_LIMITS.defaultGenerationBudget);
+    const alreadyUsed = options.transport === undefined ? countPersistedGenerations(logPath) : 0;
+    this.apiKey = options.apiKey ?? process.env["GEMINI_API_KEY"];
+    this.budgetLimit = limit;
+    this.budget = new GenerationBudget(limit, alreadyUsed);
+    this.rateLimiter = options.rateLimiter ?? new ClientRateLimiter({
+      perMinute: EXTRACTION_LIMITS.perClientRequestsPerMinute,
+      perDay: EXTRACTION_LIMITS.perClientRequestsPerDay,
+    });
+    this.concurrency = options.concurrency ?? new Semaphore(EXTRACTION_LIMITS.maxConcurrentExtractions, 15_000);
+    this.usage = createUsageRecorder(options.transport === undefined ? fileUsageSink(logPath) : undefined);
+    this.transport = options.transport;
+    this.now = options.now ?? (() => new Date());
+  }
+
+  budgetSnapshot(): { limit: number; used: number; remaining: number } {
+    return { limit: this.budgetLimit, used: this.budget.usedCount(), remaining: this.budget.remaining() };
+  }
+
+  usageEntries(): ExtractionUsageEntry[] {
+    return this.usage.entries();
+  }
+
+  async run(request: ServerExtractionRequest): Promise<ServerExtractionResponse> {
+    const budget = this.budgetSnapshot();
+    const base = {
+      requestId: "",
+      diagnostics: [] as ServerExtractionResponse["diagnostics"],
+      attempts: 0,
+      usage: [] as ExtractionUsageEntry[],
+      budget,
+    };
+    if (!request.consent) {
+      return { ...base, status: "consent-required", code: "CONSENT_REQUIRED", message: "Explicit authorization consent is required before upload." };
+    }
+    if (!this.rateLimiter.allow(request.clientId, this.now().getTime())) {
+      return { ...base, status: "rate-limited", code: "CLIENT_RATE_LIMITED", message: "Too many extraction requests. Try again later." };
+    }
+    if (this.apiKey === undefined || this.apiKey.trim() === "") {
+      return {
+        ...base,
+        status: "key-missing",
+        code: "GEMINI_API_KEY_MISSING",
+        message: "GEMINI_API_KEY is not configured on the server; extraction is unavailable, everything else runs offline.",
+      };
+    }
+    if (this.budget.remaining() <= 0) {
+      return {
+        ...base,
+        status: "budget-exhausted",
+        code: "GENERATION_BUDGET_EXHAUSTED",
+        message: "The Gemini generation request budget is exhausted; no request was made.",
+      };
+    }
+    const transport = this.transport ?? createGeminiTransport(this.apiKey);
+    const result = await extractBehavioralModel(
+      { neutralLabel: request.neutralLabel, recordings: request.recordings, ...(request.modelId === undefined ? {} : { modelId: request.modelId }) },
+      {
+        transport,
+        budget: this.budget,
+        concurrency: this.concurrency,
+        usage: this.usage,
+        now: this.now,
+      },
+    );
+    const responseBase: ServerExtractionResponse = {
+      status: result.status,
+      requestId: result.requestId,
+      diagnostics: result.diagnostics,
+      attempts: result.attempts,
+      usage: result.usage,
+      budget: this.budgetSnapshot(),
+    };
+    if (result.status === "ok") {
+      return {
+        ...responseBase,
+        model: result.model,
+        compiledDigest: result.compileDigest,
+        repaired: result.repaired,
+      };
+    }
+    return { ...responseBase, code: result.code, message: result.message };
+  }
+}
+
+let sharedService: ExtractionService | null = null;
+
+/** Process-wide default service used by the Next.js route handlers. */
+export function getSharedExtractionService(): ExtractionService {
+  sharedService ??= new ExtractionService();
+  return sharedService;
+}
+
+/** Test seam: replace the shared service. */
+export function setSharedExtractionService(service: ExtractionService | null): void {
+  sharedService = service;
+}
