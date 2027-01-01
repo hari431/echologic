@@ -17,7 +17,11 @@ import type { CompileDiagnostic } from "../compiler/compile.js";
 import type { BehavioralModel } from "../model/schema.js";
 
 const DEFAULT_USAGE_LOG = resolve(process.cwd(), "data/extraction-usage.jsonl");
-const DEFAULT_BUDGET = Number.parseInt(process.env["GEMINI_MAX_GENERATION_REQUESTS"] ?? "", 10);
+
+function configuredBudgetLimit(): number | undefined {
+  const parsed = Number.parseInt(process.env["GEMINI_MAX_GENERATION_REQUESTS"] ?? "", 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+}
 
 export type ServerExtractionRequest = {
   neutralLabel: string;
@@ -98,9 +102,7 @@ export class ExtractionService {
 
   constructor(options: ExtractionServiceOptions = {}) {
     const logPath = options.usageLogPath ?? DEFAULT_USAGE_LOG;
-    const limit =
-      options.budgetLimit ??
-      (Number.isInteger(DEFAULT_BUDGET) && DEFAULT_BUDGET > 0 ? DEFAULT_BUDGET : EXTRACTION_LIMITS.defaultGenerationBudget);
+    const limit = options.budgetLimit ?? configuredBudgetLimit() ?? EXTRACTION_LIMITS.defaultGenerationBudget;
     const alreadyUsed = options.transport === undefined ? countPersistedGenerations(logPath) : 0;
     this.apiKey = options.apiKey ?? process.env["GEMINI_API_KEY"];
     this.budgetLimit = limit;

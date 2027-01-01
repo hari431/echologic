@@ -133,14 +133,22 @@ export function loadReports(): LabReports {
     });
   }
   const mutationsReport = readJson(resolve(root, "reports/mutations.verify.json"));
-  const mutations = mutationsReport === null
-    ? null
-    : {
-        source: "reports/mutations.verify.json",
-        extracted: false,
-        label: "Mutation lab — synthetic reference models (not Gemini accuracy)",
-        report: mutationsReport,
-      };
+  const tipMutationsReport = readJson(resolve(root, "reports/tip-calculator.mutations.json"));
+  const mutations = tipMutationsReport !== null
+    ? {
+        source: "reports/tip-calculator.mutations.json",
+        extracted: true,
+        label: "Mutation lab — live Gemini extracted tip-calculator model (third-party)",
+        report: tipMutationsReport,
+      }
+    : mutationsReport === null
+      ? null
+      : {
+          source: "reports/mutations.verify.json",
+          extracted: false,
+          label: "Mutation lab — synthetic reference models (not Gemini accuracy)",
+          report: mutationsReport,
+        };
   return { conformance, mutations };
 }
 

@@ -1,7 +1,10 @@
 # EL-05 — Offline Verification Harness and Conformance Ledger
 
-**Status: harness implemented and offline-validated on a clearly labelled reference model; no
-Gemini-extracted model exists.** Phase A live extraction did not produce a valid model within the
+**Status: harness implemented and offline-validated on a clearly labelled reference model; one
+actual Gemini-extracted model now exists (third-party tip calculator) and is scored in
+`reports/tip-calculator.verify.json` (recording 3/8, held-out 4/11, boundary 3/6 step-perfect;
+ledger confirmed 1 / refuted 0 / unexplored 1 / unsupported 0). No shopping/booking Gemini model
+exists yet, so their demo-app conformance remains synthetic-reference only.** Phase A live extraction did not produce a valid model within the
 six-request budget (see [EL-03-EXTRACTION.md](EL-03-EXTRACTION.md)), so the conformance numbers
 below come from hand-authored **offline synthetic reference models**
 (`fixtures/reference/*.model.json`, `geminiModel: "offline-synthetic-reference"`) and are not

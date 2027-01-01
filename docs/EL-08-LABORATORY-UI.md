@@ -1,10 +1,13 @@
 # EL-08 — Unified Testing Laboratory UI
 
-**Status: complete (offline-verified).** The existing Next.js application at `app/` is now a single
-Testing Laboratory that drives the whole EchoLogic pipeline: recording upload and live extraction,
-model inspection, deterministic simulation, side-by-side conformance, mutation laboratory,
-benchmarks and the demo applications. Live upload execution remains subject to the Gemini
-budget/upstream blocker documented in EL-03/EL-07; every state is surfaced honestly.
+**Status: complete (offline-verified, and live-verified with the actual extracted tip-calculator
+model).** The existing Next.js application at `app/` is now a single Testing Laboratory that
+drives the whole EchoLogic pipeline: recording upload and live extraction, model inspection,
+deterministic simulation, side-by-side conformance, mutation laboratory, benchmarks and the demo
+applications. The actual Gemini-extracted model is labelled "Live Gemini extraction", clearly
+separate from the synthetic reference models, and is selectable in the model viewer and simulator.
+Shopping/booking uploads during EL-03-R02 failed at Gemini capacity/validation; screenshots and
+results are recorded in [EL-03-R02-LIVE-EXTRACTION.md](EL-03-R02-LIVE-EXTRACTION.md).
 
 ## 1. Navigation and features
 

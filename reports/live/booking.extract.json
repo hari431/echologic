@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "app": "booking",
+  "neutralLabel": "booking-lab-v1",
+  "endpoint": "http://127.0.0.1:3117/api/extract",
+  "recordingIds": [
+    "application-b_recording_01",
+    "application-b_recording_02",
+    "application-b_recording_03",
+    "application-b_recording_04",
+    "application-b_recording_05"
+  ],
+  "recordingDurationsMs": [
+    14680,
+    13680,
+    14680,
+    8120,
+    14640
+  ],
+  "httpStatus": 502,
+  "status": "extraction-failed",
+  "code": "GEMINI_UNAVAILABLE",
+  "message": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+  "attempts": 1,
+  "diagnostics": [],
+  "usage": [
+    {
+      "requestId": "9955e9be-4c7c-4c4a-80cb-5ad07c5ae66b",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T13:15:57.398Z",
+      "latencyMs": 6441,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
+    },
+    {
+      "requestId": "e1de9c6f-699e-414c-b396-a7b26e63af78",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T13:16:53.823Z",
+      "latencyMs": 17201,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
+    }
+  ],
+  "budget": {
+    "limit": 12,
+    "used": 10,
+    "remaining": 2
+  },
+  "modelWritten": false
+}

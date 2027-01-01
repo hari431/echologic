@@ -18,7 +18,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (ids.length === 0) return NextResponse.json({ ok: false, error: "no-mutants-selected" }, { status: 400 });
   const root = process.cwd();
   const out = resolve(root, "reports/live/mutations-run.json");
-  const script = resolve(root, "tools/lab/mutate.mjs");
+  const isTipSuite = ids.every((id) => id.startsWith("TP-"));
+  const script = resolve(root, isTipSuite ? "tools/thirdparty/mutate-tip.mjs" : "tools/lab/mutate.mjs");
   const args = [script, "--only", ids.join(","), "--out", out];
   const outcome = await new Promise<{ code: number | null; stderr: string; stdout: string }>((resolvePromise) => {
     const child = spawn(process.execPath, args, { cwd: root, env: process.env, windowsHide: true });

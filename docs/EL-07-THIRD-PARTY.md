@@ -1,8 +1,11 @@
 # EL-07 — Independent validation on an existing open-source application
 
-**Status: PARTIAL — offline preparation, recordings and oracle are complete and verified; live
-Gemini extraction is blocked by upstream errors after the entire extraction budget was consumed.**
-No extracted model exists for the third-party application and no accuracy claim is made.
+**Status: PARTIAL — live extraction succeeded on 2027-01-01 and the model compiles.** The extracted
+model scored recording 3/8, held-out 4/11 and boundary 3/6 step-perfect against the frozen oracle;
+one predicted branch was confirmed live; the actual-model mutation run detected 3/6 (50%). The
+model covers only the bill input and the 20% preset, so the acceptance targets are missed. See
+[EL-03-R02-LIVE-EXTRACTION.md](EL-03-R02-LIVE-EXTRACTION.md) and
+`reports/tip-calculator.verify.json`.
 
 ## 1. Application selection and provenance
 

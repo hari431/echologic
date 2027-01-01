@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "tip-calculator-gemini-model-smoke",
+  "steps": [
+    { "actionId": "action_enter_bill", "value": 100 },
+    { "actionId": "action_select_tip_20" }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "app": "tip-calculator",
+  "modelId": "extraction-tip-calculator",
+  "compiledDigest": "8af99a5156b904dbbd7f765ed5def63badd1db26766f9b1be67cc5d802105cca",
+  "sourceModelDigest": "9107ffcba9d8077949793a61a14bae46a9108b157b211cea9d62c44ec03e350b",
+  "promptVersion": "el03-extract-v2",
+  "tiers": {
+    "recording": {
+      "scenarios": 3,
+      "steps": 11,
+      "comparedSteps": 8,
+      "screenMatched": 3,
+      "messageCompared": 3,
+      "messageMatched": 3,
+      "valuesChecked": 12,
+      "valuesMatched": 12,
+      "stepPerfect": 3,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 5
+      }
+    },
+    "heldout": {
+      "scenarios": 4,
+      "steps": 16,
+      "comparedSteps": 11,
+      "screenMatched": 4,
+      "messageCompared": 4,
+      "messageMatched": 4,
+      "valuesChecked": 16,
+      "valuesMatched": 16,
+      "stepPerfect": 4,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 7
+      }
+    },
+    "unseen": {
+      "scenarios": 0,
+      "steps": 0,
+      "comparedSteps": 0,
+      "screenMatched": 0,
+      "messageCompared": 0,
+      "messageMatched": 0,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 0,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {}
+    },
+    "boundary": {
+      "scenarios": 3,
+      "steps": 7,
+      "comparedSteps": 6,
+      "screenMatched": 3,
+      "messageCompared": 3,
+      "messageMatched": 3,
+      "valuesChecked": 12,
+      "valuesMatched": 12,
+      "stepPerfect": 3,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 3
+      }
+    }
+  },
+  "overall": {
+    "scenarios": 10,
+    "steps": 34,
+    "comparedSteps": 25,
+    "screenMatched": 10,
+    "messageCompared": 10,
+    "messageMatched": 10,
+    "valuesChecked": 40,
+    "valuesMatched": 40,
+    "stepPerfect": 10,
+    "stepPerfectScenarios": 0,
+    "nonAnswers": {
+      "unmodelled": 15
+    }
+  },
+  "ledger": {
+    "confirmed": [
+      "tr_input_bill"
+    ],
+    "refuted": [],
+    "unexplored": [
+      "tr_select_tip_20"
+    ],
+    "unsupported": []
+  },
+  "predictedBranches": [
+    {
+      "hypothesisId": "hyp_select_tip_20",
+      "transitionId": "tr_select_tip_20",
+      "status": "unexplored"
+    }
+  ],
+  "alignment": {
+    "resolved": 25,
+    "ambiguous": [],
+    "missing": [
+      {
+        "scenarioId": "tp-rec-02",
+        "stepIndex": 3,
+        "key": "clickPeoplePlus",
+        "reason": "model has no action for clickPeoplePlus"
+      },
+      {
+        "scenarioId": "tp-rec-03",
+        "stepIndex": 3,
+        "key": "clickPeoplePlus",
+        "reason": "model has no action for clickPeoplePlus"
+      },
+      {
+        "scenarioId": "tp-held-02",
+        "stepIndex": 3,
+        "key": "clickPeoplePlus",
+        "reason": "model has no action for clickPeoplePlus"
+      },
+      {
+        "scenarioId": "tp-held-03",
+        "stepIndex": 3,
+        "key": "clickPeoplePlus",
+        "reason": "model has no action for clickPeoplePlus"
+      },
+      {
+        "scenarioId": "tp-bound-03",
+        "stepIndex": 2,
+        "key": "setPeople:50",
+        "reason": "model has no action for setPeople"
+      }
+    ],
+    "screenMappingMissing": [],
+    "valueMappingMissing": 0,
+    "valueMappingAmbiguous": 0
+  },
+  "refutations": [],
+  "modelActions": [
+    {
+      "id": "action_enter_bill",
+      "label": "Bill amount",
+      "kind": "input"
+    },
+    {
+      "id": "action_enter_tip",
+      "label": "Tip percentage",
+      "kind": "input"
+    },
+    {
+      "id": "action_select_tip_10",
+      "label": "10%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_15",
+      "label": "15%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_18",
+      "label": "18%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_20",
+      "label": "20%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_25",
+      "label": "25%",
+      "kind": "click"
+    },
+    {
+      "id": "action_toggle_split",
+      "label": "Split the bill",
+      "kind": "click"
+    }
+  ],
+  "reportDigest": "a10695f76af3582449ec10d2950a61517eb3323af9e55602d585f355c39e638f"
+}

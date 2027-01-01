@@ -1,8 +1,10 @@
 # EL-04 — Compiler Integration and Hardening
 
-**Status: COMPLETE (offline compiler hardening).** Live integration acceptance against an actual
-Gemini extraction artifact is pending the EL-03 key blocker; compilation and simulation are
-verified offline with the synthetic fixtures and hardened unit models.
+**Status: COMPLETE (offline compiler hardening and live-artifact compile).** EL-03-R02 validated the
+compiler against an actual Gemini-extracted tip-calculator model (`fixtures/thirdparty/tip-calculator/extracted.model.json`),
+which validates, compiles with stable digest `8af99a5156b904dbbd7f765ed5def63badd1db26766f9b1be67cc5d802105cca`
+and reproduces offline with the API key unset. Compilation and simulation remain verified offline
+with the synthetic fixtures and hardened unit models.
 **Repository:** `C:\Muni\echologic` · branch `main`
 
 The EL-01 compiler (`src/compiler/compile.ts`) and expression language (`src/model/expr`) are reused,

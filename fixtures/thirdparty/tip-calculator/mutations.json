@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "note": "Controlled one-line mutations of the isolated third-party tip calculator. Each mutation is applied to a temporary copy under reports/.tip-mutant-work; the vendored original is never modified. Probes are prefixes of frozen scenarios and are compared with the frozen expected snapshots.",
+  "mutations": [
+    {
+      "id": "TP-01",
+      "app": "tip-calculator",
+      "category": "arithmetic",
+      "title": "Tip rate divisor 100 becomes 50",
+      "file": "index.html",
+      "find": "const tipAmount = bill * (tipPercent / 100);",
+      "replace": "const tipAmount = bill * (tipPercent / 50);",
+      "probes": [{ "scenarioId": "tp-rec-01", "steps": 1 }]
+    },
+    {
+      "id": "TP-02",
+      "app": "tip-calculator",
+      "category": "arithmetic",
+      "title": "Total omits the tip",
+      "file": "index.html",
+      "find": "const total = bill + tipAmount;",
+      "replace": "const total = bill;",
+      "probes": [{ "scenarioId": "tp-rec-01", "steps": 1 }]
+    },
+    {
+      "id": "TP-03",
+      "app": "tip-calculator",
+      "category": "default",
+      "title": "Default tip percent 15 becomes 20",
+      "file": "index.html",
+      "find": "value=\"15\"",
+      "replace": "value=\"20\"",
+      "probes": [{ "scenarioId": "tp-rec-01", "steps": 1 }]
+    },
+    {
+      "id": "TP-04",
+      "app": "tip-calculator",
+      "category": "preset",
+      "title": "15% preset applies 16%",
+      "file": "index.html",
+      "find": "tipInput.value = button.dataset.tip;",
+      "replace": "tipInput.value = String(Number(button.dataset.tip) + 1);",
+      "probes": [{ "scenarioId": "tp-rec-01", "steps": 2 }]
+    },
+    {
+      "id": "TP-05",
+      "app": "tip-calculator",
+      "category": "split",
+      "title": "Per-person amount ignores the divisor",
+      "file": "index.html",
+      "find": "perPersonEl.textContent = money.format(total / people);",
+      "replace": "perPersonEl.textContent = money.format(total);",
+      "probes": [{ "scenarioId": "tp-rec-02", "steps": 3 }]
+    },
+    {
+      "id": "TP-06",
+      "app": "tip-calculator",
+      "category": "bounds",
+      "title": "Maximum people limit 50 becomes 25",
+      "file": "index.html",
+      "find": "const maxPeople = 50;",
+      "replace": "const maxPeople = 25;",
+      "probes": [{ "scenarioId": "tp-rec-02", "steps": 4 }]
+    }
+  ]
+}

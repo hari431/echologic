@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "application-c",
+    "modelId": "extraction-tip-calculator",
+    "recordings": [
+      {
+        "recordingId": "application-c_recording_01",
+        "durationMs": 6120
+      },
+      {
+        "recordingId": "application-c_recording_02",
+        "durationMs": 7200
+      },
+      {
+        "recordingId": "application-c_recording_03",
+        "durationMs": 8920
+      }
+    ]
+  },
+  "initialScreen": "tip_calculator",
+  "screens": [
+    {
+      "id": "tip_calculator",
+      "title": "Tip calculator",
+      "kind": "form",
+      "elements": [
+        {
+          "id": "bill_amount_input",
+          "label": "Bill amount",
+          "kind": "number",
+          "variable": "billAmount"
+        },
+        {
+          "id": "tip_percentage_input",
+          "label": "Tip percentage",
+          "kind": "number",
+          "variable": "tipPercent"
+        },
+        {
+          "id": "tip_btn_10",
+          "label": "10%",
+          "kind": "button"
+        },
+        {
+          "id": "tip_btn_15",
+          "label": "15%",
+          "kind": "button"
+        },
+        {
+          "id": "tip_btn_18",
+          "label": "18%",
+          "kind": "button"
+        },
+        {
+          "id": "tip_btn_20",
+          "label": "20%",
+          "kind": "button"
+        },
+        {
+          "id": "tip_btn_25",
+          "label": "25%",
+          "kind": "button"
+        },
+        {
+          "id": "split_bill_btn",
+          "label": "Split the bill",
+          "kind": "button"
+        },
+        {
+          "id": "tip_amount_display",
+          "label": "Tip amount",
+          "kind": "readonly",
+          "variable": "tipAmountDisplay"
+        },
+        {
+          "id": "total_display",
+          "label": "Total",
+          "kind": "readonly",
+          "variable": "totalDisplay"
+        },
+        {
+          "id": "per_person_display",
+          "label": "Per person",
+          "kind": "readonly",
+          "variable": "perPersonDisplay"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "action_enter_bill",
+      "screenId": "tip_calculator",
+      "label": "Bill amount",
+      "kind": "input",
+      "variable": "billAmount",
+      "inputType": "number"
+    },
+    {
+      "id": "action_enter_tip",
+      "screenId": "tip_calculator",
+      "label": "Tip percentage",
+      "kind": "input",
+      "variable": "tipPercent",
+      "inputType": "number"
+    },
+    {
+      "id": "action_select_tip_10",
+      "screenId": "tip_calculator",
+      "label": "10%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_15",
+      "screenId": "tip_calculator",
+      "label": "15%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_18",
+      "screenId": "tip_calculator",
+      "label": "18%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_20",
+      "screenId": "tip_calculator",
+      "label": "20%",
+      "kind": "click"
+    },
+    {
+      "id": "action_select_tip_25",
+      "screenId": "tip_calculator",
+      "label": "25%",
+      "kind": "click"
+    },
+    {
+      "id": "action_toggle_split",
+      "screenId": "tip_calculator",
+      "label": "Split the bill",
+      "kind": "click"
+    }
+  ],
+  "variables": [
+    {
+      "name": "billAmount",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0
+      }
+    },
+    {
+      "name": "tipPercent",
+      "type": "number",
+      "initial": 15,
+      "domain": {
+        "min": 0,
+        "max": 100
+      }
+    }
+  ],
+  "derived": [
+    {
+      "name": "billCents",
+      "expr": "cents(billAmount)"
+    },
+    {
+      "name": "tipCents",
+      "expr": "roundHalfUp(billCents * tipPercent, 100)"
+    },
+    {
+      "name": "totalCents",
+      "expr": "billCents + tipCents"
+    },
+    {
+      "name": "tipAmountDisplay",
+      "expr": "fromCents(tipCents)"
+    },
+    {
+      "name": "totalDisplay",
+      "expr": "fromCents(totalCents)"
+    },
+    {
+      "name": "perPersonDisplay",
+      "expr": "fromCents(0)"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr_input_bill",
+      "from": "tip_calculator",
+      "actionId": "action_enter_bill",
+      "guards": [],
+      "to": "tip_calculator",
+      "effects": [
+        {
+          "target": "billAmount",
+          "expr": "billAmount"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c_recording_01",
+        "tStartMs": 1000,
+        "tEndMs": 2200
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr_select_tip_20",
+      "from": "tip_calculator",
+      "actionId": "action_select_tip_20",
+      "guards": [],
+      "to": "tip_calculator",
+      "effects": [
+        {
+          "target": "tipPercent",
+          "expr": "20"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": null,
+      "status": "inferred"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "unsup_split_bill_feature",
+      "description": "Calculation logic and input controls for splitting bill among multiple people",
+      "reason": "no-evidence"
+    }
+  ],
+  "branchHypotheses": [
+    {
+      "id": "hyp_select_tip_20",
+      "description": "Clicking the 20% preset button sets tipPercent to 20",
+      "expr": "tipPercent == 20",
+      "status": "predicted",
+      "transitionId": "tr_select_tip_20"
+    }
+  ],
+  "meta": {
+    "extractedAt": "2027-01-01T13:25:07.730Z",
+    "geminiModel": "gemini-3.8-flash",
+    "promptVersion": "el03-extract-v2"
+  }
+}

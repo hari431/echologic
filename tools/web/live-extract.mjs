@@ -27,12 +27,13 @@ const label = valueOf("label") ?? `${app}-lab-v1`;
 const baseUrl = valueOf("base") ?? "http://127.0.0.1:3117";
 const outPath = valueOf("out") ?? `fixtures/extract/${app}.live.json`;
 const reportPath = valueOf("report") ?? `reports/live/${app}.extract.json`;
-if (app !== "shopping" && app !== "booking") {
-  console.error("usage: node tools/web/live-extract.mjs --app <shopping|booking> [--label l] [--base url] [--out path] [--report path]");
+if (app !== "shopping" && app !== "booking" && app !== "tip-calculator") {
+  console.error("usage: node tools/web/live-extract.mjs --app <shopping|booking|tip-calculator> [--label l] [--base url] [--out path] [--report path]");
   process.exit(2);
 }
 
-const manifest = JSON.parse(readFileSync(resolve(ROOT, "fixtures/lab/recordings.manifest.json"), "utf8"));
+const manifestPath = app === "tip-calculator" ? "fixtures/thirdparty/recordings.manifest.json" : "fixtures/lab/recordings.manifest.json";
+const manifest = JSON.parse(readFileSync(resolve(ROOT, manifestPath), "utf8"));
 const recordings = manifest.recordings.filter((entry) => entry.app === app);
 if (recordings.length === 0) throw new Error(`no recordings for app ${app}`);
 const files = recordings.map((entry) => resolve(ROOT, entry.file));
@@ -45,6 +46,8 @@ const page = await context.newPage();
 page.setDefaultTimeout(20_000);
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Record & Upload" }).click();
+  await page.waitForSelector("#label");
   await page.fill("#label", label);
   await page.setInputFiles("#files", files);
   await page.check("#consent");

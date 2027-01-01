@@ -1,7 +1,10 @@
 # EL-03 — Recording and live Gemini Extraction
 
-**Status: PARTIAL — implementation complete and live-tested; no valid extracted model was obtained
-within the six-request Phase A budget.** Five of the six generation attempts were HTTP 503
+**Status: PARTIAL — implementation complete and live-tested. EL-03-R02 (2027-01-01) produced one
+valid compiled Gemini-extracted model for the third-party tip calculator; shopping and booking
+did not validate. The append-only ledger now holds 13 generation records; see
+[EL-03-R02-LIVE-EXTRACTION.md](EL-03-R02-LIVE-EXTRACTION.md).**
+Historical Phase A note: with the earlier six-request budget, no valid extracted model was obtained. Five of the six generation attempts were HTTP 503
 capacity failures (three automatic retries on the first request, then two later single attempts,
 including the fallback model); the sixth returned a structured response (31.9 s, 7,343 tokens) that
 failed strict Zod validation only because the model added unrecognized `id` keys on variables and

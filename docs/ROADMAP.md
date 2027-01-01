@@ -159,7 +159,7 @@ tests), typecheck, build and `npm run lab:verify` pass. EL-03 has not been start
 - **Demo contribution:** the lab shows two apps and their ground truth with zero mismatches.
 
 ### EL-03 — Gemini extraction pipeline (live runtime call)
-**Status: PARTIAL (2027-01-01).** Recording harness (11/11 verified), Next.js app, server-side
+**Status: PARTIAL (2027-01-01).** EL-03-R02 produced one valid compiled Gemini-extracted model (third-party tip calculator) using the simplified schema; shopping and booking did not validate (503 capacity errors; shopping also had a malformed guard, and its repair hit 503). Actual ledger 13 records (5 additional during EL-03-R02; one over the four-request allocation due to separate server/CLI in-process budgets). Recording harness (11/11 verified), Next.js app, server-side
 `@google/genai` pipeline, upload caps, budgets, one repair pass, bounded retries and cleanup are
 implemented. The live path ran with a configured `GEMINI_API_KEY` and consumed the full 8/8
 assignment generation budget (five 503 capacity failures, one technically successful 200 whose
@@ -202,7 +202,7 @@ expression parsing belongs to EL-01).
 - **Demo contribution:** compile diagnostics panel showing why something is unsupported.
 
 ### EL-05 — Independent verification harness and conformance ledger
-**Status: PARTIAL — harness implemented, offline-validated and exercised with synthetic reference models (2027-01-01).** `src/verify`, deterministic
+**Status: PARTIAL — harness implemented, offline-validated and exercised with synthetic reference models and the actual extracted tip-calculator model (2027-01-01).** Actual model conformance: recording 3/8, held-out 4/11, unseen 0 scenarios, boundary 3/6; ledger confirmed 1 / refuted 0 / unexplored 1 / unsupported 0. No valid shopping/booking Gemini models exist for demo-app conformance. `src/verify`, deterministic
 alignment profile (`fixtures/verify/alignment.json`), tier-separated metrics, ledger,
 confirmed/refuted scoring and reproducible report digests; 8 tests. Full conformance numbers wait
 for an extracted model because EL-03 live extraction is blocked.
@@ -218,7 +218,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** one screen that shows generalization, not just replay.
 
 ### EL-06 — Live-application mutation testing and benchmarks
-**Status: complete (2027-01-01) — 16/16 mutants detected using synthetic reference models (not Gemini accuracy).**
+**Status: complete infrastructure (2027-01-01) — 16/16 demo mutants detected using synthetic reference models (not Gemini accuracy).** New third-party tip mutation suite run with the actual Gemini-extracted model: 3/6 detected, 0 missed, 3 inconclusive (50%), below the 80% target.
 **Goal:** the model is tested for sensitivity to one-line changes in the running application.
 
 - Each mutant is a one-line change applied to a **copy of the live demo application** that is
@@ -232,7 +232,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** mutation table showing the model catching changed behaviour in the app.
 
 ### EL-07 — Independent validation on an existing open-source application
-**Status: PARTIAL (2027-01-01) — MIT tip calculator vendored, 3 recordings, 10 scenarios / 34 oracle steps verified; live extraction blocked by upstream 503/400 after budget 8/8 exhausted.**
+**Status: PARTIAL (2027-01-01) — MIT tip calculator vendored, 3 recordings, 10 scenarios / 34 oracle steps verified; live Gemini extraction succeeded and compiled (digest 8af99a…). Conformance: recording 3/8, held-out 4/11, boundary 3/6; 1 predicted branch confirmed live; mutation 3/6 (50%). Held-out accuracy target missed and reported honestly.**
 **Goal:** evidence beyond the applications the team wrote.
 
 - Select an existing, permissively licensed open-source web application (small enough to be
@@ -247,7 +247,7 @@ for an extracted model because EL-03 live extraction is blocked.
 - **Demo contribution:** a real application outside the lab, reconstructed from video and checked.
 
 ### EL-08 — Unified Testing Laboratory UI
-**Status: complete offline-verified (2027-01-01) — next build, 230 tests and full UI screenshots pass; live upload path remains blocked by the Gemini budget.**
+**Status: complete live-verified with extracted model (2027-01-01) — next build, 253 tests and UI screenshots pass; the actual Gemini-extracted tip model is selectable in the model viewer and simulator, visible in conformance and mutation screens, labelled separately from synthetic reference models. Shopping/booking uploads failed at Gemini capacity.**
 **Goal:** the whole pipeline is one application a judge can drive.
 
 - Upload with consent, limits and neutral label; model viewer; verification runner; ledger;

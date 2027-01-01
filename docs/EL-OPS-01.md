@@ -5,7 +5,10 @@ Windows batch launchers — `start.bat`, `stop.bat`, `restart.bat` and `status.b
 Testing Laboratory on port 3117, wait for it to become ready, open the browser, stop only the server
 they own, and report health, PID, Gemini key configuration and the remaining generation budget.
 No PowerShell commands need to be typed; no API key is ever printed; and the controls make **zero**
-Gemini generation requests.
+Gemini generation requests. EL-03-R02 added repository-root `.env.local` support: the lifecycle
+scripts read it for key-presence and budget display, Next.js loads it on the server, and the CLI
+uses the same loader (`src/extract/env.ts`). `.env.local` is git-ignored; `.env.example` holds
+placeholders only.
 
 ## 1. Quick start
 

@@ -19,125 +19,63 @@
     5720,
     3400
   ],
-  "httpStatus": 422,
-  "status": "invalid-model",
-  "code": "MODEL_VALIDATION_FAILED",
-  "message": "Gemini returned a model that did not validate against the contract",
-  "attempts": 1,
-  "diagnostics": [
-    {
-      "path": "variables.0",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.1",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.2",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.3",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.4",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.5",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.6",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.7",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.8",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.9",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.10",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.11",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "variables.12",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "derived.0",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "derived.1",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "derived.2",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "derived.3",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "derived.4",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    },
-    {
-      "path": "derived.5",
-      "message": "Unrecognized key: \"id\"",
-      "code": "MODEL_SCHEMA"
-    }
-  ],
+  "httpStatus": 502,
+  "status": "extraction-failed",
+  "code": "GEMINI_UNAVAILABLE",
+  "message": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+  "attempts": 2,
+  "diagnostics": [],
   "usage": [
     {
-      "requestId": "a6ba5938-6857-4c0c-9996-e8a0fcd054cf",
+      "requestId": "9955e9be-4c7c-4c4a-80cb-5ad07c5ae66b",
       "purpose": "extract",
       "model": "gemini-3.8-flash",
-      "startedAt": "2027-01-01T12:30:25.780Z",
-      "latencyMs": 31882,
+      "startedAt": "2027-01-01T13:15:57.398Z",
+      "latencyMs": 6441,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
+    },
+    {
+      "requestId": "e1de9c6f-699e-414c-b396-a7b26e63af78",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T13:16:53.823Z",
+      "latencyMs": 17201,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
+    },
+    {
+      "requestId": "efc34b13-cf77-4f55-a0d5-3563d6024ca0",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T13:41:21.702Z",
+      "latencyMs": 213079,
       "attempt": 0,
       "ok": true,
-      "inputTokens": 2575,
-      "outputTokens": 3957,
-      "totalTokens": 7343
+      "finishReason": "STOP",
+      "inputTokens": 2674,
+      "outputTokens": 5010,
+      "totalTokens": 10363
+    },
+    {
+      "requestId": "efc34b13-cf77-4f55-a0d5-3563d6024ca0",
+      "purpose": "repair",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-01T13:44:54.788Z",
+      "latencyMs": 2077,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
     }
   ],
   "budget": {
-    "limit": 6,
-    "used": 6,
+    "limit": 12,
+    "used": 12,
     "remaining": 0
   },
   "modelWritten": false
