@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeExpression, evaluate, round2, type Scalar } from "../src/model/expr/index.js";
+import { analyzeExpression, evaluate, ExpressionValueError, round2, type Scalar } from "../src/model/expr/index.js";
 import { REGEX_LIMITS } from "../src/model/limits.js";
 
 const bindings = { amount: "number", code: "string", flag: "boolean" } as const;
@@ -75,10 +75,19 @@ describe("expression evaluator", () => {
     expect(run("!matches(code, '^[a-z]+$')", { code: "A1" })).toBe(true);
   });
 
-  it("never matches a subject longer than the bound", () => {
+  it("rejects a subject longer than the bound instead of silently returning false", () => {
     const long = "A".repeat(REGEX_LIMITS.maxSubjectLength + 1);
-    expect(run("matches(code, '^A+$')", { code: long })).toBe(false);
+    expect(() => run("matches(code, '^A+$')", { code: long })).toThrowError(ExpressionValueError);
     const atBound = "A".repeat(REGEX_LIMITS.maxSubjectLength);
     expect(run("matches(code, '^A+$')", { code: atBound })).toBe(true);
+  });
+
+  it("evaluates exact monetary helpers: cents, fromCents, roundHalfUp and finite", () => {
+    expect(run("cents(1.005)")).toBe(101);
+    expect(run("cents(-1.005)")).toBe(-101);
+    expect(run("fromCents(cents(19.99))")).toBe(19.99);
+    expect(run("roundHalfUp(4200 * 825, 10000)")).toBe(347);
+    expect(run("finite(1 / 0)")).toBe(false);
+    expect(run("finite(amount)", { amount: 3 })).toBe(true);
   });
 });

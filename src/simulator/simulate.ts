@@ -1,12 +1,27 @@
 import { compileDigest } from "../compiler/compile.js";
 import { digestOf, type JsonValue } from "../model/canonical.js";
 import type { CompiledModel, CompiledTransition } from "../model/compiled.js";
-import { evaluate, type Scalar } from "../model/expr/index.js";
+import { evaluate, ExpressionEvaluationError, type Scalar } from "../model/expr/index.js";
 import { SIMULATION_LIMITS } from "../model/limits.js";
 import type { ActionScript } from "./script.js";
 
-/** The closed set of simulator outcomes. Nothing else is ever returned. */
-export const OUTCOMES = ["ok", "guard-failed", "unmodelled", "unknown-action", "unsupported-guard", "step-limit"] as const;
+/**
+ * The closed set of simulator outcomes. Nothing else is ever returned.
+ *
+ * `non-finite` and `unsupported-value` are explicit non-answers added by EL-04 compiler hardening
+ * (CH-02 / CH-03): a step whose derived or effect value is NaN/Infinity, or which needs a value
+ * outside the expression's resource bounds, is reported instead of silently succeeding.
+ */
+export const OUTCOMES = [
+  "ok",
+  "guard-failed",
+  "unmodelled",
+  "unknown-action",
+  "unsupported-guard",
+  "non-finite",
+  "unsupported-value",
+  "step-limit",
+] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
 export type TraceStep = {
@@ -45,6 +60,8 @@ export class SimulationScriptError extends Error {
   }
 }
 
+type BindingProblem = { outcome: "non-finite" | "unsupported-value"; detail: string };
+
 function transitionKey(screen: string, actionId: string): string {
   return `${screen}\u0000${actionId}`;
 }
@@ -77,18 +94,42 @@ export function validateScript(compiled: CompiledModel, script: ActionScript): v
   });
 }
 
-function bindingsOf(variables: ReadonlyMap<string, Scalar>, compiled: CompiledModel): Record<string, Scalar> {
+function bindingsOf(
+  variables: ReadonlyMap<string, Scalar>,
+  compiled: CompiledModel,
+): { env: Record<string, Scalar>; problem: BindingProblem | null } {
   const env: Record<string, Scalar> = {};
   for (const [name, value] of variables) env[name] = value;
-  for (const derived of compiled.derived) env[derived.name] = evaluate(derived.ast, env);
-  return env;
+  let problem: BindingProblem | null = null;
+  for (const derived of compiled.derived) {
+    let value: Scalar;
+    try {
+      value = evaluate(derived.ast, env);
+    } catch (error) {
+      if (error instanceof ExpressionEvaluationError) {
+        problem ??= { outcome: "unsupported-value", detail: `derived value "${derived.name}": ${error.message}` };
+        env[derived.name] = derived.type === "string" ? "" : derived.type === "boolean" ? false : Number.NaN;
+        continue;
+      }
+      throw error;
+    }
+    env[derived.name] = value;
+    if (typeof value === "number" && !Number.isFinite(value)) {
+      problem ??= { outcome: "non-finite", detail: `derived value "${derived.name}" is ${String(value)}` };
+    }
+  }
+  return { env, problem };
 }
 
 function snapshot(variables: ReadonlyMap<string, Scalar>, compiled: CompiledModel): { values: Record<string, Scalar>; derived: Record<string, Scalar> } {
-  const env = bindingsOf(variables, compiled);
+  const env = bindingsOf(variables, compiled).env;
   const derivedEntries: Array<[string, Scalar]> = [];
   for (const derived of compiled.derived) derivedEntries.push([derived.name, env[derived.name] as Scalar]);
   return { values: sortedRecord(variables.entries()), derived: sortedRecord(derivedEntries) };
+}
+
+function isNonFiniteNumber(value: Scalar): boolean {
+  return typeof value === "number" && !Number.isFinite(value);
 }
 
 /**
@@ -97,6 +138,8 @@ function snapshot(variables: ReadonlyMap<string, Scalar>, compiled: CompiledMode
  * - candidates are the transitions declared for (current screen, action), in declared array order
  * - guards are a conjunction evaluated in order; the first transition whose guards all hold fires
  * - a guard outside the DSL stops evaluation: the step is `unsupported-guard`, never a guess
+ * - a non-finite derived or effect value is an explicit `non-finite` non-answer, never a success
+ * - a regex resource-limit violation is `unsupported-guard` (guard) or `unsupported-value` (effect)
  * - a transition never clears a message implicitly: `messagePersists` decides what carries over
  * - no network, no clock, no randomness, no filesystem
  */
@@ -167,7 +210,12 @@ export function simulate(compiled: CompiledModel, script: ActionScript, options:
     const nextVariables = new Map(variables);
     if (action.kind === "input" || action.kind === "select") nextVariables.set(action.variable, scriptStep.value as Scalar);
 
-    const env = bindingsOf(nextVariables, compiled);
+    const bindings = bindingsOf(nextVariables, compiled);
+    if (bindings.problem !== null) {
+      record(index, action.id, bindings.problem.outcome, null, screen, message, message);
+      continue;
+    }
+
     let fired: CompiledTransition | null = null;
     let blocked: CompiledTransition | null = null;
     for (const candidate of candidates) {
@@ -178,9 +226,17 @@ export function simulate(compiled: CompiledModel, script: ActionScript, options:
           unsupported = true;
           break;
         }
-        if (evaluate(guard.ast, env) !== true) {
-          passes = false;
-          break;
+        try {
+          if (evaluate(guard.ast, bindings.env) !== true) {
+            passes = false;
+            break;
+          }
+        } catch (error) {
+          if (error instanceof ExpressionEvaluationError) {
+            unsupported = true;
+            break;
+          }
+          throw error;
         }
       }
       if (unsupported) {
@@ -198,10 +254,34 @@ export function simulate(compiled: CompiledModel, script: ActionScript, options:
       continue;
     }
 
+    let effectProblem: Outcome | null = null;
     for (const effect of fired.effects) {
-      const value = evaluate(effect.ast, bindingsOf(nextVariables, compiled));
+      let value: Scalar;
+      try {
+        value = evaluate(effect.ast, bindingsOf(nextVariables, compiled).env);
+      } catch (error) {
+        if (error instanceof ExpressionEvaluationError) {
+          effectProblem = "unsupported-value";
+          break;
+        }
+        throw error;
+      }
+      if (isNonFiniteNumber(value)) {
+        effectProblem = "non-finite";
+        break;
+      }
       nextVariables.set(effect.target, value);
     }
+    if (effectProblem !== null) {
+      record(index, action.id, effectProblem, null, screen, message, message);
+      continue;
+    }
+    const postBindings = bindingsOf(nextVariables, compiled);
+    if (postBindings.problem !== null) {
+      record(index, action.id, postBindings.problem.outcome, null, screen, message, message);
+      continue;
+    }
+
     const displayed: string | null = fired.message !== null ? fired.message.text : fired.messagePersists ? message : null;
     const persisted: string | null = fired.messagePersists ? displayed : null;
     const fromScreen = screen;

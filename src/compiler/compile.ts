@@ -8,7 +8,7 @@ import {
   type CompiledModel,
   type CompiledTransition,
 } from "../model/compiled.js";
-import { analyzeExpression, type ExprNode, type ExprType } from "../model/expr/index.js";
+import { analyzeExpression, findStaticValueIssues, type ExprNode, type ExprType } from "../model/expr/index.js";
 import { behavioralModelSchema, type Action, type BehavioralModel } from "../model/schema.js";
 
 export type DiagnosticSeverity = "error" | "warning";
@@ -150,6 +150,9 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
       error(analysis.code, `derived "${derived.name}": ${analysis.message}`, `${path}.expr`);
       return;
     }
+    for (const issue of findStaticValueIssues(analysis.ast)) {
+      error(issue.code, `derived "${derived.name}": ${issue.message}`, `${path}.expr`);
+    }
     derivedTypes.set(derived.name, analysis.type);
     bindingTypes[derived.name] = analysis.type;
     compiledDerived.push({ name: derived.name, expr: derived.expr, type: analysis.type, ast: analysis.ast });
@@ -205,6 +208,9 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
     if (!analysis.ok) {
       error(analysis.code, `branch hypothesis "${hypothesis.id}": ${analysis.message}`, `${path}.expr`);
     } else {
+      for (const issue of findStaticValueIssues(analysis.ast)) {
+        error(issue.code, `branch hypothesis "${hypothesis.id}": ${issue.message}`, `${path}.expr`);
+      }
       hypothesisAsts.set(hypothesis.id, analysis.ast);
     }
   });
@@ -264,7 +270,14 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
     transition.guards.forEach((source, guardIndex) => {
       const analysis = analyzeExpression(source, bindingTypes, "boolean");
       if (analysis.ok) {
-        guards.push({ expr: source, ast: analysis.ast });
+        const issues = findStaticValueIssues(analysis.ast);
+        if (issues.length === 0) {
+          guards.push({ expr: source, ast: analysis.ast });
+          return;
+        }
+        for (const issue of issues) {
+          error(issue.code, `malformed guard: ${issue.message}`, `${path}.guards[${guardIndex}]`, id);
+        }
         return;
       }
       const position = analysis.position === null ? "" : ` (position ${analysis.position})`;
@@ -289,6 +302,13 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
       const analysis = analyzeExpression(effect.expr, bindingTypes, targetType);
       if (!analysis.ok) {
         error(analysis.code, `effect on "${effect.target}": ${analysis.message}`, `${path}.effects[${effectIndex}].expr`, id);
+        return;
+      }
+      const effectIssues = findStaticValueIssues(analysis.ast);
+      if (effectIssues.length > 0) {
+        for (const issue of effectIssues) {
+          error(issue.code, `effect on "${effect.target}": ${issue.message}`, `${path}.effects[${effectIndex}].expr`, id);
+        }
         return;
       }
       effects.push({ target: effect.target, expr: effect.expr, ast: analysis.ast });
@@ -352,6 +372,44 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
         "MODEL_UNKNOWN_UNSUPPORTED_TRANSITION",
         `unsupported entry "${item.id}" refers to unknown transition "${item.relatedTransitionId}"`,
         `${path}.relatedTransitionId`,
+      );
+    }
+  });
+
+  // reachability from the initial screen over declared transitions
+  const adjacency = new Map<string, string[]>();
+  for (const transition of model.transitions) {
+    if (!screenIds.has(transition.from) || !screenIds.has(transition.to)) continue;
+    const list = adjacency.get(transition.from);
+    if (list === undefined) adjacency.set(transition.from, [transition.to]);
+    else list.push(transition.to);
+  }
+  const reachable = new Set<string>();
+  if (screenIds.has(model.initialScreen)) {
+    const queue = [model.initialScreen];
+    reachable.add(model.initialScreen);
+    while (queue.length > 0) {
+      const current = queue.shift() as string;
+      for (const next of adjacency.get(current) ?? []) {
+        if (!reachable.has(next)) {
+          reachable.add(next);
+          queue.push(next);
+        }
+      }
+    }
+  }
+  model.screens.forEach((screen, index) => {
+    if (!reachable.has(screen.id)) {
+      error("MODEL_UNREACHABLE_SCREEN", `screen "${screen.id}" is not reachable from initialScreen "${model.initialScreen}"`, `screens[${index}].id`);
+    }
+  });
+  model.transitions.forEach((transition, index) => {
+    if (screenIds.has(transition.from) && !reachable.has(transition.from)) {
+      error(
+        "MODEL_UNREACHABLE_TRANSITION",
+        `transition "${transition.id}" starts on unreachable screen "${transition.from}"`,
+        `transitions[${index}].from`,
+        transition.id,
       );
     }
   });

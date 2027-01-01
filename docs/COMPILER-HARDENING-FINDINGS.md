@@ -1,6 +1,7 @@
 # Compiler Hardening Findings (from EL-02)
 
-**Status:** tracked for EL-04 / compiler hardening — not fixed in EL-02.
+**Status:** RESOLVED in EL-04 (2027-01-01) — CH-01 and CH-02/CH-03 hardened; see
+[docs/EL-04-COMPILER.md](EL-04-COMPILER.md). The EL-02 records below are kept as history.
 **Source:** EL-02 demo-application work and the EL-01 handover limitations.
 **Pinned by:** `tests/compiler.findings.test.ts` (records current behaviour; change these tests
 only together with the hardening change).
@@ -111,6 +112,6 @@ non-answer. The way the demo apps implement validation is documented in
 
 | Id | Area | Status | Owner milestone |
 |---|---|---|---|
-| CH-01 | Numeric precision / `round2` | Tracked, pinned by test | EL-04 compiler hardening |
-| CH-02 | Non-finite arithmetic | Tracked, pinned by test | EL-04 compiler hardening / EL-05 ledger |
-| CH-03 | Regex subset and limits | Tracked, pinned by test | EL-04 diagnostics / EL-03 prompt guidance |
+| CH-01 | Numeric precision / `round2` | Resolved (EL-04): `cents`, `fromCents`, `roundHalfUp` exact money helpers | EL-04 |
+| CH-02 | Non-finite arithmetic | Resolved (EL-04): compile-time rejection + explicit `non-finite` outcome + `finite()` | EL-04 |
+| CH-03 | Regex subset and limits | Resolved (EL-04): explicit `REGEX_SUBJECT_LIMIT` value error → `unsupported-guard` | EL-04 |

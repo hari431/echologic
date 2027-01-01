@@ -117,6 +117,30 @@ export function typeCheck(node: ExprNode, bindings: BindingTypes): TypeCheckResu
           }
           return { ok: true, type: "boolean" };
         }
+        case "roundHalfUp": {
+          for (const [index, label] of ["numerator", "denominator"].entries()) {
+            const arg = typeCheck(node.args[index] as ExprNode, bindings);
+            if (arg.ok && arg.type !== "number") {
+              return fail("malformed", "EXPR_TYPE_MISMATCH", `roundHalfUp() expects a number as its ${label}, received ${arg.type}`);
+            }
+          }
+          return { ok: true, type: "number" };
+        }
+        case "cents":
+        case "fromCents": {
+          const arg = typeCheck(node.args[0] as ExprNode, bindings);
+          if (arg.ok && arg.type !== "number") {
+            return fail("malformed", "EXPR_TYPE_MISMATCH", `${node.name}() expects a number, received ${arg.type}`);
+          }
+          return { ok: true, type: "number" };
+        }
+        case "finite": {
+          const arg = typeCheck(node.args[0] as ExprNode, bindings);
+          if (arg.ok && arg.type !== "number") {
+            return fail("malformed", "EXPR_TYPE_MISMATCH", `finite() expects a number, received ${arg.type}`);
+          }
+          return { ok: true, type: "boolean" };
+        }
       }
     }
   }

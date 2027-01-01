@@ -2,7 +2,16 @@ export type { BinaryOperator, ExprNode, ExprType, FunctionName, Scalar } from ".
 export { FUNCTION_ARITY, FUNCTION_NAMES } from "./ast.js";
 export { parseExpression, type ParseOutcome } from "./parser.js";
 export { typeCheck, type BindingTypes, type TypeCheckFailure, type TypeCheckResult } from "./typecheck.js";
-export { codePointLength, evaluate, ExpressionEvaluationError, round2 } from "./evaluate.js";
+export {
+  codePointLength,
+  decimalToCents,
+  evaluate,
+  ExpressionEvaluationError,
+  ExpressionValueError,
+  round2,
+  roundHalfUp,
+} from "./evaluate.js";
+export { findStaticValueIssues, type StaticValueIssue, type StaticValueIssueCode } from "./static.js";
 export { compileSafeRegex, testSafeRegex, type SafeRegex, type SafeRegexFailure, type SafeRegexResult } from "./safe-regex.js";
 
 import type { ExprNode, ExprType } from "./ast.js";

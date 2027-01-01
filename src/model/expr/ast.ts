@@ -2,14 +2,18 @@ export type ExprType = "number" | "string" | "boolean";
 
 export type BinaryOperator = "||" | "&&" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "+" | "-" | "*" | "/" | "%";
 
-export type FunctionName = "round2" | "len" | "matches";
+export type FunctionName = "round2" | "len" | "matches" | "roundHalfUp" | "cents" | "fromCents" | "finite";
 
-export const FUNCTION_NAMES: readonly FunctionName[] = ["round2", "len", "matches"];
+export const FUNCTION_NAMES: readonly FunctionName[] = ["round2", "len", "matches", "roundHalfUp", "cents", "fromCents", "finite"];
 
 export const FUNCTION_ARITY: Readonly<Record<FunctionName, number>> = {
   round2: 1,
   len: 1,
   matches: 2,
+  roundHalfUp: 2,
+  cents: 1,
+  fromCents: 1,
+  finite: 1,
 };
 
 export type ExprNode =
