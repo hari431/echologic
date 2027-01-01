@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+.next/
+out/
+dist/
+coverage/
+
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# local recordings, uploads and runtime data
+data/
+uploads/
+recordings-local/
+.rateprism-cache/
+
+# tooling
+.DS_Store
+Thumbs.db
+*.log
