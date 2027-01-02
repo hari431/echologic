@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import type { ProvenanceKind } from "../lib/types";
+import type { EvidenceCaveat, ProvenanceKind } from "../lib/types";
 import { Icon, type IconName } from "./Icon";
 
 const PROVENANCE_META: Record<ProvenanceKind, { tone: Tone; label: string; icon: IconName; title: string }> = {
@@ -219,6 +219,15 @@ export function WarningNote({ children, title }: { children: ReactNode; title?: 
         <div className="note">{children}</div>
       </div>
     </div>
+  );
+}
+
+export function EvidenceCaveatNote({ caveat }: { caveat?: EvidenceCaveat | null }) {
+  if (caveat === undefined || caveat === null) return null;
+  return (
+    <WarningNote title="Historical evidence caveat">
+      {caveat.caveat} Listed recordings: {caveat.recordingsListed}; attached at generation time: {caveat.recordingsAttached}.
+    </WarningNote>
   );
 }
 

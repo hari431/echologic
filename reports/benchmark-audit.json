@@ -1,12 +1,25 @@
 {
   "schemaVersion": 1,
   "generatedBy": "tools/benchmark/audit.mjs",
-  "note": "Corrected metrics compute step accuracy over ALL authored scenario steps, not only the steps that could be compared. Not-compared, unresolved and unmodelled steps are reported explicitly and remain failures. Frozen oracle answers were not modified.",
+  "note": "Corrected metrics compute step accuracy over ALL authored scenario steps, not only the steps that could be compared. Not-compared, unresolved and unmodelled steps are reported explicitly and remain failures. Frozen oracle answers were not modified. Historical Gemini models extracted before EL-AUDIT-R01 carry an evidenceCaveat because only the first uploaded recording was attached by the pre-fix transport.",
+  "defect": {
+    "id": "EL-AUDIT-01-SINGLE-RECORDING",
+    "summary": "Before EL-AUDIT-R01 (commit 992eed9), the Gemini generation transport attached only the first uploaded recording to the model request even when the request metadata listed several recordings.",
+    "fixedIn": "992eed9",
+    "resolution": "All uploaded recordings are attached in order to extract and repair generation requests."
+  },
   "models": [
     {
       "name": "shopping-recovered-gemini",
       "app": "shopping",
-      "sourceKind": "live-gemini",
+      "sourceKind": "recovered-gemini",
+      "evidenceCaveat": {
+        "artifactKind": "model",
+        "provenance": "recovered-gemini",
+        "recordingsListed": 6,
+        "recordingsAttached": 1,
+        "caveat": "Historical Gemini extraction recovered offline from request #12: only the first of the 6 listed recordings was attached to the pre-fix generation request. Conformance and mutation metrics reflect single-recording evidence, not all six recordings."
+      },
       "compiledDigest": "93fabcf0c7f12322fa386c4ee387d6edc106d89c508eec52472affcc96768ef7",
       "promptVersion": "el03-extract-v2",
       "scenarios": 23,
@@ -123,6 +136,13 @@
       "name": "tip-calculator-gemini",
       "app": "tip-calculator",
       "sourceKind": "live-gemini",
+      "evidenceCaveat": {
+        "artifactKind": "model",
+        "provenance": "live-gemini",
+        "recordingsListed": 3,
+        "recordingsAttached": 1,
+        "caveat": "Historical Gemini extraction from before EL-AUDIT-R01: only the first of the 3 listed recordings was attached to the generation request. Its conformance and mutation metrics reflect single-recording evidence, not full multi-recording coverage."
+      },
       "compiledDigest": "8af99a5156b904dbbd7f765ed5def63badd1db26766f9b1be67cc5d802105cca",
       "promptVersion": "el03-extract-v2",
       "scenarios": 10,
@@ -227,6 +247,7 @@
       "name": "reference-shopping-synthetic",
       "app": "shopping",
       "sourceKind": "synthetic-reference",
+      "evidenceCaveat": null,
       "compiledDigest": "7d93af238a96293a7b49d16ecf4072a2d77d7b7c1f68778b9157dee87ade6f6d",
       "promptVersion": "el06-reference-v1",
       "scenarios": 23,
@@ -372,6 +393,7 @@
       "name": "reference-booking-synthetic",
       "app": "booking",
       "sourceKind": "synthetic-reference",
+      "evidenceCaveat": null,
       "compiledDigest": "9d82ca80cd6713ad924a1b7d34bf181e9aab8fb991648393478bde4e16089d55",
       "promptVersion": "el06-reference-v1",
       "scenarios": 19,
@@ -506,6 +528,13 @@
       "reportPath": "reports/tip-calculator.mutations.json",
       "scope": "tip-calculator live Gemini model + live third-party app mutants",
       "generatedBy": "tools/thirdparty/mutate-tip.mjs",
+      "evidenceCaveat": {
+        "artifactKind": "mutation",
+        "provenance": "live-gemini",
+        "recordingsListed": 3,
+        "recordingsAttached": 1,
+        "caveat": "This historical mutation report evaluates a model produced before EL-AUDIT-R01, when only the first of the 3 listed recordings was attached to the Gemini request. Treat the evidence as single-recording coverage."
+      },
       "models": {
         "path": "fixtures/thirdparty/tip-calculator/extracted.model.json",
         "modelId": "extraction-tip-calculator",
@@ -524,6 +553,13 @@
       "reportPath": "reports/mutations.shopping-live.json",
       "scope": "shopping recovered live Gemini model + live demo app mutants",
       "generatedBy": "tools/lab/mutate.mjs",
+      "evidenceCaveat": {
+        "artifactKind": "mutation",
+        "provenance": "recovered-gemini",
+        "recordingsListed": 6,
+        "recordingsAttached": 1,
+        "caveat": "This historical mutation report evaluates the recovered Gemini model produced before EL-AUDIT-R01, when only the first of the 6 listed recordings was attached to the Gemini request. Treat the evidence as single-recording coverage."
+      },
       "models": {
         "shopping": {
           "path": "fixtures/extract/shopping.live.json",
@@ -551,6 +587,7 @@
       "reportPath": "reports/mutations.verify.json",
       "scope": "synthetic reference models (demo mutants; not Gemini accuracy)",
       "generatedBy": "tools/lab/mutate.mjs",
+      "evidenceCaveat": null,
       "models": {
         "shopping": {
           "path": "fixtures/reference/shopping.model.json",

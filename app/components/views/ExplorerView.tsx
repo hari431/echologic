@@ -4,7 +4,7 @@ import { downloadJson } from "../../lib/client";
 import { provenanceSentence } from "../../lib/provenance";
 import { GraphView } from "../GraphView";
 import { ModelSelect } from "../ModelSelect";
-import { Badge, Button, Card, EmptyState, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
+import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
 
 const VIEWS: Array<[string, string]> = [
   ["graph", "Graph"],
@@ -90,6 +90,7 @@ export function ExplorerView({ library }: { library: LibraryResponse | null }) {
           Extracted at {shape.meta.extractedAt} · Gemini model <code>{shape.meta.geminiModel}</code> · prompt version{" "}
           <code>{shape.meta.promptVersion}</code>. {provenanceSentence(model.sourceKind)}
         </p>
+        <EvidenceCaveatNote caveat={model.evidenceCaveat} />
         <div className="subtabs" role="tablist" aria-label="Model inspection views">
           {VIEWS.map(([id, label]) => (
             <button

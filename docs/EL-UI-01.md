@@ -80,7 +80,7 @@ fixes the source (`src/server/lab-library.ts`) and the presentation:
 | `npm run web:build` | Pass (Next.js 16 production build, webpack). |
 | Browser verification | `node tools/web/verify-ui.mjs` — **108/108 checks** passed against the production server: all eight sections at desktop (1366×1024), tablet (834×1112) and mobile (390×844), no horizontal overflow, no console/page errors, and end-to-end workflows: graph node focus + zoom, transitions filter, raw JSON, simulator run + oracle comparison, recovered live model badge, verification report switch, change-detection report switch (16/16, 3/6, 0/8 labelled correctly), laboratory diagnostics, reconstruct warnings/empty state, embedded demo app (HTTP 200) and the library API. |
 | Lifecycle controls | `node tools/ops/selftest.mjs` lifecycle self-test and a managed `start`/`status`/`stop` cycle on port 3118 against the rebuilt production bundle. |
-| Screenshots | Desktop, tablet and mobile captures for every section under `docs/screenshots/el-ui-01-*.png` (24 layout shots plus `el-ui-01-simulator-workflow.png`). |
+| Screenshots | Desktop, tablet and mobile captures for every section under the locally generated, git-ignored `docs/screenshots/el-ui-01-*.png` (24 layout shots plus `el-ui-01-simulator-workflow.png`; see [SCREENSHOTS.md](SCREENSHOTS.md)). |
 
 ### Screenshot index
 

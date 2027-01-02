@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { listDemoApps, listModels, listScenarios, loadReports } from "../src/server/lab-library.js";
 import { accuracyLine, conformanceSummary } from "../app/lib/metrics.js";
+import { REPO_ROOT } from "./helpers.js";
 
 type MutationTotals = { mutations: number; detected: number; missed: number; inconclusive: number };
 type MutationReportShape = { totals: MutationTotals; results: unknown[] };
@@ -85,22 +88,63 @@ describe("EL-UI-01 behavioral library reconciliation", () => {
     }
   });
 
-  it("reports full-scenario accuracy, compared-step accuracy and comparison coverage separately from report data", () => {
+  it("reports four distinct accuracy/coverage metrics from report data", () => {
     const { conformance } = loadReports();
-    const expectations: Record<string, { full: string; step: string; coverage: string }> = {
-      "reports/reference-shopping.verify.json": { full: "21 / 23 (91.3%)", step: "173 / 185 (93.5%)", coverage: "185 / 185 (100.0%)" },
-      "reports/reference-booking.verify.json": { full: "13 / 19 (68.4%)", step: "193 / 218 (88.5%)", coverage: "218 / 223 (97.8%)" },
-      "reports/live/shopping.verify.json": { full: "0 / 23 (0.0%)", step: "9 / 23 (39.1%)", coverage: "23 / 185 (12.4%)" },
-      "reports/tip-calculator.verify.json": { full: "0 / 10 (0.0%)", step: "10 / 25 (40.0%)", coverage: "25 / 34 (73.5%)" },
+    const expectations: Record<string, { full: string; allSteps: string; step: string; coverage: string }> = {
+      "reports/reference-shopping.verify.json": { full: "21 / 23 (91.3%)", allSteps: "173 / 185 (93.5%)", step: "173 / 185 (93.5%)", coverage: "185 / 185 (100.0%)" },
+      "reports/reference-booking.verify.json": { full: "13 / 19 (68.4%)", allSteps: "193 / 223 (86.5%)", step: "193 / 218 (88.5%)", coverage: "218 / 223 (97.8%)" },
+      "reports/live/shopping.verify.json": { full: "0 / 23 (0.0%)", allSteps: "9 / 185 (4.9%)", step: "9 / 23 (39.1%)", coverage: "23 / 185 (12.4%)" },
+      "reports/tip-calculator.verify.json": { full: "0 / 10 (0.0%)", allSteps: "10 / 34 (29.4%)", step: "10 / 25 (40.0%)", coverage: "25 / 34 (73.5%)" },
     };
     for (const entry of conformance) {
       const summary = conformanceSummary((entry.report as ConformanceShape).overall as never);
       const expected = expectations[entry.source];
       expect(expected).toBeDefined();
       expect(accuracyLine(summary.fullScenarioAccuracy), `${entry.source} full-scenario accuracy`).toBe(expected?.full);
+      expect(accuracyLine(summary.allAuthoredStepAccuracy), `${entry.source} all-authored-step accuracy`).toBe(expected?.allSteps);
       expect(accuracyLine(summary.comparedStepAccuracy), `${entry.source} compared-step accuracy`).toBe(expected?.step);
       expect(accuracyLine(summary.comparisonCoverage), `${entry.source} comparison coverage`).toBe(expected?.coverage);
     }
+  });
+
+  it("attaches historical single-recording evidence caveats without changing model schema or metric values", () => {
+    const models = listModels();
+    const tip = models.find((model) => model.id === "tip-calculator-extracted");
+    const recovered = models.find((model) => model.id === "live-shopping-recovered");
+    const synthetic = models.find((model) => model.id === "reference-shopping");
+    expect(tip?.evidenceCaveat?.artifactKind).toBe("model");
+    expect(tip?.evidenceCaveat?.recordingsListed).toBe(3);
+    expect(tip?.evidenceCaveat?.recordingsAttached).toBe(1);
+    expect(tip?.evidenceCaveat?.caveat).toMatch(/only the first of the 3 listed recordings/i);
+    expect(recovered?.evidenceCaveat?.recordingsListed).toBe(6);
+    expect(recovered?.evidenceCaveat?.recordingsAttached).toBe(1);
+    expect(synthetic?.evidenceCaveat).toBeNull();
+
+    const { conformance, mutations } = loadReports();
+    const tipConformance = conformance.find((entry) => entry.source === "reports/tip-calculator.verify.json");
+    const recoveredConformance = conformance.find((entry) => entry.source === "reports/live/shopping.verify.json");
+    const syntheticConformance = conformance.find((entry) => entry.source === "reports/reference-shopping.verify.json");
+    expect(tipConformance?.evidenceCaveat?.artifactKind).toBe("conformance");
+    expect(recoveredConformance?.evidenceCaveat?.recordingsAttached).toBe(1);
+    expect(syntheticConformance?.evidenceCaveat).toBeNull();
+    const tipMutations = mutations.find((entry) => entry.source === "reports/tip-calculator.mutations.json");
+    const recoveredMutations = mutations.find((entry) => entry.source === "reports/mutations.shopping-live.json");
+    expect(tipMutations?.evidenceCaveat?.artifactKind).toBe("mutation");
+    expect(recoveredMutations?.evidenceCaveat?.recordingsAttached).toBe(1);
+  });
+
+  it("keeps recovered provenance and caveats in the committed benchmark audit", () => {
+    const audit = JSON.parse(readFileSync(resolve(REPO_ROOT, "reports/benchmark-audit.json"), "utf8")) as {
+      defect?: { id?: string };
+      models: Array<{ name: string; sourceKind: string; evidenceCaveat?: { recordingsAttached?: number } | null }>;
+      mutations: Array<{ reportPath: string; evidenceCaveat?: { recordingsAttached?: number } | null }>;
+    };
+    expect(audit.defect?.id).toBe("EL-AUDIT-01-SINGLE-RECORDING");
+    const recovered = audit.models.find((model) => model.name === "shopping-recovered-gemini");
+    expect(recovered?.sourceKind).toBe("recovered-gemini");
+    expect(recovered?.evidenceCaveat?.recordingsAttached).toBe(1);
+    expect(audit.models.find((model) => model.name === "reference-booking-synthetic")?.evidenceCaveat).toBeNull();
+    expect(audit.mutations.find((entry) => entry.reportPath === "reports/tip-calculator.mutations.json")?.evidenceCaveat?.recordingsAttached).toBe(1);
   });
 
   it("still exposes the two frozen demo applications and their scenario catalog", () => {

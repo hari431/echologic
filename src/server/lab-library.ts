@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { compileModel } from "../compiler/compile.js";
+import { evidenceCaveatFor, type EvidenceCaveat } from "./evidence-caveats.js";
 
 export type ModelSourceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini";
 
@@ -17,6 +18,7 @@ export type LabModelSummary = {
   compiles: boolean;
   diagnostics: Array<{ severity?: string; code?: string; path: string; message: string }>;
   model: unknown;
+  evidenceCaveat: EvidenceCaveat | null;
 };
 
 export type LabReportEntry = {
@@ -25,6 +27,7 @@ export type LabReportEntry = {
   extracted: boolean;
   label: string;
   report: unknown;
+  evidenceCaveat: EvidenceCaveat | null;
 };
 
 export type LabMutationEntry = LabReportEntry & { runnable: boolean };
@@ -79,6 +82,7 @@ function summarizeModel(
     compiles: compiled.ok,
     diagnostics: compiled.diagnostics,
     model,
+    evidenceCaveat: evidenceCaveatFor(path),
   };
 }
 
@@ -138,6 +142,7 @@ export function loadReports(): LabReports {
         extracted: false,
         label: "Synthetic reference model — offline conformance (not Gemini accuracy)",
         report,
+        evidenceCaveat: evidenceCaveatFor(resolve(root, source)),
       });
     }
   }
@@ -149,6 +154,7 @@ export function loadReports(): LabReports {
       extracted: true,
       label: "Deterministically recovered Gemini model — shopping conformance (offline normalization of request #12)",
       report: liveShoppingReport,
+      evidenceCaveat: evidenceCaveatFor(resolve(root, "reports/live/shopping.verify.json")),
     });
   }
   const liveReport = readJson(resolve(root, "reports/tip-calculator.verify.json"));
@@ -159,6 +165,7 @@ export function loadReports(): LabReports {
       extracted: true,
       label: "Live Gemini extracted model — third-party conformance",
       report: liveReport,
+      evidenceCaveat: evidenceCaveatFor(resolve(root, "reports/tip-calculator.verify.json")),
     });
   }
   const mutations: LabMutationEntry[] = [];
@@ -171,6 +178,7 @@ export function loadReports(): LabReports {
       label: "Mutation lab — synthetic reference demo models (not a Gemini accuracy claim, rerunnable in this session)",
       runnable: true,
       report: syntheticMutations,
+      evidenceCaveat: evidenceCaveatFor(resolve(root, "reports/mutations.verify.json")),
     });
   }
   const shoppingMutations = readJson(resolve(root, "reports/mutations.shopping-live.json"));
@@ -182,6 +190,7 @@ export function loadReports(): LabReports {
       label: "Mutation lab — deterministically recovered Gemini shopping model (historical evidence)",
       runnable: false,
       report: shoppingMutations,
+      evidenceCaveat: evidenceCaveatFor(resolve(root, "reports/mutations.shopping-live.json")),
     });
   }
   const tipMutations = readJson(resolve(root, "reports/tip-calculator.mutations.json"));
@@ -193,6 +202,7 @@ export function loadReports(): LabReports {
       label: "Mutation lab — live Gemini tip-calculator model (third-party, historical evidence)",
       runnable: false,
       report: tipMutations,
+      evidenceCaveat: evidenceCaveatFor(resolve(root, "reports/tip-calculator.mutations.json")),
     });
   }
   return { conformance, mutations };

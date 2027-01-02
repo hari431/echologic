@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { LibraryResponse } from "../../lib/types";
-import { Badge, Card, EmptyState, LoadingState, SectionHead, SourceBadge } from "../ui";
+import { Badge, Card, EmptyState, EvidenceCaveatNote, LoadingState, SectionHead, SourceBadge } from "../ui";
 import { Icon } from "../Icon";
 
 export function DemosView({ library }: { library: LibraryResponse | null }) {
@@ -78,6 +78,7 @@ export function DemosView({ library }: { library: LibraryResponse | null }) {
                 <Badge tone={model.compiles ? "ok" : "err"}>{model.compiles ? "compiles" : "did not compile"}</Badge>
               </div>
               <p className="note">{model.label}</p>
+              <EvidenceCaveatNote caveat={model.evidenceCaveat} />
               <p className="note">
                 model id <code>{model.modelId ?? "—"}</code>
                 {model.compiledDigest !== null && (

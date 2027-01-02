@@ -343,12 +343,18 @@ digest, so the two milestones no longer overlap. EL-06 drives mutated live app c
 mutation evidence reflects observable application behaviour. EL-07 adds an application the team
 did not author, closing the synthetic-only gap. EL-08 turns the core into the demo; EL-09 submits.
 
-## EL-AUDIT-R01 — Multi-Recording Evidence Integrity
+## EL-AUDIT-R01 ï¿½ Multi-Recording Evidence Integrity
 - Fixed multi-recording Gemini transport (all uploaded recordings attached in order, same for repair); fail-closed on missing uploads; cleanup preserved.
 - Default prompt v4 is domain-neutral (no fixed tax coefficients/demo assumptions); recording limit reconciled (8).
 - Added offline SDK payload/order/cleanup regressions; annotated affected historical extraction provenance. No Gemini requests, no paid services, no deployment.
 
 
-## EL-03-R05 — Corrected multi-recording live extraction
+## EL-03-R05 ï¿½ Corrected multi-recording live extraction
 - Offline SDK payload proof passed (6 revised tip recordings in order, prompt v4, 2 fps). Owner-approved single Gemini request (gemini-3.8-flash, free tier, retries=0, repairs=0, cap 15) failed with 504 DEADLINE_EXCEEDED after ~299s; no model produced, no retries/repairs. Evidence preserved under reports/el-03-r05/.
 
+
+## EL-AUDIT-R01-CLOSE â€” Residual audit corrections
+- Added historical single-recording evidence caveats in `fixtures/provenance/historical-evidence-caveats.json`, surfaced across models, UI, conformance and mutation reports and benchmark exports while preserving original raw artifacts, schema and metric values.
+- Fixed recovered shopping benchmark provenance to `recovered-gemini`, shared UI/server recording limits, added all-authored-step accuracy alongside full-scenario, compared-step and comparison coverage metrics, recovered provenance in the benchmark export legend, documented screenshots as locally generated ignored outputs, and added the multi-recording repair payload regression.
+- Preserved EL-AUDIT-02 findings and reconciliation in `docs/EL-AUDIT-02.md`; closure record in `docs/EL-AUDIT-R01-CLOSE.md`.
+- Open/deferred milestones: dynamic model registry, generic verification beyond the two EL-02 lab apps, simplified-schema/model-contract schema limitations, and deployment security (EL-09).

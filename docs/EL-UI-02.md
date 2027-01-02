@@ -29,26 +29,27 @@ sentence in the UI reads it:
 - Explorer and Simulator show the provenance sentence for the selected model instead of a binary
   live/synthetic toggle.
 
-### Full-scenario accuracy, compared-step accuracy and comparison coverage
+### Full-scenario accuracy, all-authored-step accuracy, compared-step accuracy and comparison coverage
 
-`app/lib/metrics.ts` derives three separate metrics from the actual report fields
+`app/lib/metrics.ts` derives four separate metrics from the actual report fields
 (`stepPerfectScenarios`, `stepPerfect`, `comparedSteps`, `steps`, `scenarios`) — no metric is
 computed from anything else:
 
 - **Full-scenario accuracy** = scenarios whose compared steps are all step-perfect ÷ scenarios.
+- **All-authored-step accuracy** = step-perfect steps ÷ all authored steps in the report.
 - **Compared-step accuracy** = step-perfect steps ÷ compared steps.
 - **Comparison coverage** = compared steps ÷ total steps.
 
-Verification shows the three as separate cards (with progress bars and their definitions), per tier
+Verification shows the four as separate cards (with progress bars and their definitions), per tier
 and in the overall row, plus a "not compared" chip. Testing Laboratory's conformance summary shows
-the same three columns for every report. Values rendered from the committed reports:
+the same four columns for every report. Values rendered from the committed reports:
 
-| Report | Provenance | Coverage | Compared-step accuracy | Full-scenario accuracy |
-|---|---|---|---|---|
-| `reports/reference-shopping.verify.json` | synthetic reference | 185 / 185 (100.0%) | 173 / 185 (93.5%) | 21 / 23 (91.3%) |
-| `reports/reference-booking.verify.json` | synthetic reference | 218 / 223 (97.8%) | 193 / 218 (88.5%) | 13 / 19 (68.4%) |
-| `reports/live/shopping.verify.json` | recovered Gemini | 23 / 185 (12.4%) | 9 / 23 (39.1%) | 0 / 23 (0.0%) |
-| `reports/tip-calculator.verify.json` | live Gemini | 25 / 34 (73.5%) | 10 / 25 (40.0%) | 0 / 10 (0.0%) |
+| Report | Provenance | Coverage | All-authored-step accuracy | Compared-step accuracy | Full-scenario accuracy |
+|---|---|---|---|---|---|
+| `reports/reference-shopping.verify.json` | synthetic reference | 185 / 185 (100.0%) | 173 / 185 (93.5%) | 173 / 185 (93.5%) | 21 / 23 (91.3%) |
+| `reports/reference-booking.verify.json` | synthetic reference | 218 / 223 (97.8%) | 193 / 223 (86.5%) | 193 / 218 (88.5%) | 13 / 19 (68.4%) |
+| `reports/live/shopping.verify.json` | recovered Gemini | 23 / 185 (12.4%) | 9 / 185 (4.9%) | 9 / 23 (39.1%) | 0 / 23 (0.0%) |
+| `reports/tip-calculator.verify.json` | live Gemini | 25 / 34 (73.5%) | 10 / 34 (29.4%) | 10 / 25 (40.0%) | 0 / 10 (0.0%) |
 
 ### Historical mutation evidence vs executable verification
 
@@ -88,7 +89,7 @@ meter and model/prompt metadata live. Severity breakdowns are no longer duplicat
 | `npm run web:build` | Pass. |
 | Browser verification | `node tools/web/verify-ui.mjs` — **134/134 checks** passed: eight sections at desktop/tablet/mobile with no horizontal overflow and no console errors; homepage actions (hero primary/secondary, capability cards, Change Detection card); graph focus + zoom, transitions filter, raw JSON; simulator trace, oracle comparison and all three provenance badges; verification metrics (21/23, 173/185, 185/185; recovered 0/23, 9/23, 23/185; tip 10/25, 25/34) and badges; change-detection report switching with historical/executable labels; laboratory historical evidence + separated metrics; reconstruct warnings/empty state; demo iframe; library API provenance. |
 | Zero Gemini requests | `data/extraction-usage.jsonl` remains at 14 records. |
-| Screenshots | Updated desktop/tablet/mobile captures for all eight sections and a new `el-ui-01-verification-metrics.png` under `docs/screenshots/el-ui-01-*.png`. |
+| Screenshots | Updated desktop/tablet/mobile captures for all eight sections and a new `el-ui-01-verification-metrics.png` under the locally generated, git-ignored `docs/screenshots/` directory (see [SCREENSHOTS.md](SCREENSHOTS.md)). |
 
 ## 3. Limitations
 

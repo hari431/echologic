@@ -2,7 +2,7 @@ import type { BudgetResponse, ExtractResponse, LibraryResponse } from "../../lib
 import { downloadJson, pct } from "../../lib/client";
 import { accuracyLine, conformanceSummary } from "../../lib/metrics";
 import { provenanceCounts } from "../../lib/provenance";
-import { Badge, Button, Card, EmptyState, LoadingState, MetricCard, ProgressBar, SectionHead, SourceBadge, WarningNote } from "../ui";
+import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, MetricCard, ProgressBar, SectionHead, SourceBadge, WarningNote } from "../ui";
 
 export function LaboratoryView({
   library,
@@ -69,7 +69,7 @@ export function LaboratoryView({
       <Card accent="violet">
         <SectionHead
           title="Conformance summary"
-          subtitle="Full-scenario accuracy, compared-step accuracy and comparison coverage are reported separately for every report."
+          subtitle="Full-scenario accuracy, all-authored-step accuracy, compared-step accuracy and comparison coverage are reported separately for every report."
         />
         {conformance.length === 0 ? (
           <EmptyState title="No conformance reports" icon="check" />
@@ -82,6 +82,7 @@ export function LaboratoryView({
                   <th>Evidence</th>
                   <th>Scenarios</th>
                   <th>Coverage</th>
+                  <th>All-authored-step accuracy</th>
                   <th>Compared-step accuracy</th>
                   <th>Full-scenario accuracy</th>
                   <th>Screen</th>
@@ -105,6 +106,7 @@ export function LaboratoryView({
                       </td>
                       <td>{overall.scenarios}</td>
                       <td>{accuracyLine(summary.comparisonCoverage)}</td>
+                      <td>{accuracyLine(summary.allAuthoredStepAccuracy)}</td>
                       <td>{accuracyLine(summary.comparedStepAccuracy)}</td>
                       <td>{accuracyLine(summary.fullScenarioAccuracy)}</td>
                       <td>
@@ -129,8 +131,14 @@ export function LaboratoryView({
         )}
         <p className="note">
           Comparison coverage = compared steps ÷ total steps · compared-step accuracy = step-perfect steps ÷ compared
-          steps · full-scenario accuracy = scenarios with every compared step correct ÷ scenarios.
+          steps · all-authored-step accuracy = step-perfect steps ÷ all authored steps · full-scenario accuracy =
+          scenarios with every compared step correct ÷ scenarios.
         </p>
+        {conformance.map((entry) => (
+          <div key={`caveat-${entry.source}`}>
+            <EvidenceCaveatNote caveat={entry.evidenceCaveat} />
+          </div>
+        ))}
       </Card>
 
       <Card accent="blue">
@@ -165,6 +173,7 @@ export function LaboratoryView({
                   {entry.label} · <code>{entry.source}</code> · report digest{" "}
                   <code>{entry.report.reportDigest.slice(0, 12)}…</code>
                 </p>
+                <EvidenceCaveatNote caveat={entry.evidenceCaveat} />
                 <details className="disclosure">
                   <summary>Mutant rows ({entry.report.results.length})</summary>
                   <div className="table-scroll">
@@ -325,11 +334,15 @@ export function LaboratoryView({
                 evidenceLabels: {
                   synthetic: "Synthetic reference models validate tooling only; not Gemini accuracy.",
                   live: "Live Gemini extraction models.",
+                  recovered:
+                    "Deterministically recovered Gemini models — preserved response normalized offline, no new generation call.",
                 },
+                caveatSource: "fixtures/provenance/historical-evidence-caveats.json",
                 conformance: conformance.map((entry) => ({
                   source: entry.source,
                   kind: entry.kind,
                   extracted: entry.extracted,
+                  evidenceCaveat: entry.evidenceCaveat ?? null,
                   report: entry.report,
                 })),
                 mutations: mutations.map((entry) => ({
@@ -337,6 +350,7 @@ export function LaboratoryView({
                   kind: entry.kind,
                   extracted: entry.extracted,
                   label: entry.label,
+                  evidenceCaveat: entry.evidenceCaveat ?? null,
                   report: entry.report,
                 })),
                 budget: status?.budget ?? null,

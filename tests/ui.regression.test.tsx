@@ -221,6 +221,7 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     expect(markup).toContain("reports/live/shopping.verify.json");
     expect(markup).toContain("reports/tip-calculator.verify.json");
     expect(markup).toContain("Full-scenario accuracy");
+    expect(markup).toContain("All-authored-step accuracy");
     expect(markup).toContain("Compared-step accuracy");
     expect(markup).toContain("Comparison coverage");
     expect(markup).toContain("21 / 23 (91.3%)");
@@ -252,6 +253,9 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     expect(recoveredMarkup).toContain("0 / 23 (0.0%)");
     expect(recoveredMarkup).toContain("9 / 23 (39.1%)");
     expect(recoveredMarkup).toContain("23 / 185 (12.4%)");
+    expect(recoveredMarkup).toContain("9 / 185 (4.9%)");
+    expect(recoveredMarkup).toContain("Historical evidence caveat");
+    expect(recoveredMarkup).toContain("only the first of the 6 listed recordings");
   });
 
   it("Change Detection lists synthetic 16/16 and live 3/6 and recovered 0/8 reports with correct labels", () => {
@@ -315,7 +319,10 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     expect(markup).toContain("Historical evidence vs executable verification");
     expect(markup).toContain("Recovered Gemini conformance reports");
     expect(markup).toContain("Full-scenario accuracy");
+    expect(markup).toContain("All-authored-step accuracy");
     expect(markup).toContain("Comparison coverage");
+    expect(markup).toContain("Historical evidence caveat");
+    expect(markup).toContain("only the first of the 3 listed recordings");
     expect(markup).toContain("Diagnostics &amp; budget");
     expect(markup).toContain("Latest extraction diagnostics");
     expect(markup).toContain("upstream 503");
@@ -330,6 +337,9 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
     expect(markup).toContain("Live Gemini extraction");
     expect(markup).toContain("Deterministically recovered Gemini");
     expect(markup).toContain("Synthetic reference — not Gemini");
+    expect(markup).toContain("Historical evidence caveat");
+    expect(markup).toContain("only the first of the 3 listed recordings");
+    expect(markup).toContain("only the first of the 6 listed recordings");
     expect(markup).toContain("/lab/shopping/index.html");
     expect(markup).toContain("Willow &amp; Stone booking wizard");
   });

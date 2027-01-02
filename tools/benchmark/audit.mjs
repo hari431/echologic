@@ -112,8 +112,20 @@ function actionRecovery(app, compiled, alignment) {
 }
 
 const alignment = readJson("fixtures/verify/alignment.json").apps;
+const caveatRegistry = readJson("fixtures/provenance/historical-evidence-caveats.json");
+function caveatFor(path) {
+  const record = (caveatRegistry.records ?? []).find((entry) => entry.artifactPath === path);
+  if (record === undefined) return null;
+  return {
+    artifactKind: record.artifactKind,
+    provenance: record.provenance,
+    recordingsListed: record.recordingsListed,
+    recordingsAttached: record.recordingsAttached,
+    caveat: record.caveat,
+  };
+}
 const models = [
-  { name: "shopping-recovered-gemini", app: "shopping", sourceKind: "live-gemini", modelPath: "fixtures/extract/shopping.live.json", reportPath: "reports/live/shopping.verify.json" },
+  { name: "shopping-recovered-gemini", app: "shopping", sourceKind: "recovered-gemini", modelPath: "fixtures/extract/shopping.live.json", reportPath: "reports/live/shopping.verify.json" },
   { name: "tip-calculator-gemini", app: "tip-calculator", sourceKind: "live-gemini", modelPath: "fixtures/thirdparty/tip-calculator/extracted.model.json", reportPath: "reports/tip-calculator.verify.json" },
   { name: "reference-shopping-synthetic", app: "shopping", sourceKind: "synthetic-reference", modelPath: "fixtures/reference/shopping.model.json", reportPath: "reports/reference-shopping.verify.json" },
   { name: "reference-booking-synthetic", app: "booking", sourceKind: "synthetic-reference", modelPath: "fixtures/reference/booking.model.json", reportPath: "reports/reference-booking.verify.json" },
@@ -133,6 +145,7 @@ for (const entry of models) {
     name: entry.name,
     app: entry.app,
     sourceKind: entry.sourceKind,
+    evidenceCaveat: caveatFor(entry.modelPath),
     compiledDigest: compiledResult.digest,
     promptVersion: report.promptVersion,
     scenarios: overall.scenarios,
@@ -163,6 +176,7 @@ function auditMutation(reportPath, scope) {
     reportPath,
     scope,
     generatedBy: report.generatedBy,
+    evidenceCaveat: caveatFor(reportPath),
     models: report.models ?? report.model ?? null,
     totalMutations: totals.mutations,
     detected: totals.detected,
@@ -180,7 +194,8 @@ const audit = {
   schemaVersion: 1,
   generatedBy: "tools/benchmark/audit.mjs",
   note:
-    "Corrected metrics compute step accuracy over ALL authored scenario steps, not only the steps that could be compared. Not-compared, unresolved and unmodelled steps are reported explicitly and remain failures. Frozen oracle answers were not modified.",
+    "Corrected metrics compute step accuracy over ALL authored scenario steps, not only the steps that could be compared. Not-compared, unresolved and unmodelled steps are reported explicitly and remain failures. Frozen oracle answers were not modified. Historical Gemini models extracted before EL-AUDIT-R01 carry an evidenceCaveat because only the first uploaded recording was attached by the pre-fix transport.",
+  defect: caveatRegistry.defect ?? null,
   models: auditModels,
   mutations: mutationReports,
 };

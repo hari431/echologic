@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LibraryResponse, MutationReport } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, MetricCard, SectionHead, SourceBadge, WarningNote } from "../ui";
+import { Badge, Button, Card, EmptyState, ErrorState, EvidenceCaveatNote, LoadingState, MetricCard, SectionHead, SourceBadge, WarningNote } from "../ui";
 
 export function ChangeDetectionView({ library }: { library: LibraryResponse | null }) {
   const entries = library?.reports.mutations ?? [];
@@ -100,6 +100,7 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
             ? `The committed ${entry.report.totals.detected}/${entry.report.totals.mutations} result is historical evidence. Clicking Run selected executes the mutants now and replaces the table with a fresh run from this session.`
             : "This report is committed historical evidence recorded when the laboratory ran; it cannot be re-executed here. Select the synthetic reference suite to execute mutants in this session, or compare a model against the frozen oracle in Simulator."}
         </WarningNote>
+        <EvidenceCaveatNote caveat={entry.evidenceCaveat} />
         <div className="card-grid">
           <MetricCard
             accent="teal"

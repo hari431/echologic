@@ -16,6 +16,7 @@ export type AccuracyMetric = {
 
 export type ConformanceSummary = {
   fullScenarioAccuracy: AccuracyMetric;
+  allAuthoredStepAccuracy: AccuracyMetric;
   comparedStepAccuracy: AccuracyMetric;
   comparisonCoverage: AccuracyMetric;
 };
@@ -33,6 +34,13 @@ export function conformanceSummary(overall: TierMetricsLike): ConformanceSummary
       pct: pct(overall.stepPerfectScenarios, overall.scenarios),
       label: "Full-scenario accuracy",
       definition: "Scenarios whose compared steps are all step-perfect ÷ scenarios in the report",
+    },
+    allAuthoredStepAccuracy: {
+      numerator: overall.stepPerfect,
+      denominator: overall.steps,
+      pct: pct(overall.stepPerfect, overall.steps),
+      label: "All-authored-step accuracy",
+      definition: "Step-perfect steps ÷ all authored steps in the report (not-compared steps remain failures)",
     },
     comparedStepAccuracy: {
       numerator: overall.stepPerfect,

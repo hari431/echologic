@@ -38,6 +38,15 @@ export type BudgetResponse = {
 
 export type ProvenanceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini";
 
+export type EvidenceCaveat = {
+  artifactPath: string;
+  artifactKind: string;
+  provenance: ProvenanceKind;
+  recordingsListed: number;
+  recordingsAttached: number;
+  caveat: string;
+};
+
 export type ModelEntry = {
   id: string;
   name: string;
@@ -51,6 +60,7 @@ export type ModelEntry = {
   compiles: boolean;
   diagnostics: Diagnostic[];
   model: ModelShape;
+  evidenceCaveat?: EvidenceCaveat | null;
 };
 
 export type ModelShape = {
@@ -111,6 +121,7 @@ export type ConformanceEntry = {
   extracted: boolean;
   label: string;
   report: ConformanceReport;
+  evidenceCaveat?: EvidenceCaveat | null;
 };
 
 export type MutationResult = {
@@ -146,6 +157,7 @@ export type MutationEntry = {
   label: string;
   runnable: boolean;
   report: MutationReport;
+  evidenceCaveat?: EvidenceCaveat | null;
 };
 
 export type LibraryResponse = {

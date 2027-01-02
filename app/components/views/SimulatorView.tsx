@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ComparisonResponse, LibraryResponse, SimulationResponse } from "../../lib/types";
 import { provenanceSentence } from "../../lib/provenance";
 import { ModelSelect } from "../ModelSelect";
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
+import { Badge, Button, Card, EmptyState, ErrorState, EvidenceCaveatNote, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
 
 function parseValue(raw: string): string | number | boolean {
   const trimmed = raw.trim();
@@ -96,6 +96,7 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
             id="sim-model-select"
           />
         </div>
+        <EvidenceCaveatNote caveat={model?.evidenceCaveat} />
         {model === undefined ? (
           <EmptyState title="No model selected" icon="play">
             Pick a behavioral model to build an action script.

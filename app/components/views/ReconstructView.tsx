@@ -2,8 +2,12 @@ import { useMemo, useRef, useState } from "react";
 import type { BudgetResponse, ExtractResponse } from "../../lib/types";
 import type { SectionId } from "../../lib/navigation";
 import { downloadJson, probeDurationMs, STATUS_LABELS } from "../../lib/client";
+import { SHARED_EXTRACTION_LIMITS } from "../../../src/extract/shared-limits.js";
 import { Badge, Button, Card, EmptyState, LoadingState, SectionHead, WarningNote } from "../ui";
 import { Icon } from "../Icon";
+
+const MAX_RECORDINGS = SHARED_EXTRACTION_LIMITS.maxRecordings;
+const MAX_RECORDING_MB = SHARED_EXTRACTION_LIMITS.maxRecordingBytes / (1024 * 1024);
 
 type Tone = "ok" | "warn" | "err";
 
@@ -72,7 +76,7 @@ export function ReconstructView({
         <Card accent="violet">
           <SectionHead title="Record or upload a recording" subtitle="One live Gemini extraction per authorized upload." />
           <p className="note">
-            One or more authorized recordings (webm or mp4, up to 8 files, 100 MB each) of the same small application.
+            One or more authorized recordings (webm or mp4, up to {MAX_RECORDINGS} files, {MAX_RECORDING_MB} MB each) of the same small application.
             Only the videos and the neutral label are sent to Gemini. Cached output is never returned.
           </p>
           {keyMissing && (
@@ -103,7 +107,7 @@ export function ReconstructView({
             </div>
             <div className="row">
               <label className="field" htmlFor="files">
-                Recordings (webm or mp4, up to 8 files, 100 MB each)
+                Recordings (webm or mp4, up to {MAX_RECORDINGS} files, {MAX_RECORDING_MB} MB each)
               </label>
               <input
                 id="files"
@@ -111,7 +115,7 @@ export function ReconstructView({
                 type="file"
                 accept="video/webm,video/mp4"
                 multiple
-                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, 8))}
+                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, MAX_RECORDINGS))}
               />
               {files.length > 0 && (
                 <p className="note">

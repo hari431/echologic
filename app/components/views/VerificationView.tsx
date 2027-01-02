@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { LibraryResponse } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
 import { accuracyLine, conformanceSummary } from "../../lib/metrics";
-import { Badge, Button, Card, EmptyState, LoadingState, ProgressBar, SectionHead, SourceBadge } from "../ui";
+import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, ProgressBar, SectionHead, SourceBadge } from "../ui";
 
 const TIERS = ["recording", "heldout", "unseen", "boundary"];
 
@@ -61,6 +61,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
             <code>{entry.report.compiledDigest}</code> · source model digest <code>{entry.report.sourceModelDigest}</code>.
           </p>
         )}
+        <EvidenceCaveatNote caveat={entry?.evidenceCaveat} />
       </Card>
 
       {entry !== undefined && report !== undefined && (
@@ -68,7 +69,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
           <Card accent="teal">
             <SectionHead
               title={`Metrics by tier (${report.app})`}
-              subtitle="Full-scenario accuracy, compared-step accuracy and comparison coverage are reported separately with their own denominators."
+              subtitle="Full-scenario accuracy, all-authored-step accuracy, compared-step accuracy and comparison coverage are reported separately with their own denominators."
             />
             <div className="accuracy-grid">
               {(() => {
@@ -84,6 +85,16 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                         label={`Full-scenario accuracy ${accuracyLine(summary.fullScenarioAccuracy)}`}
                       />
                       <span className="note">{summary.fullScenarioAccuracy.definition}</span>
+                    </div>
+                    <div className="accuracy-card accent-amber">
+                      <span className="eyebrow">{summary.allAuthoredStepAccuracy.label}</span>
+                      <strong>{accuracyLine(summary.allAuthoredStepAccuracy)}</strong>
+                      <ProgressBar
+                        numerator={summary.allAuthoredStepAccuracy.numerator}
+                        denominator={summary.allAuthoredStepAccuracy.denominator}
+                        label={`All-authored-step accuracy ${accuracyLine(summary.allAuthoredStepAccuracy)}`}
+                      />
+                      <span className="note">{summary.allAuthoredStepAccuracy.definition}</span>
                     </div>
                     <div className="accuracy-card accent-teal">
                       <span className="eyebrow">{summary.comparedStepAccuracy.label}</span>
@@ -123,6 +134,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                     <th>Scenarios</th>
                     <th>Steps</th>
                     <th>Coverage</th>
+                    <th>All-authored-step accuracy</th>
                     <th>Compared-step accuracy</th>
                     <th>Full-scenario accuracy</th>
                     <th>Screen matched</th>
@@ -143,6 +155,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                         <td>{metrics.scenarios}</td>
                         <td>{metrics.steps}</td>
                         <td>{accuracyLine(tierSummary.comparisonCoverage)}</td>
+                        <td>{accuracyLine(tierSummary.allAuthoredStepAccuracy)}</td>
                         <td>{accuracyLine(tierSummary.comparedStepAccuracy)}</td>
                         <td>{accuracyLine(tierSummary.fullScenarioAccuracy)}</td>
                         <td>
@@ -164,6 +177,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
                     <td>{report.overall.scenarios}</td>
                     <td>{report.overall.steps}</td>
                     <td>{accuracyLine(conformanceSummary(report.overall).comparisonCoverage)}</td>
+                    <td>{accuracyLine(conformanceSummary(report.overall).allAuthoredStepAccuracy)}</td>
                     <td>{accuracyLine(conformanceSummary(report.overall).comparedStepAccuracy)}</td>
                     <td>{accuracyLine(conformanceSummary(report.overall).fullScenarioAccuracy)}</td>
                     <td>

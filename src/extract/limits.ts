@@ -1,3 +1,5 @@
+import { SHARED_EXTRACTION_LIMITS } from "./shared-limits.js";
+
 const parsedVideoFps = Number.parseFloat(process.env["GEMINI_VIDEO_FPS"] ?? "");
 const parsedMaxRepairs = Number.parseInt(process.env["GEMINI_MAX_REPAIRS"] ?? "", 10);
 
@@ -16,8 +18,8 @@ export const EXTRACTION_LIMITS = {
    * action. Override with GEMINI_VIDEO_FPS.
    */
   videoFps: Number.isFinite(parsedVideoFps) && parsedVideoFps > 0 && parsedVideoFps <= 24 ? parsedVideoFps : 2,
-  maxRecordingBytes: 100 * 1024 * 1024,
-  maxDurationMs: 3 * 60 * 1000,
+  maxRecordingBytes: SHARED_EXTRACTION_LIMITS.maxRecordingBytes,
+  maxDurationMs: SHARED_EXTRACTION_LIMITS.maxDurationMs,
   /** Upload timeout and Files API processing poll budget. */
   uploadTimeoutMs: 120_000,
   processingTimeoutMs: 120_000,
@@ -49,7 +51,7 @@ export const EXTRACTION_LIMITS = {
   perClientRequestsPerDay: 10,
   maxPromptCharacters: 12_000,
   /** Maximum recordings accepted by one extraction request (UI/API/transport/schema must agree). */
-  maxRecordings: 8,
+  maxRecordings: SHARED_EXTRACTION_LIMITS.maxRecordings,
 } as const;
 
 export type AllowedVideoMime = "video/webm" | "video/mp4";

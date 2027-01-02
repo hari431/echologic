@@ -184,6 +184,7 @@ try {
   await openSection(page, SECTIONS[4], VIEWPORTS[0]);
   const syntheticVerificationText = (await page.locator("main").innerText()).toLowerCase();
   check(syntheticVerificationText.includes("full-scenario accuracy"), "verification: full-scenario accuracy is shown separately");
+  check(syntheticVerificationText.includes("all-authored-step accuracy"), "verification: all-authored-step accuracy is shown separately");
   check(syntheticVerificationText.includes("compared-step accuracy"), "verification: compared-step accuracy is shown separately");
   check(syntheticVerificationText.includes("comparison coverage"), "verification: comparison coverage is shown separately");
   check(syntheticVerificationText.includes("21 / 23 (91.3%)"), "verification: synthetic shopping full-scenario accuracy matches report 21/23");
@@ -192,14 +193,17 @@ try {
   const verificationText = await page.locator("main").innerText();
   check(verificationText.includes("185"), "verification: recovered shopping report shows its 185-step denominator");
   check(verificationText.includes("0 / 23 (0.0%)"), "verification: recovered shopping full-scenario accuracy is 0/23");
+  check(verificationText.includes("9 / 185 (4.9%)"), "verification: recovered shopping all-authored-step accuracy is 9/185");
   check(verificationText.includes("9 / 23 (39.1%)"), "verification: recovered shopping compared-step accuracy is 9/23");
   check(verificationText.includes("23 / 185 (12.4%)"), "verification: recovered shopping comparison coverage is 23/185");
   check(verificationText.includes("Deterministically recovered Gemini"), "verification: recovered report carries the recovered-Gemini badge");
+  check(verificationText.includes("Historical evidence caveat"), "verification: recovered report shows the single-recording evidence caveat");
   await page.selectOption("#report-select", "reports/tip-calculator.verify.json");
   await page.waitForTimeout(200);
   const tipVerificationText = await page.locator("main").innerText();
   check(tipVerificationText.includes("Live Gemini extraction"), "verification: tip report carries the live Gemini badge");
-  check(tipVerificationText.includes("10 / 25 (40.0%)") && tipVerificationText.includes("25 / 34 (73.5%)"), "verification: tip report shows step accuracy 10/25 at 73.5% coverage");
+  check(tipVerificationText.includes("10 / 25 (40.0%)") && tipVerificationText.includes("25 / 34 (73.5%)") && tipVerificationText.includes("10 / 34 (29.4%)"), "verification: tip report shows all-authored-step 10/34, step accuracy 10/25 and 73.5% coverage");
+  check(tipVerificationText.includes("Historical evidence caveat"), "verification: tip report shows the single-recording evidence caveat");
   await page.screenshot({ path: resolve(outputDir, "el-ui-01-verification-metrics.png"), fullPage: true });
   checks.push("shot el-ui-01-verification-metrics.png");
 
@@ -242,9 +246,10 @@ try {
   check(labText.includes("Historical evidence — committed report"), "laboratory: mutation reports are marked historical evidence");
   check(labText.includes("Historical evidence vs executable verification"), "laboratory: historical vs executable distinction is stated");
   check(
-    labLower.includes("full-scenario accuracy") && labLower.includes("compared-step accuracy") && labLower.includes("comparison coverage"),
-    "laboratory: conformance summary separates the three metrics",
+    labLower.includes("full-scenario accuracy") && labLower.includes("all-authored-step accuracy") && labLower.includes("compared-step accuracy") && labLower.includes("comparison coverage"),
+    "laboratory: conformance summary separates the four metrics",
   );
+  check(labText.includes("Historical evidence caveat"), "laboratory: historical evidence caveat is shown for affected reports");
   check(labText.includes("Diagnostics & budget"), "laboratory: diagnostics and budget section present");
   check(labText.includes("Generation usage"), "laboratory: generation usage table present");
 
@@ -256,6 +261,7 @@ try {
     "reconstruct: upload blocker warning is shown when the runtime cannot extract",
   );
   check(reconstructText.includes("No extraction in this session"), "reconstruct: empty state shown before any upload");
+  check(reconstructText.includes("up to 8 files"), "reconstruct: recording limit copy comes from shared configuration");
   check((await page.locator("#label").count()) === 1, "reconstruct: neutral label field present");
   check((await page.locator("#consent").count()) === 1, "reconstruct: consent control present");
 
@@ -281,6 +287,12 @@ try {
       library.models.filter((model) => model.sourceKind === "live-gemini").length === 1 &&
       library.models.filter((model) => model.sourceKind === "synthetic-reference").length === 2,
     "api: models keep synthetic, live and recovered provenance",
+  );
+  check(
+    library.models.filter((model) => model.evidenceCaveat?.recordingsAttached === 1).length === 2 &&
+      library.reports.conformance.filter((entry) => entry.evidenceCaveat?.recordingsAttached === 1).length === 2 &&
+      library.reports.mutations.filter((entry) => entry.evidenceCaveat?.recordingsAttached === 1).length === 2,
+    "api: historical single-recording evidence caveats are attached to models, conformance and mutation reports",
   );
 
   await context.close();

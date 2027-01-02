@@ -337,6 +337,74 @@ describe("EL-03-R01 schema simplification", () => {
     expect(request.config["responseMimeType"]).toBe("application/json");
     expect(request.config["temperature"]).toBe(0);
   });
+
+  it("attaches every recording in order to both extract and repair SDK payloads", async () => {
+    const captured: Array<{ contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> }> = [];
+    let uploadCount = 0;
+    let generateCount = 0;
+    const fakeSdk = {
+      GoogleGenAI: class {
+        files = {
+          upload: async () => {
+            uploadCount += 1;
+            return {
+              name: `files/${uploadCount}`,
+              uri: `https://example.invalid/${uploadCount}`,
+              mimeType: "video/webm",
+              state: "ACTIVE",
+            };
+          },
+          get: async ({ name }: { name: string }) => ({
+            name,
+            uri: `https://example.invalid/${name.split("/").pop() ?? "unused"}`,
+            mimeType: "video/webm",
+            state: "ACTIVE",
+          }),
+          delete: async () => {},
+        };
+        models = {
+          generateContent: async (request: { contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> }) => {
+            captured.push(request);
+            generateCount += 1;
+            return {
+              text: generateCount === 1 ? "not-valid-json" : JSON.stringify(geminiBody()),
+              candidates: [{ finishReason: "STOP" }],
+              usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 },
+            };
+          },
+        };
+      },
+    } as unknown as typeof import("@google/genai");
+    const transport = createGeminiTransport("test-key", { importSdk: async () => fakeSdk });
+    const result = await extractBehavioralModel(
+      {
+        neutralLabel: "multi-recording-repair",
+        recordings: [
+          { recordingId: "rec-1", neutralLabel: "a", bytes: webmBytes(10), declaredMimeType: "video/webm", durationMs: 1000 },
+          { recordingId: "rec-2", neutralLabel: "b", bytes: webmBytes(11), declaredMimeType: "video/webm", durationMs: 1200 },
+          { recordingId: "rec-3", neutralLabel: "c", bytes: webmBytes(12), declaredMimeType: "video/webm", durationMs: 1400 },
+        ],
+      },
+      deps(transport),
+    );
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.repaired).toBe(true);
+    expect(captured).toHaveLength(2);
+    const expectedVideoParts = [1, 2, 3].map((index) => ({
+      fileData: { fileUri: `https://example.invalid/${index}`, mimeType: "video/webm" },
+      videoMetadata: { fps: EXTRACTION_LIMITS.videoFps },
+    }));
+    for (const request of captured) {
+      const parts = request.contents[0]?.parts ?? [];
+      expect(parts).toHaveLength(4);
+      expect(parts.slice(0, 3)).toEqual(expectedVideoParts);
+      expect(typeof parts[3]?.["text"]).toBe("string");
+    }
+    const repairPrompt = String(captured[1]?.contents[0]?.parts[3]?.["text"] ?? "");
+    expect(repairPrompt).toContain("PREVIOUS_RESPONSE");
+    expect(repairPrompt).toContain("Return the complete corrected JSON document only");
+  });
 });
 
 describe("EL-03-R01 truncated and malformed responses", () => {
