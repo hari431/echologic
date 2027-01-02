@@ -1,0 +1,50 @@
+{
+  "phase": "readiness",
+  "generatedAt": "2027-01-02T05:50:18.098Z",
+  "registration": {
+    "failedExtractionReturnsNull": true,
+    "status": "duplicate",
+    "id": "extraction-extraction-tip-calculator-8af99a5156b9",
+    "duplicateStatus": "duplicate",
+    "freshModelStatus": "registered",
+    "freshModelId": "extraction-synthetic-parcel-postage-v1-7030b0cbc7f8",
+    "freshRegisteredCompiles": true,
+    "freshRegisteredProvenance": "live-gemini",
+    "provenance": null,
+    "extracted": null,
+    "compiles": null,
+    "compiledDigest": null,
+    "extractionRequestId": null
+  },
+  "genericVerification": {
+    "reportDigest": "a10695f76af3582449ec10d2950a61517eb3323af9e55602d585f355c39e638f",
+    "committedReportDigest": "a10695f76af3582449ec10d2950a61517eb3323af9e55602d585f355c39e638f",
+    "reproducesCommittedDigest": true,
+    "overall": {
+      "scenarios": 10,
+      "steps": 34,
+      "comparedSteps": 25,
+      "screenMatched": 10,
+      "messageCompared": 10,
+      "messageMatched": 10,
+      "valuesChecked": 40,
+      "valuesMatched": 40,
+      "stepPerfect": 10,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {
+        "unmodelled": 15
+      }
+    },
+    "ledgerCounts": {
+      "confirmed": 1,
+      "refuted": 0,
+      "unexplored": 1,
+      "unsupported": 0
+    }
+  },
+  "routes": {
+    "extractRouteRegistersModel": true,
+    "verifyScenariosRoute": true,
+    "evidenceStoreModule": true
+  }
+}

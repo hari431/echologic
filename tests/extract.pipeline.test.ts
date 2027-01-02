@@ -520,6 +520,24 @@ describe("EL-03 limits and error classification", () => {
     expect(classifyTransportError(timeout)).toMatchObject({ kind: "timeout", retryable: false });
   });
 
+  it("distinguishes a provider deadline error from a local SDK client timeout", () => {
+    const providerDeadline = Object.assign(
+      new Error('{"error":{"code":504,"message":"Deadline expired before operation could complete.","status":"DEADLINE_EXCEEDED"}}'),
+      { status: 504 },
+    );
+    expect(classifyTransportError(providerDeadline)).toMatchObject({
+      kind: "other",
+      retryable: false,
+      httpStatus: 504,
+      code: "GEMINI_ERROR",
+    });
+    const sdkClientTimeout = new Error(
+      "Request timed out. This is a client-side timeout. You can increase the timeout by setting the `timeout` argument in your request or client http options.",
+    );
+    sdkClientTimeout.name = "APIConnectionTimeoutError";
+    expect(classifyTransportError(sdkClientTimeout)).toMatchObject({ kind: "timeout", retryable: false, code: "EXTRACTION_TIMEOUT" });
+  });
+
   it("computes exponential backoff with jitter", () => {
     expect(retryDelayMs(0, 2000, 500, () => 0)).toBe(2000);
     expect(retryDelayMs(1, 2000, 500, () => 0.9)).toBe(4450);

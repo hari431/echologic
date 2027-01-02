@@ -1,0 +1,24 @@
+{
+  "requestId": "fc9a4b2e-7181-431c-bba7-85bb5b2141e5",
+  "recordedAt": "2027-01-02T05:51:36.077Z",
+  "status": "extraction-failed",
+  "attempts": 1,
+  "repaired": false,
+  "diagnostics": [],
+  "normalization": [],
+  "usage": [
+    {
+      "requestId": "fc9a4b2e-7181-431c-bba7-85bb5b2141e5",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-02T05:51:17.024Z",
+      "latencyMs": 5421,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_UNAVAILABLE",
+      "httpStatus": 503
+    }
+  ],
+  "code": "GEMINI_UNAVAILABLE",
+  "message": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "requestId": "63992a08-cc42-4e8b-9b83-f6d6e2da6083",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T14:49:10.281Z",
+    "latencyMs": 1880,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-02T04:29:15.746Z",
+    "latencyMs": 298635,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_ERROR",
+    "httpStatus": 504
+  },
+  {
+    "requestId": "fc9a4b2e-7181-431c-bba7-85bb5b2141e5",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-02T05:51:17.024Z",
+    "latencyMs": 5421,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  }
+]

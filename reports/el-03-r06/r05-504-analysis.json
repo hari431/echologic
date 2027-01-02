@@ -1,0 +1,48 @@
+{
+  "phase": "analyze-r05",
+  "generatedAt": "2027-01-02T05:49:43.645Z",
+  "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+  "recordedStatus": "extraction-failed",
+  "recordedCode": "GEMINI_ERROR",
+  "providerMessage": "{\"error\":{\"code\":504,\"message\":\"Deadline expired before operation could complete.\",\"status\":\"DEADLINE_EXCEEDED\"}}",
+  "usage": [
+    {
+      "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-02T04:29:15.746Z",
+      "latencyMs": 298635,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_ERROR",
+      "httpStatus": 504
+    }
+  ],
+  "ledgerEntry": {
+    "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-02T04:29:15.746Z",
+    "latencyMs": 298635,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_ERROR",
+    "httpStatus": 504
+  },
+  "timing": {
+    "startedAt": "2027-01-02T04:29:15.746Z",
+    "startedMs": 1798864155746,
+    "finishedAt": "2027-01-02T04:34:14.381Z",
+    "latencyMs": 298635,
+    "localGenerateTimeoutMs": 300000,
+    "finishedBeforeLocalTimeout": true,
+    "marginMs": 1365
+  },
+  "classification": {
+    "observedCode": "GEMINI_ERROR",
+    "localClientTimeoutCode": "EXTRACTION_TIMEOUT",
+    "providerHttpStatus": 504,
+    "providerStatus": "DEADLINE_EXCEEDED",
+    "verdict": "Provider-side deadline: the error is a provider HTTP 504 JSON body (DEADLINE_EXCEEDED) surfaced before the 300000 ms local generate timeout and classified as GEMINI_ERROR, not as EXTRACTION_TIMEOUT, which is what our own TimeoutError and the SDK's client-side timeout (APIConnectionTimeoutError) both produce."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "startedAt": "2027-01-02T05:50:36.651Z",
+  "finishedAt": "2027-01-02T05:51:36.079Z",
+  "config": {
+    "model": "gemini-3.8-flash",
+    "promptVersion": "el03-extract-v4",
+    "videoFps": 1,
+    "generateTimeoutMs": 300000,
+    "maxRetries": 0,
+    "maxRepairs": 0,
+    "budgetCap": 16
+  },
+  "request": {
+    "neutralLabel": "application-c-revised-r06",
+    "modelId": "extraction-application-c-revised-r06",
+    "recordingIds": [
+      "application-c-rev_recording_01",
+      "application-c-rev_recording_02",
+      "application-c-rev_recording_03",
+      "application-c-rev_recording_04",
+      "application-c-rev_recording_05",
+      "application-c-rev_recording_06"
+    ],
+    "recordingCount": 6
+  },
+  "result": {
+    "status": "extraction-failed",
+    "code": "GEMINI_UNAVAILABLE",
+    "message": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+    "requestId": "fc9a4b2e-7181-431c-bba7-85bb5b2141e5",
+    "attempts": 1,
+    "diagnostics": [],
+    "usage": [
+      {
+        "requestId": "fc9a4b2e-7181-431c-bba7-85bb5b2141e5",
+        "purpose": "extract",
+        "model": "gemini-3.8-flash",
+        "startedAt": "2027-01-02T05:51:17.024Z",
+        "latencyMs": 5421,
+        "attempt": 0,
+        "ok": false,
+        "errorCode": "GEMINI_UNAVAILABLE",
+        "httpStatus": 503
+      }
+    ],
+    "budget": {
+      "limit": 16,
+      "used": 16,
+      "remaining": 0
+    }
+  }
+}

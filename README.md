@@ -39,9 +39,10 @@ falsifiable.
 > upgraded interactive graph; it restored the recovered shopping live model to the library (four
 > models: two synthetic references and two live Gemini extractions) and reconciled the mutation
 > labels (16/16 synthetic reference, 3/6 live tip model, 0/8 live recovered shopping model) with
-> zero Gemini generation requests — see [docs/EL-UI-01.md](docs/EL-UI-01.md). The append-only usage ledger holds 14 generation
+> zero Gemini generation requests — see [docs/EL-UI-01.md](docs/EL-UI-01.md). The append-only usage ledger holds 16 generation
 > records (13 historical + the single authorized EL-03-R04 attempt, which the free-tier provider
-> rejected with HTTP 503). EL-03-R04 added the revised 6-recording/41-action tip-calculator set
+> rejected with HTTP 503, the EL-03-R05 multi-recording attempt that hit a provider 504
+> DEADLINE_EXCEEDED, and the EL-03-R06 1 fps attempt refused with HTTP 503 UNAVAILABLE). EL-03-R04 added the revised 6-recording/41-action tip-calculator set
 > (2.2 s dwell, visible cursor, every preset/input/split/people control), reviewed prompt v3,
 > fixed first-step alignment in the verification harness and re-verified durable budget
 > enforcement across the CLI and Next.js (cap 14, restart and concurrent-reservation tests). No
@@ -151,6 +152,8 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md) | EL-03-R02 live extraction run: 13-record ledger, one valid tip-calculator model, conformance, mutation and UI results |
 | [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) | EL-03-R03: durable cross-process budget, offline shopping recovery, extraction quality vs E02, corrected benchmark audit |
 | [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md) | EL-03-R04: reference gap analysis, revised recordings/manifest, prompt v3 review, durable budget verification, one authorized request (503), comparative analysis |
+| [docs/EL-03-R05.md](docs/EL-03-R05.md) | EL-03-R05: corrected multi-recording offline payload proof, one authorized 2 fps request (provider 504 DEADLINE_EXCEEDED), preserved evidence |
+| [docs/EL-03-R06.md](docs/EL-03-R06.md) | EL-03-R06: reduced-workload 1 fps extraction — 504 vs client-timeout analysis, recording hash verification, offline SDK payload proof, registry/verification readiness, one authorized request (503 UNAVAILABLE, budget 16/16), Phase D strategy assessment |
 | [docs/EL-08-LABORATORY-UI.md](docs/EL-08-LABORATORY-UI.md) | EL-08 record: unified Testing Laboratory UI, API routes, evidence labels, screenshots and verification |
 | [docs/EL-UI-01.md](docs/EL-UI-01.md) | EL-UI-01 record: Software Behavior Intelligence branding, responsive sidebar and eight sections, design tokens, reusable components, interactive graph, library/mutation label reconciliation, UI regression tests and responsive screenshots |
 | [docs/EL-UI-02.md](docs/EL-UI-02.md) | EL-UI-02 record: three-way provenance (synthetic / live Gemini / deterministically recovered Gemini), separate full-scenario accuracy, all-authored-step accuracy, compared-step accuracy and comparison coverage, historical mutation evidence vs executable verification, table typography polish and updated screenshots |
@@ -165,7 +168,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | EL-00 Readiness & architecture | **Complete** | Docs only, no product code |
 | EL-01 Deterministic model core | **Complete** | Contract, expression DSL, compiler, pure simulator, two synthetic fixtures, CLI; 111 baseline tests; no Gemini call — see [docs/EL-01-DETERMINISTIC-CORE.md](docs/EL-01-DETERMINISTIC-CORE.md) |
 | EL-02 Demo applications & ground truth | **Complete** | Shopping checkout + booking wizard under `public/lab/`, independent oracle, 42 frozen scenarios, isolated answers, Playwright browser verification (408/408 steps), screenshots; 172 tests total — see [docs/EL-02-DEMO-APPS.md](docs/EL-02-DEMO-APPS.md) |
-| EL-03 Recording & live Gemini extraction | **Partial** | Recording harness, Next.js app, server-side `@google/genai` pipeline, simplified schema, adapter, diagnostics store, env loading, durable cross-process budget and prompt v3/2 fps sampling implemented. EL-03-R03 made zero generation requests, recovered the shopping response offline and added corrected benchmark audit. EL-03-R04 produced the revised 6-recording tip-calculator set and versioned manifest, reviewed prompt v3, fixed first-step alignment and used the single authorized request (HTTP 503; no revised model). Ledger is 14 records. See [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md), [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) and [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md) |
+| EL-03 Recording & live Gemini extraction | **Partial** | Recording harness, Next.js app, server-side `@google/genai` pipeline, simplified schema, adapter, diagnostics store, env loading, durable cross-process budget and prompt v3/2 fps sampling implemented. EL-03-R03 made zero generation requests, recovered the shopping response offline and added corrected benchmark audit. EL-03-R04 produced the revised 6-recording tip-calculator set and versioned manifest, reviewed prompt v3, fixed first-step alignment and used the single authorized request (HTTP 503; no revised model). EL-03-R05 and EL-03-R06 each used one owner-authorized request with the multi-recording set (2 fps then 1 fps); the provider answered 504 DEADLINE_EXCEEDED then 503 UNAVAILABLE, so no revised model exists. Ledger is 16 records. See [docs/EL-03-R06.md](docs/EL-03-R06.md), [docs/EL-03-R05.md](docs/EL-03-R05.md), [docs/EL-03-R04-CONTROLLED-EXPERIMENT.md](docs/EL-03-R04-CONTROLLED-EXPERIMENT.md), [docs/EL-03-R03-BUDGET-QUALITY.md](docs/EL-03-R03-BUDGET-QUALITY.md) and [docs/EL-03-R02-LIVE-EXTRACTION.md](docs/EL-03-R02-LIVE-EXTRACTION.md) |
 | EL-04 Compiler integration & hardening | **Complete** | Reused EL-01 compiler + reachability, located diagnostics, CH-01 exact money helpers, CH-02 explicit non-finite non-answer, CH-03 regex value errors; live extracted tip and recovered shopping models compile with stable digests — see [docs/EL-04-COMPILER.md](docs/EL-04-COMPILER.md) |
 | EL-05 Verification harness | **Partial** | Offline comparison against frozen ground truth, tier separation, deterministic alignment, ledger with confirmed/refuted/unexplored/unsupported, reproducible report digests; corrected step accuracy 10/34 for tip and 9/185 for recovered shopping; no booking Gemini model |
 | EL-06 Mutation laboratory | **Complete (offline); actual-model target missed** | 16 demo mutants detected 16/16 by synthetic reference models. Third-party tip suite with actual Gemini model: 3/6 (50%). Recovered shopping model: 0/8 detected, 8 inconclusive. Inconclusives included |
@@ -209,6 +212,12 @@ in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).
 - Offline proof passed: corrected SDK payload attaches all 6 revised tip recordings in order with prompt v4 + 2 fps (no Gemini call).
 - Authorized single live Gemini generation (gemini-3.8-flash, free tier, retries=0, repairs=0, budget 15/15) failed with provider 504 DEADLINE_EXCEEDED; diagnostics/usage/budget evidence preserved. No model accepted; no further requests.
 - See docs/EL-03-R05.md.
+
+## EL-03-R06
+- R05 504 classified as a provider-side deadline (DEADLINE_EXCEEDED surfaced 1 365 ms before our 300 000 ms local timeout), not a local/SDK client timeout; regression test added.
+- All six revised recordings hash-verified; offline fake-SDK capture proves 6 video parts in order with 1 fps metadata, opaque labels and prompt v4; registry + generic verification readiness proven offline.
+- Single owner-approved live request at 1 fps (cap 16, retries=0, repairs=0) refused by the provider with HTTP 503 UNAVAILABLE after 5 421 ms; no model, no further requests, zero retries/repairs; budget 16/16. Phase D alternative strategy assessment recorded; nothing implemented.
+- See docs/EL-03-R06.md.
 
 ## EL-AUDIT-R01-CLOSE
 - Added explicit historical single-recording evidence caveats in `fixtures/provenance/historical-evidence-caveats.json`, surfaced across models, UI, conformance/mutation reports and benchmark exports without changing original raw artifacts, metric values or strict model schema.

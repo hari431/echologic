@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T06:10:00.000Z",
+  "phase": "D",
+  "trigger": {
+    "r05Outcome": "provider HTTP 504 DEADLINE_EXCEEDED after 298635 ms",
+    "r06Outcome": "provider HTTP 503 UNAVAILABLE after 5421 ms request latency",
+    "modelProduced": false
+  },
+  "workloadBaseline": {
+    "recordings": 6,
+    "totalDurationMs": 168760,
+    "actions": 41,
+    "r05SamplingFps": 2,
+    "r06SamplingFps": 1,
+    "estimatedSampledFramesR05": 338,
+    "estimatedSampledFramesR06": 169,
+    "estimatedVideoTokensR05": 87204,
+    "estimatedVideoTokensR06": 43602,
+    "tokenizationBasis": "Gemini video tokenization at 1 fps: 258 tokens per sampled frame at default media resolution (audio 32 tokens/s; these screen recordings carry no audio track).",
+    "reductionR05ToR06": "about 50% fewer sampled frames and video tokens"
+  },
+  "options": [
+    {
+      "id": "A",
+      "name": "Smaller recording batches",
+      "expectedRequestsPerAttempt": 2,
+      "proposedBatchSplit": {
+        "batch1": ["application-c-rev_recording_01", "application-c-rev_recording_02", "application-c-rev_recording_03"],
+        "batch2": ["application-c-rev_recording_04", "application-c-rev_recording_05", "application-c-rev_recording_06"],
+        "batchDurationMs": [79640, 89120],
+        "estimatedVideoTokensPerRequest": [20550, 23000]
+      },
+      "freeTierFeasibility": "Each request is roughly half the R06 payload, but every attempt consumes two budget slots and each request independently carries the same 503/504 provider risk. The assignment budget is cumulative and would need a +2 owner-approved increase per attempt.",
+      "evidenceIntegrity": "Recordings stay in manifest order with opaque labels, so per-batch evidence is intact. However no cross-batch reconciliation exists: the current pipeline returns one model per request, and merging two partial models would need an explicit deterministic merge rule that preserves provenance and evidence citations.",
+      "implementationEffort": "medium — batch orchestration plus a merge/selection step and its tests; no schema change.",
+      "risk": "A partial model from one batch could look complete while silently omitting evidence that lived in the other batch."
+    },
+    {
+      "id": "B",
+      "name": "Staged control discovery, behavior inference and deterministic model assembly",
+      "expectedRequestsPerAttempt": 2,
+      "stages": [
+        "stage 1: inventory screens, controls, inputs and visible outputs from the recordings",
+        "stage 2: infer transitions, guards, effects, derived expressions and evidence from the stage-1 inventory plus the same recordings",
+        "deterministic assembly: validate and merge both responses into one model"
+      ],
+      "freeTierFeasibility": "Doubles (or more) the budget cost per attempt and adds a second provider round-trip that can independently fail. Feasible only with owner-approved cap increases and zero-retry semantics.",
+      "evidenceIntegrity": "Highest structural grounding: the inventory becomes an explicit contract for the inference pass, keeping citations inside recording durations. Requires new response schema and a reassembly step, which the EL-AUDIT prompt/schema contract does not define yet.",
+      "implementationEffort": "high — two prompts, two schemas, an assembly/validation tool, offline regression payloads and verifier coverage.",
+      "risk": "Largest change to the extraction contract, so it should only follow a demonstrated coverage shortfall from a successful single-pass model."
+    },
+    {
+      "id": "C",
+      "name": "Alternative available Gemini models",
+      "expectedRequestsPerAttempt": 1,
+      "candidateMechanism": "GEMINI_MODEL environment override (already recorded in usage entries and model provenance metadata).",
+      "freeTierFeasibility": "Unverified. Only gemini-3.8-flash is the pinned, previously exercised free-tier model, and this round's 503 is a per-model capacity refusal. Probing another model costs a generation request and requires an owner-approved cap increase; no probe was made here.",
+      "evidenceIntegrity": "Unchanged: same six recordings in order, same 1 fps metadata, same prompt v4, with the model id recorded in provenance and the usage ledger.",
+      "implementationEffort": "low — transport and provenance already carry the model id; the work is approval, a probe, and recording which model produced any result.",
+      "risk": "Does not improve reconstruction quality and may hit the same capacity or deadline limits."
+    },
+    {
+      "id": "D",
+      "name": "Video duration and sampling optimization",
+      "expectedRequestsPerAttempt": 1,
+      "changes": [
+        "1 fps instead of 2 fps (already applied in R06: about 50% fewer frames)",
+        "trim idle lead-in and tail from each recording",
+        "consolidate the six flows into three ~20 s flows that still cover every control (presets, custom bill, custom tip, split toggle, people plus/minus/direct input)",
+        "keep >= 1.6 s dwell so every action is still sampled at 1 fps"
+      ],
+      "projectedWorkload": {
+        "recordingCount": 3,
+        "totalDurationMs": 60000,
+        "estimatedSampledFrames": 60,
+        "estimatedVideoTokens": 15480,
+        "reductionVsR06": "about 64% fewer frames and tokens",
+        "reductionVsR05": "about 82% fewer frames and tokens"
+      },
+      "freeTierFeasibility": "High: one request per attempt, smallest payload of the four options, and less exposure to the provider deadline that ended R05.",
+      "evidenceIntegrity": "Recordings stay the only evidence; the frozen scenario/oracle files and expected results are untouched. Coverage must be re-verified by the existing recording verifier (frame readability, dwell, observed-state checks in the revised manifest format) before any live use.",
+      "implementationEffort": "medium — re-record with tools/thirdparty/record-revised.mjs, publish a versioned manifest and readability evidence, and re-run the coverage checks.",
+      "risk": "Fewer, shorter flows increase the chance that a control appears only briefly; readability verification mitigates but does not remove this."
+    }
+  ],
+  "recommendation": {
+    "firstStep": "D — shorten and consolidate to three ~20 s recordings at 1 fps (approximately 15.5k video tokens). It is a single request per attempt and needs no schema or merge machinery.",
+    "secondStep": "A — if the smaller single batch still yields incomplete control coverage, split into two ordered batches with an explicit merge rule.",
+    "deferred": "B — only if a successful single-pass model still misses controls or derived values; it is a contract-level redesign that needs owner approval.",
+    "parallelOwnerDecision": "C — switching models is an owner decision and should be treated as a capacity fallback, not a quality fix.",
+    "implemented": false
+  }
+}
