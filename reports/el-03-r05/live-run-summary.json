@@ -1,0 +1,55 @@
+{
+  "ok": false,
+  "status": "extraction-failed",
+  "code": "GEMINI_ERROR",
+  "message": "{\"error\":{\"code\":504,\"message\":\"Deadline expired before operation could complete.\",\"status\":\"DEADLINE_EXCEEDED\"}}",
+  "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+  "attempts": 1,
+  "repaired": false,
+  "compiledDigest": null,
+  "usageCount": 1,
+  "usage": [
+    {
+      "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+      "purpose": "extract",
+      "model": "gemini-3.8-flash",
+      "startedAt": "2027-01-02T04:29:15.746Z",
+      "latencyMs": 298635,
+      "attempt": 0,
+      "ok": false,
+      "errorCode": "GEMINI_ERROR",
+      "httpStatus": 504
+    }
+  ],
+  "budget": {
+    "limit": 15,
+    "used": 15,
+    "remaining": 0
+  },
+  "before": {
+    "ledgerLines": 14,
+    "ledgerGenerations": 14,
+    "budgetState": {
+      "schemaVersion": 1,
+      "baselineUsed": 13,
+      "reserved": 1,
+      "updatedAt": "2027-01-01T14:49:10.278Z"
+    },
+    "envCap": "15",
+    "retries": "0",
+    "repairs": "0"
+  },
+  "after": {
+    "ledgerLines": 15,
+    "ledgerGenerations": 15,
+    "budgetState": {
+      "schemaVersion": 1,
+      "baselineUsed": 13,
+      "reserved": 2,
+      "updatedAt": "2027-01-02T04:29:15.744Z"
+    }
+  },
+  "copiedDiagnostics": [
+    "outcome.json"
+  ]
+}

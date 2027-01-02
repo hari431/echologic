@@ -1,0 +1,50 @@
+{
+  "startedAt": "2027-01-02T04:28:36.833Z",
+  "finishedAt": "2027-01-02T04:34:29.314Z",
+  "config": {
+    "model": "gemini-3.8-flash",
+    "promptVersion": "el03-extract-v4",
+    "videoFps": 2,
+    "maxRetries": 0,
+    "maxRepairs": 0,
+    "budgetCap": 15
+  },
+  "request": {
+    "neutralLabel": "tip-calculator-revised-r05",
+    "recordingIds": [
+      "application-c-rev_recording_01",
+      "application-c-rev_recording_02",
+      "application-c-rev_recording_03",
+      "application-c-rev_recording_04",
+      "application-c-rev_recording_05",
+      "application-c-rev_recording_06"
+    ],
+    "recordingCount": 6
+  },
+  "result": {
+    "status": "extraction-failed",
+    "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+    "diagnostics": [],
+    "attempts": 1,
+    "usage": [
+      {
+        "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+        "purpose": "extract",
+        "model": "gemini-3.8-flash",
+        "startedAt": "2027-01-02T04:29:15.746Z",
+        "latencyMs": 298635,
+        "attempt": 0,
+        "ok": false,
+        "errorCode": "GEMINI_ERROR",
+        "httpStatus": 504
+      }
+    ],
+    "budget": {
+      "limit": 15,
+      "used": 15,
+      "remaining": 0
+    },
+    "code": "GEMINI_ERROR",
+    "message": "{\"error\":{\"code\":504,\"message\":\"Deadline expired before operation could complete.\",\"status\":\"DEADLINE_EXCEEDED\"}}"
+  }
+}

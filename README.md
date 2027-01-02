@@ -179,3 +179,9 @@ in [docs/EL-00-READINESS.md](docs/EL-00-READINESS.md).
 - Removed demo-specific tax coefficients from the default extraction prompt (v4) and reconciled recording-count limits across schema/API/UI/transport.
 - Preserved historical artifacts and annotated affected multi-recording provenance in docs/EL-AUDIT-R01.md (no Gemini calls, no paid services).
 
+
+## EL-03-R05
+- Offline proof passed: corrected SDK payload attaches all 6 revised tip recordings in order with prompt v4 + 2 fps (no Gemini call).
+- Authorized single live Gemini generation (gemini-3.8-flash, free tier, retries=0, repairs=0, budget 15/15) failed with provider 504 DEADLINE_EXCEEDED; diagnostics/usage/budget evidence preserved. No model accepted; no further requests.
+- See docs/EL-03-R05.md.
+

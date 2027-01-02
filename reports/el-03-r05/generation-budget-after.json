@@ -1,0 +1,10 @@
+{
+  "ledgerLines": 15,
+  "ledgerGenerations": 15,
+  "budgetState": {
+    "schemaVersion": 1,
+    "baselineUsed": 13,
+    "reserved": 2,
+    "updatedAt": "2027-01-02T04:29:15.744Z"
+  }
+}

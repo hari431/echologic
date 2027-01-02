@@ -348,3 +348,7 @@ did not author, closing the synthetic-only gap. EL-08 turns the core into the de
 - Default prompt v4 is domain-neutral (no fixed tax coefficients/demo assumptions); recording limit reconciled (8).
 - Added offline SDK payload/order/cleanup regressions; annotated affected historical extraction provenance. No Gemini requests, no paid services, no deployment.
 
+
+## EL-03-R05 — Corrected multi-recording live extraction
+- Offline SDK payload proof passed (6 revised tip recordings in order, prompt v4, 2 fps). Owner-approved single Gemini request (gemini-3.8-flash, free tier, retries=0, repairs=0, cap 15) failed with 504 DEADLINE_EXCEEDED after ~299s; no model produced, no retries/repairs. Evidence preserved under reports/el-03-r05/.
+

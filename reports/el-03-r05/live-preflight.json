@@ -1,0 +1,67 @@
+{
+  "loadedFiles": [
+    ".env.local"
+  ],
+  "keyPresent": true,
+  "model": "gemini-3.8-flash",
+  "promptVersion": "el03-extract-v4",
+  "videoFps": 2,
+  "ok": true,
+  "before": {
+    "ledgerLines": 14,
+    "ledgerGenerations": 14,
+    "budgetState": {
+      "schemaVersion": 1,
+      "baselineUsed": 13,
+      "reserved": 1,
+      "updatedAt": "2027-01-01T14:49:10.278Z"
+    },
+    "envCap": "15",
+    "retries": "0",
+    "repairs": "0"
+  },
+  "recordings": [
+    {
+      "recordingId": "application-c-rev_recording_01",
+      "neutralLabel": "application-c-rev-1",
+      "durationMs": 25120,
+      "sha256": "a04f6352c071fdd8a67bc92e453a4efb3cfde2eb68d4727e129383cd561dc9c7",
+      "bytes": 1231448
+    },
+    {
+      "recordingId": "application-c-rev_recording_02",
+      "neutralLabel": "application-c-rev-2",
+      "durationMs": 24680,
+      "sha256": "03bcf67aab19d7c219aaea9a6953e79c4fbd3d39b033bda1d93fc3c7f68d3c8a",
+      "bytes": 1277866
+    },
+    {
+      "recordingId": "application-c-rev_recording_03",
+      "neutralLabel": "application-c-rev-3",
+      "durationMs": 29840,
+      "sha256": "a85a29e62f8d702771b495129467be233d1c0f69163a4388dd63dfb12b1e0788",
+      "bytes": 1659160
+    },
+    {
+      "recordingId": "application-c-rev_recording_04",
+      "neutralLabel": "application-c-rev-4",
+      "durationMs": 31640,
+      "sha256": "03eaccd05afd4fd2c46ce6663212c38a438d8ed4eae02b903eb04b9d1fd91593",
+      "bytes": 1817223
+    },
+    {
+      "recordingId": "application-c-rev_recording_05",
+      "neutralLabel": "application-c-rev-5",
+      "durationMs": 26680,
+      "sha256": "89552bbcf0112ffd0e27b6396d467e57b4b5d3a600b9b4d2faa80e5e795d712f",
+      "bytes": 1363140
+    },
+    {
+      "recordingId": "application-c-rev_recording_06",
+      "neutralLabel": "application-c-rev-6",
+      "durationMs": 30800,
+      "sha256": "ecd21127ccee87e4da6b6ece89c95e6ca21075fdb54d537e8a866d2beff7cf25",
+      "bytes": 1802908
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "requestId": "a6ba5938-6857-4c0c-9996-e8a0fcd054cf",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T12:30:25.780Z",
+    "latencyMs": 31882,
+    "attempt": 0,
+    "ok": true,
+    "inputTokens": 2575,
+    "outputTokens": 3957,
+    "totalTokens": 7343
+  },
+  {
+    "requestId": "d757b656-ca48-45e8-bee4-0e2f9d5311ff",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T12:42:33.217Z",
+    "latencyMs": 3164,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "fea66e74-9562-4d3f-bedc-6662b1f1d747",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T12:48:21.084Z",
+    "latencyMs": 74510,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_INVALID_REQUEST",
+    "httpStatus": 400
+  },
+  {
+    "requestId": "9955e9be-4c7c-4c4a-80cb-5ad07c5ae66b",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T13:15:57.398Z",
+    "latencyMs": 6441,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "e1de9c6f-699e-414c-b396-a7b26e63af78",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T13:16:53.823Z",
+    "latencyMs": 17201,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "fb73c39d-ac9c-4bf9-a8c1-2090714148a7",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T13:25:07.730Z",
+    "latencyMs": 255375,
+    "attempt": 0,
+    "ok": true,
+    "finishReason": "STOP",
+    "inputTokens": 2247,
+    "outputTokens": 1682,
+    "totalTokens": 5731
+  },
+  {
+    "requestId": "efc34b13-cf77-4f55-a0d5-3563d6024ca0",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T13:41:21.702Z",
+    "latencyMs": 213079,
+    "attempt": 0,
+    "ok": true,
+    "finishReason": "STOP",
+    "inputTokens": 2674,
+    "outputTokens": 5010,
+    "totalTokens": 10363
+  },
+  {
+    "requestId": "efc34b13-cf77-4f55-a0d5-3563d6024ca0",
+    "purpose": "repair",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T13:44:54.788Z",
+    "latencyMs": 2077,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "63992a08-cc42-4e8b-9b83-f6d6e2da6083",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-01T14:49:10.281Z",
+    "latencyMs": 1880,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-02T04:29:15.746Z",
+    "latencyMs": 298635,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_ERROR",
+    "httpStatus": 504
+  }
+]
