@@ -26,6 +26,8 @@ export type RawResponseRecord = {
 
 export type OutcomeRecord = {
   requestId: string;
+  /** The Gemini model actually used for this extraction request. */
+  model: string;
   recordedAt: string;
   status: string;
   attempts: number;

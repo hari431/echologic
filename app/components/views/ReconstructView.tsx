@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import type { BudgetResponse, ExtractResponse, RegistrationSummary } from "../../lib/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { BudgetResponse, ExtractResponse, ModelCatalogEntry, ModelCatalogResponse, RegistrationSummary } from "../../lib/types";
 import type { SectionId } from "../../lib/navigation";
 import { downloadJson, probeDurationMs, STATUS_LABELS } from "../../lib/client";
 import { SHARED_EXTRACTION_LIMITS } from "../../../src/extract/shared-limits.js";
@@ -10,6 +10,26 @@ const MAX_RECORDINGS = SHARED_EXTRACTION_LIMITS.maxRecordings;
 const MAX_RECORDING_MB = SHARED_EXTRACTION_LIMITS.maxRecordingBytes / (1024 * 1024);
 
 type Tone = "ok" | "warn" | "err";
+
+const MODEL_PREFERENCE_KEY = "echologic.extractionModel";
+
+function classificationLabel(entry: ModelCatalogEntry): string {
+  switch (entry.classification) {
+    case "experimentally-validated":
+      return "Experimentally validated";
+    case "compatible":
+      return "Compatible — not yet live-validated";
+    case "unsupported":
+      return "Unsupported for extraction";
+    default:
+      return "Discovered only";
+  }
+}
+
+function classificationTone(entry: ModelCatalogEntry): Tone {
+  if (entry.classification === "experimentally-validated") return "ok";
+  return entry.classification === "compatible" ? "warn" : "err";
+}
 
 function registrationLine(registration: RegistrationSummary): string {
   switch (registration.status) {
@@ -46,8 +66,53 @@ export function ReconstructView({
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<ModelCatalogResponse | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [selectedModel, setSelectedModel] = useState<string>("");
   const fileInput = useRef<HTMLInputElement | null>(null);
   const totalBytes = useMemo(() => files.reduce((sum, file) => sum + file.size, 0), [files]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadCatalog(): Promise<void> {
+      try {
+        const response = await fetch("/api/extract/models", { cache: "no-store" });
+        if (!response.ok) throw new Error(`model catalog request failed (${response.status})`);
+        const payload = (await response.json()) as ModelCatalogResponse;
+        if (cancelled) return;
+        setCatalog(payload);
+        setCatalogError(null);
+        const selectable = payload.models.filter((model) => model.selectable);
+        let stored: string | null = null;
+        try {
+          stored = window.localStorage.getItem(MODEL_PREFERENCE_KEY);
+        } catch {
+          stored = null;
+        }
+        const preferred = stored !== null && selectable.some((model) => model.id === stored) ? stored : null;
+        setSelectedModel(preferred ?? (selectable.some((model) => model.id === payload.defaultModel) ? payload.defaultModel : (selectable[0]?.id ?? "")));
+      } catch (error) {
+        if (cancelled) return;
+        setCatalogError(error instanceof Error ? error.message : "Could not load the Gemini model catalog");
+      }
+    }
+    void loadCatalog();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const selectableModels = catalog?.models.filter((model) => model.selectable) ?? [];
+  const selectedModelInfo = selectableModels.find((model) => model.id === selectedModel);
+
+  function chooseModel(id: string): void {
+    setSelectedModel(id);
+    try {
+      window.localStorage.setItem(MODEL_PREFERENCE_KEY, id);
+    } catch {
+      // Preference persistence is best-effort; extraction still uses the in-memory selection.
+    }
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -68,6 +133,7 @@ export function ReconstructView({
       form.set("neutralLabel", neutralLabel);
       form.set("consent", "true");
       form.set("durations", JSON.stringify(durations));
+      if (selectedModel !== "") form.set("model", selectedModel);
       for (const file of files) form.append("recordings", file, file.name);
       const response = await fetch("/api/extract", { method: "POST", body: form });
       const payload = (await response.json()) as ExtractResponse;
@@ -133,6 +199,48 @@ export function ReconstructView({
               {files.length > 0 && (
                 <p className="note">
                   {files.length} file{files.length === 1 ? "" : "s"}, {(totalBytes / (1024 * 1024)).toFixed(1)} MB total
+                </p>
+              )}
+            </div>
+            <div className="row">
+              <label className="field" htmlFor="model">
+                Gemini model (server-side approved allowlist)
+              </label>
+              <select
+                id="model"
+                value={selectedModel}
+                onChange={(event) => chooseModel(event.target.value)}
+                disabled={busy || selectableModels.length === 0}
+              >
+                {selectableModels.length === 0 && <option value="">No approved model available</option>}
+                {selectableModels.map((model) => (
+                  <option key={model.id} value={model.id}>
+                    {model.label} ({model.id}) — {classificationLabel(model)}
+                  </option>
+                ))}
+              </select>
+              {selectedModelInfo !== undefined && (
+                <p className="note">
+                  <Badge tone={classificationTone(selectedModelInfo)}>{classificationLabel(selectedModelInfo)}</Badge>{" "}
+                  {selectedModelInfo.summary} Video: {selectedModelInfo.videoInput.verdict}; structured JSON:{" "}
+                  {selectedModelInfo.structuredJson.verdict}.
+                  {selectedModelInfo.discovered ? " Discovered via the Gemini SDK." : " Not currently returned by model discovery."}
+                </p>
+              )}
+              {catalog?.discovery.status === "unavailable" && (
+                <p className="note">
+                  Model discovery unavailable: {catalog.discovery.message ?? "no details reported"}. Approved models remain
+                  selectable.
+                </p>
+              )}
+              {catalogError !== null && <p className="note">Model catalog unavailable: {catalogError}. Extraction uses the server default.</p>}
+              {catalog?.quota.known === true && (
+                <p className="note">
+                  Verified quota configuration ({catalog.quota.source}):{" "}
+                  {catalog.quota.limits
+                    .map((limit) => `${limit.model ?? "all models"} ${limit.requestsPerDay}/${limit.window}`)
+                    .join(", ")}
+                  .
                 </p>
               )}
             </div>
@@ -210,8 +318,14 @@ export function ReconstructView({
               </p>
               {result.message !== undefined && <p className="note">{result.message}</p>}
               <p className="usage-line">
-                Request <code>{result.requestId.slice(0, 8)}</code> · attempts {result.attempts} · repaired{" "}
-                {String(result.repaired ?? false)}
+                Request <code>{result.requestId.slice(0, 8)}</code>
+                {result.geminiModel !== undefined && (
+                  <>
+                    {" "}
+                    · model <code>{result.geminiModel}</code>
+                  </>
+                )}{" "}
+                · attempts {result.attempts} · repaired {String(result.repaired ?? false)}
                 {result.compiledDigest !== undefined && (
                   <>
                     {" "}

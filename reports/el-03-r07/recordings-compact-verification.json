@@ -1,0 +1,64 @@
+{
+  "recordingSet": "tip-calculator-compact-v1",
+  "count": 3,
+  "totalDurationMs": 64360,
+  "hashes": [
+    {
+      "recordingId": "application-c-compact_recording_01",
+      "sha256": "b2beb913b460885f8713ecc04703a0b55d348f8471d618d447d8adb2c31a8cd3",
+      "hashMatches": true,
+      "durationMs": 20960,
+      "bytes": 1099434,
+      "actions": 6,
+      "sampledFrameCount": 20,
+      "readable": true,
+      "minDwellMs": 1807
+    },
+    {
+      "recordingId": "application-c-compact_recording_02",
+      "sha256": "72dbfd4460e0b0d34c17bf8f26857b2265af65f14393a56e9693d1944a7fb167",
+      "hashMatches": true,
+      "durationMs": 22960,
+      "bytes": 1371033,
+      "actions": 7,
+      "sampledFrameCount": 22,
+      "readable": true,
+      "minDwellMs": 1806
+    },
+    {
+      "recordingId": "application-c-compact_recording_03",
+      "sha256": "371bc476088d315cd307e52d994d3bd0abadf9fa46341b34e4623f2f329319fa",
+      "hashMatches": true,
+      "durationMs": 20440,
+      "bytes": 1227632,
+      "actions": 6,
+      "sampledFrameCount": 20,
+      "readable": true,
+      "minDwellMs": 1808
+    }
+  ],
+  "previousPreserved": true,
+  "coverage": {
+    "presets": [
+      "10",
+      "15",
+      "18",
+      "20",
+      "25"
+    ],
+    "presetsComplete": true,
+    "customBill": true,
+    "customTip": true,
+    "splitToggle": 3,
+    "peoplePlus": true,
+    "peopleMinus": true,
+    "peopleInput": true
+  },
+  "observedStateChecks": {
+    "checked": 19,
+    "failures": []
+  },
+  "manifestAllReadable": true,
+  "minDwellMs": 1806,
+  "allHashesMatch": true
+}

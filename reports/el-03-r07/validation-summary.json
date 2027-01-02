@@ -1,0 +1,37 @@
+{
+  "milestone": "EL-03-R07",
+  "baselineCommit": "97f002f",
+  "date": "2027-01-02",
+  "typecheck": "pass",
+  "tests": { "files": 30, "passed": 374, "failed": 0 },
+  "build": "pass",
+  "webBuild": "pass",
+  "browserVerification": { "checksPassed": 141, "checksTotal": 141, "errors": [] },
+  "modelDropdownBrowserCheck": {
+    "options": ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"],
+    "defaultSelection": "gemini-3.8-flash",
+    "preferenceStored": "gemini-3.6-flash",
+    "preferencePersistedAfterReload": true,
+    "quotaNoteVisibleWithoutVerifiedConfig": false,
+    "consoleErrors": []
+  },
+  "modelDiscovery": {
+    "method": "official @google/genai SDK models.list metadata request",
+    "status": "ok",
+    "discoveredCount": 34,
+    "generationRequests": 0
+  },
+  "invalidModelRejection": {
+    "model": "gemini-helium",
+    "httpStatus": 400,
+    "code": "MODEL_NOT_ALLOWED",
+    "attempts": 0,
+    "generationRequests": 0
+  },
+  "generationBudget": {
+    "before": { "limit": 16, "used": 16, "remaining": 0 },
+    "after": { "limit": 16, "used": 16, "remaining": 0 },
+    "usageLedgerRecords": 16,
+    "generationRequestsThisRound": 0
+  }
+}

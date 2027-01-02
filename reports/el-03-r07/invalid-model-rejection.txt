@@ -1,0 +1,2 @@
+{"requestId":"","diagnostics":[],"attempts":0,"usage":[],"budget":{"limit":14,"used":16,"remaining":0},"status":"invalid-input","code":"MODEL_NOT_ALLOWED","message":"gemini-helium is not an approved extraction model. Not approved for the extraction contract until video input and structured JSON are verified. Allowed models: gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemini-4-hydrogen."}
+HTTP 400

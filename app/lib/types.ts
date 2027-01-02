@@ -20,6 +20,7 @@ export type ExtractResponse = {
   code?: string;
   message?: string;
   model?: unknown;
+  geminiModel?: string;
   compiledDigest?: string;
   diagnostics: Diagnostic[];
   repaired?: boolean;
@@ -27,6 +28,32 @@ export type ExtractResponse = {
   usage: UsageEntry[];
   budget: { limit: number; used: number; remaining: number };
   registration?: RegistrationSummary;
+};
+
+export type ModelCapabilityInfo = {
+  verdict: "supported" | "expected" | "unverified" | "unsupported";
+  summary: string;
+};
+
+export type ModelCatalogEntry = {
+  id: string;
+  label: string;
+  classification: "experimentally-validated" | "compatible" | "unsupported" | "discovered";
+  selectable: boolean;
+  discovered: boolean;
+  videoInput: ModelCapabilityInfo;
+  structuredJson: ModelCapabilityInfo;
+  summary: string;
+  evidence: string[];
+};
+
+export type ModelCatalogResponse = {
+  mode?: "local" | "public";
+  defaultModel: string;
+  models: ModelCatalogEntry[];
+  discovered: Array<{ id: string; displayName?: string; classification: string; selectable: boolean }>;
+  discovery: { status: "ok" | "unavailable"; fetchedAt?: string; count?: number; message?: string };
+  quota: { known: false; note: string } | { known: true; source: string; limits: Array<{ model?: string; requestsPerDay: number; window: string }> };
 };
 
 export type BudgetResponse = {

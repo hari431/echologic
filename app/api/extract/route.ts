@@ -103,6 +103,8 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const neutralLabel = String(form.get("neutralLabel") ?? "").trim().slice(0, 120);
     const consent = form.get("consent") === "true";
+    const modelRaw = form.get("model");
+    const selectedModel = typeof modelRaw === "string" && modelRaw.trim() !== "" ? modelRaw.trim() : undefined;
     const durationsRaw = form.get("durations");
     const recordingIdsRaw = form.get("recordingIds");
     const files = form.getAll("recordings").filter((entry): entry is File => typeof entry !== "string");
@@ -184,6 +186,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const result = await service.run({
       neutralLabel,
       recordings,
+      ...(selectedModel === undefined ? {} : { model: selectedModel }),
       consent,
       clientId: publicMode ? (ctx.clientKey ?? "public-session") : "local-client",
     });

@@ -1,0 +1,1056 @@
+{
+  "schemaVersion": 2,
+  "recordingSet": "tip-calculator-compact-v1",
+  "compactFrom": "fixtures/thirdparty/recordings.revised.manifest.json",
+  "app": "tip-calculator",
+  "generatedBy": "tools/thirdparty/record-compact.mjs",
+  "plan": "fixtures/thirdparty/tip-calculator/recording-plan.compact.json",
+  "verification": {
+    "dwellPolicy": ">= 1800 ms after every meaningful action (minimum accepted 1600 ms)",
+    "minDwellMs": 1600,
+    "dwellMs": 1800,
+    "typeDelayMs": 150,
+    "samplingFps": 1,
+    "cursor": "visible cursor overlay moves to and clicks every control",
+    "method": "Action frames sampled 350 ms after each action must be non-blank with text-like edge density, at least 75% of consecutive action frames must change; frames sampled at 1 fps must all be readable and at least 25% of consecutive 1 fps frames must change; every action must be followed by at least 1600 ms of dwell."
+  },
+  "note": "Only the webm file and neutral label are sent to Gemini. Flow ids, action marks and coverage stay local. Previous recording sets and fixtures/thirdparty/recordings.manifest.json and recordings.revised.manifest.json are unchanged.",
+  "coverage": {
+    "presets": [
+      "10",
+      "15",
+      "18",
+      "20",
+      "25"
+    ],
+    "presetsComplete": true,
+    "customBill": true,
+    "customTip": true,
+    "splitToggle": 3,
+    "peoplePlus": true,
+    "peopleMinus": true,
+    "peopleInput": true
+  },
+  "observedStateChecks": {
+    "checked": 19,
+    "failures": []
+  },
+  "recordings": [
+    {
+      "recordingId": "application-c-compact_recording_01",
+      "neutralLabel": "application-c-compact-1",
+      "file": "recordings-local/tip-calculator-compact/application-c-compact_recording_01.webm",
+      "mimeType": "video/webm",
+      "bytes": 1099434,
+      "sha256": "b2beb913b460885f8713ecc04703a0b55d348f8471d618d447d8adb2c31a8cd3",
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "flowId": "tp-compact-01",
+      "app": "tip-calculator",
+      "actionMarks": [
+        {
+          "action": "setBill",
+          "value": "90",
+          "actionStartMs": 5933,
+          "atMs": 7122,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "90",
+            "tip": "15",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$13.50",
+            "total": "$103.50",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "10",
+          "actionStartMs": 8931,
+          "atMs": 9600,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "90",
+            "tip": "10",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$9.00",
+            "total": "$99.00",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "15",
+          "actionStartMs": 11414,
+          "atMs": 12066,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "90",
+            "tip": "15",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$13.50",
+            "total": "$103.50",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "18",
+          "actionStartMs": 13876,
+          "atMs": 14517,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "90",
+            "tip": "18",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$16.20",
+            "total": "$106.20",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "20",
+          "actionStartMs": 16333,
+          "atMs": 16961,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "90",
+            "tip": "20",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$18.00",
+            "total": "$108.00",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "25",
+          "actionStartMs": 18768,
+          "atMs": 19397,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "90",
+            "tip": "25",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$22.50",
+            "total": "$112.50",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        }
+      ],
+      "durationMs": 20960,
+      "width": 760,
+      "height": 960,
+      "samplingFps": 1,
+      "sampledFrameCount": 20,
+      "readability": {
+        "actionFrames": [
+          {
+            "atMs": 7472,
+            "meanLuma": 217.13,
+            "stdLuma": 56.83,
+            "edgeDensity": 4.408
+          },
+          {
+            "atMs": 9950,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.473
+          },
+          {
+            "atMs": 12416,
+            "meanLuma": 217.17,
+            "stdLuma": 56.77,
+            "edgeDensity": 4.472
+          },
+          {
+            "atMs": 14867,
+            "meanLuma": 217.18,
+            "stdLuma": 56.74,
+            "edgeDensity": 4.474
+          },
+          {
+            "atMs": 17311,
+            "meanLuma": 217.16,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.465
+          },
+          {
+            "atMs": 19747,
+            "meanLuma": 217.16,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.471
+          }
+        ],
+        "actionFrameDiffs": [
+          1.298,
+          1.236,
+          1.225,
+          1.26,
+          0.037
+        ],
+        "frames1fps": [
+          {
+            "atMs": 0,
+            "meanLuma": 218.24,
+            "stdLuma": 55.96,
+            "edgeDensity": 3.905
+          },
+          {
+            "atMs": 1000,
+            "meanLuma": 217.29,
+            "stdLuma": 56.9,
+            "edgeDensity": 4.146
+          },
+          {
+            "atMs": 2000,
+            "meanLuma": 217.28,
+            "stdLuma": 56.9,
+            "edgeDensity": 4.123
+          },
+          {
+            "atMs": 3000,
+            "meanLuma": 217.24,
+            "stdLuma": 56.88,
+            "edgeDensity": 4.17
+          },
+          {
+            "atMs": 4000,
+            "meanLuma": 217.05,
+            "stdLuma": 56.83,
+            "edgeDensity": 4.549
+          },
+          {
+            "atMs": 5000,
+            "meanLuma": 217.05,
+            "stdLuma": 56.83,
+            "edgeDensity": 4.55
+          },
+          {
+            "atMs": 6000,
+            "meanLuma": 217.17,
+            "stdLuma": 56.55,
+            "edgeDensity": 4.403
+          },
+          {
+            "atMs": 7000,
+            "meanLuma": 217.13,
+            "stdLuma": 56.83,
+            "edgeDensity": 4.408
+          },
+          {
+            "atMs": 8000,
+            "meanLuma": 217.16,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.435
+          },
+          {
+            "atMs": 9000,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.465
+          },
+          {
+            "atMs": 10000,
+            "meanLuma": 217.16,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.463
+          },
+          {
+            "atMs": 11000,
+            "meanLuma": 217.16,
+            "stdLuma": 56.74,
+            "edgeDensity": 4.475
+          },
+          {
+            "atMs": 12000,
+            "meanLuma": 217.17,
+            "stdLuma": 56.77,
+            "edgeDensity": 4.48
+          },
+          {
+            "atMs": 13000,
+            "meanLuma": 217.11,
+            "stdLuma": 56.76,
+            "edgeDensity": 4.497
+          },
+          {
+            "atMs": 14000,
+            "meanLuma": 217.18,
+            "stdLuma": 56.74,
+            "edgeDensity": 4.473
+          },
+          {
+            "atMs": 15000,
+            "meanLuma": 217.18,
+            "stdLuma": 56.74,
+            "edgeDensity": 4.473
+          },
+          {
+            "atMs": 16000,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.47
+          },
+          {
+            "atMs": 17000,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.476
+          },
+          {
+            "atMs": 18000,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.477
+          },
+          {
+            "atMs": 19000,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.48
+          },
+          {
+            "atMs": 20000,
+            "meanLuma": 217.16,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.468
+          }
+        ],
+        "frameDiffs1fps": [
+          3.599,
+          0.141,
+          0.246,
+          0.675,
+          0.036,
+          1.447,
+          0.647,
+          0.148,
+          1.281,
+          0.038,
+          1.215,
+          0.067,
+          0.181,
+          1.21,
+          0.034,
+          1.262,
+          0.037,
+          0.029,
+          0.031,
+          0.035
+        ],
+        "minDwellMs": 1807,
+        "readableActionFrames": 6,
+        "requiredActionChanges": 4,
+        "actionChanges": 4,
+        "readable1fpsFrames": 21,
+        "required1fpsChanges": 5,
+        "changes1fps": 13,
+        "readable": true
+      }
+    },
+    {
+      "recordingId": "application-c-compact_recording_02",
+      "neutralLabel": "application-c-compact-2",
+      "file": "recordings-local/tip-calculator-compact/application-c-compact_recording_02.webm",
+      "mimeType": "video/webm",
+      "bytes": 1371033,
+      "sha256": "72dbfd4460e0b0d34c17bf8f26857b2265af65f14393a56e9693d1944a7fb167",
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "flowId": "tp-compact-02",
+      "app": "tip-calculator",
+      "actionMarks": [
+        {
+          "action": "setBill",
+          "value": "64.5",
+          "actionStartMs": 2466,
+          "atMs": 3920,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "15",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$9.67",
+            "total": "$74.18",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "setTip",
+          "value": "12.5",
+          "actionStartMs": 5735,
+          "atMs": 7161,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "12.5",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$8.06",
+            "total": "$72.56",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickSplit",
+          "actionStartMs": 8971,
+          "atMs": 9617,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "12.5",
+            "people": "2",
+            "splitting": true,
+            "tipAmount": "$8.06",
+            "total": "$72.56",
+            "perPerson": "$36.28",
+            "perPersonVisible": true
+          }
+        },
+        {
+          "action": "clickPeoplePlus",
+          "actionStartMs": 11423,
+          "atMs": 12062,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "12.5",
+            "people": "3",
+            "splitting": true,
+            "tipAmount": "$8.06",
+            "total": "$72.56",
+            "perPerson": "$24.19",
+            "perPersonVisible": true
+          }
+        },
+        {
+          "action": "setPeople",
+          "value": "5",
+          "actionStartMs": 13875,
+          "atMs": 14843,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "12.5",
+            "people": "5",
+            "splitting": true,
+            "tipAmount": "$8.06",
+            "total": "$72.56",
+            "perPerson": "$14.51",
+            "perPersonVisible": true
+          }
+        },
+        {
+          "action": "clickPeopleMinus",
+          "actionStartMs": 16651,
+          "atMs": 17300,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "12.5",
+            "people": "4",
+            "splitting": true,
+            "tipAmount": "$8.06",
+            "total": "$72.56",
+            "perPerson": "$18.14",
+            "perPersonVisible": true
+          }
+        },
+        {
+          "action": "clickSplit",
+          "actionStartMs": 19114,
+          "atMs": 19742,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "64.5",
+            "tip": "12.5",
+            "people": "4",
+            "splitting": false,
+            "tipAmount": "$8.06",
+            "total": "$72.56",
+            "perPerson": "$18.14",
+            "perPersonVisible": false
+          }
+        }
+      ],
+      "durationMs": 22960,
+      "width": 760,
+      "height": 960,
+      "samplingFps": 1,
+      "sampledFrameCount": 22,
+      "readability": {
+        "actionFrames": [
+          {
+            "atMs": 4270,
+            "meanLuma": 216.97,
+            "stdLuma": 56.94,
+            "edgeDensity": 4.461
+          },
+          {
+            "atMs": 7511,
+            "meanLuma": 217.43,
+            "stdLuma": 56.56,
+            "edgeDensity": 4.446
+          },
+          {
+            "atMs": 9967,
+            "meanLuma": 214.99,
+            "stdLuma": 59.16,
+            "edgeDensity": 4.728
+          },
+          {
+            "atMs": 12412,
+            "meanLuma": 214.96,
+            "stdLuma": 59.21,
+            "edgeDensity": 4.724
+          },
+          {
+            "atMs": 15193,
+            "meanLuma": 214.78,
+            "stdLuma": 59.19,
+            "edgeDensity": 4.848
+          },
+          {
+            "atMs": 17650,
+            "meanLuma": 214.95,
+            "stdLuma": 59.22,
+            "edgeDensity": 4.691
+          },
+          {
+            "atMs": 20092,
+            "meanLuma": 217.67,
+            "stdLuma": 56.6,
+            "edgeDensity": 4.19
+          }
+        ],
+        "actionFrameDiffs": [
+          1.679,
+          18.603,
+          0.484,
+          0.663,
+          0.605,
+          18.228
+        ],
+        "frames1fps": [
+          {
+            "atMs": 0,
+            "meanLuma": 218.24,
+            "stdLuma": 55.96,
+            "edgeDensity": 3.905
+          },
+          {
+            "atMs": 1000,
+            "meanLuma": 217.29,
+            "stdLuma": 56.91,
+            "edgeDensity": 4.159
+          },
+          {
+            "atMs": 2000,
+            "meanLuma": 217.29,
+            "stdLuma": 56.91,
+            "edgeDensity": 4.125
+          },
+          {
+            "atMs": 3000,
+            "meanLuma": 217.01,
+            "stdLuma": 56.89,
+            "edgeDensity": 4.478
+          },
+          {
+            "atMs": 4000,
+            "meanLuma": 216.97,
+            "stdLuma": 56.94,
+            "edgeDensity": 4.461
+          },
+          {
+            "atMs": 5000,
+            "meanLuma": 216.97,
+            "stdLuma": 56.95,
+            "edgeDensity": 4.463
+          },
+          {
+            "atMs": 6000,
+            "meanLuma": 216.99,
+            "stdLuma": 56.89,
+            "edgeDensity": 4.438
+          },
+          {
+            "atMs": 7000,
+            "meanLuma": 217.43,
+            "stdLuma": 56.56,
+            "edgeDensity": 4.445
+          },
+          {
+            "atMs": 8000,
+            "meanLuma": 217.43,
+            "stdLuma": 56.57,
+            "edgeDensity": 4.456
+          },
+          {
+            "atMs": 9000,
+            "meanLuma": 217.34,
+            "stdLuma": 56.57,
+            "edgeDensity": 4.656
+          },
+          {
+            "atMs": 10000,
+            "meanLuma": 214.99,
+            "stdLuma": 59.16,
+            "edgeDensity": 4.727
+          },
+          {
+            "atMs": 11000,
+            "meanLuma": 214.99,
+            "stdLuma": 59.16,
+            "edgeDensity": 4.71
+          },
+          {
+            "atMs": 12000,
+            "meanLuma": 214.96,
+            "stdLuma": 59.21,
+            "edgeDensity": 4.722
+          },
+          {
+            "atMs": 13000,
+            "meanLuma": 214.96,
+            "stdLuma": 59.21,
+            "edgeDensity": 4.725
+          },
+          {
+            "atMs": 14000,
+            "meanLuma": 214.99,
+            "stdLuma": 59.15,
+            "edgeDensity": 4.675
+          },
+          {
+            "atMs": 15000,
+            "meanLuma": 214.78,
+            "stdLuma": 59.19,
+            "edgeDensity": 4.848
+          },
+          {
+            "atMs": 16000,
+            "meanLuma": 214.78,
+            "stdLuma": 59.19,
+            "edgeDensity": 4.831
+          },
+          {
+            "atMs": 17000,
+            "meanLuma": 214.95,
+            "stdLuma": 59.22,
+            "edgeDensity": 4.689
+          },
+          {
+            "atMs": 18000,
+            "meanLuma": 214.95,
+            "stdLuma": 59.22,
+            "edgeDensity": 4.694
+          },
+          {
+            "atMs": 19000,
+            "meanLuma": 215.04,
+            "stdLuma": 59.24,
+            "edgeDensity": 4.625
+          },
+          {
+            "atMs": 20000,
+            "meanLuma": 217.67,
+            "stdLuma": 56.6,
+            "edgeDensity": 4.19
+          },
+          {
+            "atMs": 21000,
+            "meanLuma": 217.67,
+            "stdLuma": 56.6,
+            "edgeDensity": 4.175
+          },
+          {
+            "atMs": 22000,
+            "meanLuma": 217.67,
+            "stdLuma": 56.6,
+            "edgeDensity": 4.179
+          }
+        ],
+        "frameDiffs1fps": [
+          3.579,
+          0.12,
+          0.772,
+          0.395,
+          0.036,
+          0.892,
+          0.888,
+          0.048,
+          0.353,
+          18.602,
+          0.072,
+          0.465,
+          0.042,
+          0.296,
+          0.433,
+          0.055,
+          0.602,
+          0.044,
+          0.208,
+          18.245,
+          0.058,
+          0.033
+        ],
+        "minDwellMs": 1806,
+        "readableActionFrames": 7,
+        "requiredActionChanges": 5,
+        "actionChanges": 6,
+        "readable1fpsFrames": 23,
+        "required1fpsChanges": 6,
+        "changes1fps": 17,
+        "readable": true
+      }
+    },
+    {
+      "recordingId": "application-c-compact_recording_03",
+      "neutralLabel": "application-c-compact-3",
+      "file": "recordings-local/tip-calculator-compact/application-c-compact_recording_03.webm",
+      "mimeType": "video/webm",
+      "bytes": 1227632,
+      "sha256": "371bc476088d315cd307e52d994d3bd0abadf9fa46341b34e4623f2f329319fa",
+      "container": {
+        "ebmlMagicOk": true,
+        "checkedBytes": 4
+      },
+      "flowId": "tp-compact-03",
+      "app": "tip-calculator",
+      "actionMarks": [
+        {
+          "action": "setBill",
+          "value": "150",
+          "actionStartMs": 3207,
+          "atMs": 4524,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "150",
+            "tip": "15",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$22.50",
+            "total": "$172.50",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "18",
+          "actionStartMs": 6335,
+          "atMs": 6980,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "150",
+            "tip": "18",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$27.00",
+            "total": "$177.00",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "setBill",
+          "value": "200",
+          "actionStartMs": 8788,
+          "atMs": 10060,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "200",
+            "tip": "18",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$36.00",
+            "total": "$236.00",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickPreset",
+          "value": "25",
+          "actionStartMs": 11870,
+          "atMs": 12531,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "200",
+            "tip": "25",
+            "people": "2",
+            "splitting": false,
+            "tipAmount": "$50.00",
+            "total": "$250.00",
+            "perPerson": "$0.00",
+            "perPersonVisible": false
+          }
+        },
+        {
+          "action": "clickSplit",
+          "actionStartMs": 14343,
+          "atMs": 14982,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "200",
+            "tip": "25",
+            "people": "2",
+            "splitting": true,
+            "tipAmount": "$50.00",
+            "total": "$250.00",
+            "perPerson": "$125.00",
+            "perPersonVisible": true
+          }
+        },
+        {
+          "action": "clickPeoplePlus",
+          "actionStartMs": 16798,
+          "atMs": 17426,
+          "dwellMs": 1800,
+          "observed": {
+            "bill": "200",
+            "tip": "25",
+            "people": "3",
+            "splitting": true,
+            "tipAmount": "$50.00",
+            "total": "$250.00",
+            "perPerson": "$83.33",
+            "perPersonVisible": true
+          }
+        }
+      ],
+      "durationMs": 20440,
+      "width": 760,
+      "height": 960,
+      "samplingFps": 1,
+      "sampledFrameCount": 20,
+      "readability": {
+        "actionFrames": [
+          {
+            "atMs": 4874,
+            "meanLuma": 217.03,
+            "stdLuma": 56.82,
+            "edgeDensity": 4.571
+          },
+          {
+            "atMs": 7330,
+            "meanLuma": 217.14,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.466
+          },
+          {
+            "atMs": 10410,
+            "meanLuma": 217.06,
+            "stdLuma": 56.76,
+            "edgeDensity": 4.605
+          },
+          {
+            "atMs": 12881,
+            "meanLuma": 217.17,
+            "stdLuma": 56.73,
+            "edgeDensity": 4.569
+          },
+          {
+            "atMs": 15332,
+            "meanLuma": 214.68,
+            "stdLuma": 59.25,
+            "edgeDensity": 4.912
+          },
+          {
+            "atMs": 17776,
+            "meanLuma": 214.64,
+            "stdLuma": 59.3,
+            "edgeDensity": 4.903
+          }
+        ],
+        "actionFrameDiffs": [
+          1.864,
+          1.127,
+          1.923,
+          18.832,
+          0.556
+        ],
+        "frames1fps": [
+          {
+            "atMs": 0,
+            "meanLuma": 218.24,
+            "stdLuma": 55.96,
+            "edgeDensity": 3.905
+          },
+          {
+            "atMs": 1000,
+            "meanLuma": 217.29,
+            "stdLuma": 56.9,
+            "edgeDensity": 4.136
+          },
+          {
+            "atMs": 2000,
+            "meanLuma": 217.28,
+            "stdLuma": 56.9,
+            "edgeDensity": 4.123
+          },
+          {
+            "atMs": 3000,
+            "meanLuma": 217.27,
+            "stdLuma": 56.88,
+            "edgeDensity": 4.126
+          },
+          {
+            "atMs": 4000,
+            "meanLuma": 217.03,
+            "stdLuma": 56.82,
+            "edgeDensity": 4.57
+          },
+          {
+            "atMs": 5000,
+            "meanLuma": 217.03,
+            "stdLuma": 56.82,
+            "edgeDensity": 4.572
+          },
+          {
+            "atMs": 6000,
+            "meanLuma": 217.05,
+            "stdLuma": 56.83,
+            "edgeDensity": 4.521
+          },
+          {
+            "atMs": 7000,
+            "meanLuma": 217.14,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.457
+          },
+          {
+            "atMs": 8000,
+            "meanLuma": 217.15,
+            "stdLuma": 56.79,
+            "edgeDensity": 4.458
+          },
+          {
+            "atMs": 9000,
+            "meanLuma": 217.01,
+            "stdLuma": 56.87,
+            "edgeDensity": 4.488
+          },
+          {
+            "atMs": 10000,
+            "meanLuma": 217.07,
+            "stdLuma": 56.76,
+            "edgeDensity": 4.613
+          },
+          {
+            "atMs": 11000,
+            "meanLuma": 217.07,
+            "stdLuma": 56.76,
+            "edgeDensity": 4.599
+          },
+          {
+            "atMs": 12000,
+            "meanLuma": 217.17,
+            "stdLuma": 56.73,
+            "edgeDensity": 4.577
+          },
+          {
+            "atMs": 13000,
+            "meanLuma": 217.17,
+            "stdLuma": 56.73,
+            "edgeDensity": 4.571
+          },
+          {
+            "atMs": 14000,
+            "meanLuma": 217.04,
+            "stdLuma": 56.7,
+            "edgeDensity": 4.749
+          },
+          {
+            "atMs": 15000,
+            "meanLuma": 214.68,
+            "stdLuma": 59.25,
+            "edgeDensity": 4.912
+          },
+          {
+            "atMs": 16000,
+            "meanLuma": 214.68,
+            "stdLuma": 59.25,
+            "edgeDensity": 4.892
+          },
+          {
+            "atMs": 17000,
+            "meanLuma": 214.64,
+            "stdLuma": 59.31,
+            "edgeDensity": 4.902
+          },
+          {
+            "atMs": 18000,
+            "meanLuma": 214.64,
+            "stdLuma": 59.31,
+            "edgeDensity": 4.905
+          },
+          {
+            "atMs": 19000,
+            "meanLuma": 214.64,
+            "stdLuma": 59.31,
+            "edgeDensity": 4.908
+          },
+          {
+            "atMs": 20000,
+            "meanLuma": 214.64,
+            "stdLuma": 59.31,
+            "edgeDensity": 4.908
+          }
+        ],
+        "frameDiffs1fps": [
+          3.59,
+          0.3,
+          0.217,
+          0.679,
+          0.037,
+          0.25,
+          1.707,
+          0.041,
+          1.112,
+          0.349,
+          0.052,
+          1.909,
+          0.062,
+          0.29,
+          18.901,
+          0.068,
+          0.533,
+          0.041,
+          0.044,
+          0.041
+        ],
+        "minDwellMs": 1808,
+        "readableActionFrames": 6,
+        "requiredActionChanges": 4,
+        "actionChanges": 5,
+        "readable1fpsFrames": 21,
+        "required1fpsChanges": 5,
+        "changes1fps": 15,
+        "readable": true
+      }
+    }
+  ]
+}

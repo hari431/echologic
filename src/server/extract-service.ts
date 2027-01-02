@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DurableGenerationBudget } from "../extract/durable-budget.js";
 import { EXTRACTION_LIMITS } from "../extract/limits.js";
+import { resolveExtractionModel } from "../extract/model-catalog.js";
 import { getOperatingConfig, limitsForMode } from "./operating-mode.js";
 import { ClientRateLimiter, GenerationBudget, Semaphore, type BudgetReservation } from "../extract/limiter.js";
 import {
@@ -29,6 +30,8 @@ export type ServerExtractionRequest = {
   neutralLabel: string;
   recordings: ExtractionRecordingInput[];
   modelId?: string;
+  /** Approved Gemini model selected for this request; defaults to the configured baseline. */
+  model?: string;
   consent: boolean;
   clientId: string;
 };
@@ -39,6 +42,8 @@ export type ServerExtractionResponse = {
   code?: string;
   message?: string;
   model?: BehavioralModel;
+  /** The Gemini model that actually handled this request. */
+  geminiModel?: string;
   compiledDigest?: string;
   diagnostics: Array<CompileDiagnostic | { path: string; message: string; code?: string }>;
   normalization?: NormalizationNote[];
@@ -148,6 +153,15 @@ export class ExtractionService {
       usage: [] as ExtractionUsageEntry[],
       budget,
     };
+    const modelSelection = resolveExtractionModel(request.model, EXTRACTION_LIMITS.model);
+    if (!modelSelection.ok) {
+      return {
+        ...base,
+        status: "invalid-input",
+        code: modelSelection.code,
+        message: modelSelection.message,
+      };
+    }
     if (this.budget instanceof DurableGenerationBudget) {
       const health = this.budget.verifyState();
       if (!health.ok) {
@@ -196,7 +210,12 @@ export class ExtractionService {
     }
     const transport = this.transport ?? createGeminiTransport(this.apiKey);
     const result = await extractBehavioralModel(
-      { neutralLabel: request.neutralLabel, recordings: request.recordings, ...(request.modelId === undefined ? {} : { modelId: request.modelId }) },
+      {
+        neutralLabel: request.neutralLabel,
+        recordings: request.recordings,
+        model: modelSelection.model,
+        ...(request.modelId === undefined ? {} : { modelId: request.modelId }),
+      },
       {
         transport,
         budget: this.budget,
@@ -211,6 +230,7 @@ export class ExtractionService {
     const responseBase: ServerExtractionResponse = {
       status: result.status,
       requestId: result.requestId,
+      ...(result.geminiModel === undefined ? {} : { geminiModel: result.geminiModel }),
       diagnostics: result.diagnostics,
       attempts: result.attempts,
       usage: result.usage,

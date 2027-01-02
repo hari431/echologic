@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "recordingSet": "tip-calculator-compact-v1",
+  "app": "tip-calculator",
+  "note": "Compact recording-only flows for EL-03-R07 following the R06 strategy assessment (three ~20 s flows, 1 fps sampling). They exercise every visible tip-calculator control with varied inputs; the frozen held-out, unseen, boundary scenarios and expected answers are not read by the recorder and stay isolated.",
+  "flows": [
+    {
+      "id": "tp-compact-01",
+      "title": "Every tip preset with a 90 dollar bill",
+      "steps": [
+        { "action": "setBill", "value": "90" },
+        { "action": "clickPreset", "value": "10" },
+        { "action": "clickPreset", "value": "15" },
+        { "action": "clickPreset", "value": "18" },
+        { "action": "clickPreset", "value": "20" },
+        { "action": "clickPreset", "value": "25" }
+      ]
+    },
+    {
+      "id": "tp-compact-02",
+      "title": "Custom bill, custom tip, split toggle and people controls",
+      "steps": [
+        { "action": "setBill", "value": "64.5" },
+        { "action": "setTip", "value": "12.5" },
+        { "action": "clickSplit" },
+        { "action": "clickPeoplePlus" },
+        { "action": "setPeople", "value": "5" },
+        { "action": "clickPeopleMinus" },
+        { "action": "clickSplit" }
+      ]
+    },
+    {
+      "id": "tp-compact-03",
+      "title": "Changing bill, preset and split with people plus",
+      "steps": [
+        { "action": "setBill", "value": "150" },
+        { "action": "clickPreset", "value": "18" },
+        { "action": "setBill", "value": "200" },
+        { "action": "clickPreset", "value": "25" },
+        { "action": "clickSplit" },
+        { "action": "clickPeoplePlus" }
+      ]
+    }
+  ]
+}

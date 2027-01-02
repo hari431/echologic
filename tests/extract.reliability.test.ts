@@ -519,6 +519,7 @@ describe("EL-03-R01 diagnostics persistence, sanitization and retention", () => 
       });
       store.recordOutcome({
         requestId: "req-1",
+        model: "gemini-3.8-flash",
         recordedAt: "2027-01-01T00:00:01.000Z",
         status: "invalid-model",
         code: "MODEL_VALIDATION_FAILED",

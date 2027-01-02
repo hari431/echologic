@@ -6,6 +6,7 @@ import { adaptGeminiModelResponse, type NormalizationNote } from "./adapter.js";
 import type { ExtractionDiagnosticsStore } from "./diagnostics-store.js";
 import { GEMINI_EXTRACTION_SCHEMA } from "./json-schema.js";
 import { EXTRACTION_LIMITS, extensionForMime, sniffVideoMime, type AllowedVideoMime } from "./limits.js";
+import { resolveExtractionModel } from "./model-catalog.js";
 import { GenerationBudget, Semaphore, retryDelayMs, type BudgetReservation } from "./limiter.js";
 import { EXTRACTION_SYSTEM_INSTRUCTION, buildExtractionUserPrompt, PROMPT_VERSION } from "./prompt.js";
 import { createFsTempStore, type TempRecordingHandle, type TempRecordingStore } from "./temp-store.js";
@@ -24,6 +25,8 @@ export type ExtractionRequest = {
   neutralLabel: string;
   recordings: readonly ExtractionRecordingInput[];
   modelId?: string;
+  /** Optional approved Gemini model id selected for this request. */
+  model?: string;
 };
 
 export type ExtractionDeps = {
@@ -66,6 +69,8 @@ export type ExtractionOk = {
   repaired: boolean;
   attempts: number;
   usage: ExtractionUsageEntry[];
+  /** The Gemini model that actually produced this result. */
+  geminiModel: string;
 };
 
 export type ExtractionError = {
@@ -76,6 +81,8 @@ export type ExtractionError = {
   diagnostics: Array<{ path: string; message: string; code?: string }>;
   attempts: number;
   usage: ExtractionUsageEntry[];
+  /** The Gemini model selected for this request, when a valid model was resolved. */
+  geminiModel?: string;
 };
 
 export type ExtractionResult = ExtractionOk | ExtractionError;
@@ -284,6 +291,19 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   const tempStore = deps.tempStore ?? createFsTempStore();
   const usage = deps.usage ?? createUsageRecorder(deps.usageSink);
   const modelId = request.modelId ?? defaultModelId(request.neutralLabel);
+  const modelSelection = resolveExtractionModel(request.model, EXTRACTION_LIMITS.model);
+  if (!modelSelection.ok) {
+    return {
+      status: "invalid-input",
+      requestId,
+      code: modelSelection.code,
+      message: modelSelection.message,
+      diagnostics: [],
+      attempts: 0,
+      usage: usage.entries(),
+    };
+  }
+  const geminiModel = modelSelection.model;
   const generateTimeoutMs = deps.generateTimeoutMs ?? EXTRACTION_LIMITS.generateTimeoutMs;
   const processingTimeoutMs = deps.processingTimeoutMs ?? EXTRACTION_LIMITS.processingTimeoutMs;
   const pollIntervalMs = deps.pollIntervalMs ?? EXTRACTION_LIMITS.pollIntervalMs;
@@ -393,7 +413,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       try {
         const response = await withTimeout(
           deps.transport.generate({
-            model: EXTRACTION_LIMITS.model,
+            model: geminiModel,
             systemInstruction: EXTRACTION_SYSTEM_INSTRUCTION,
             userPrompt,
             files,
@@ -406,7 +426,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
         usage.record({
           requestId,
           purpose,
-          model: EXTRACTION_LIMITS.model,
+          model: geminiModel,
           startedAt: startedAt.toISOString(),
           latencyMs,
           attempt: retryIndex,
@@ -420,7 +440,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
               requestId,
               purpose,
               attempt: retryIndex,
-              model: EXTRACTION_LIMITS.model,
+              model: geminiModel,
               receivedAt: startedAt.toISOString(),
               latencyMs,
               ...(response.finishReason === undefined ? {} : { finishReason: response.finishReason }),
@@ -441,7 +461,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
         usage.record({
           requestId,
           purpose,
-          model: EXTRACTION_LIMITS.model,
+          model: geminiModel,
           startedAt: startedAt.toISOString(),
           latencyMs: Date.now() - startedMs,
           attempt: retryIndex,
@@ -466,6 +486,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     requestId,
     attempts,
     usage: usage.entries(),
+    geminiModel,
   });
 
   const run = async (): Promise<ExtractionResult> => {
@@ -573,7 +594,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       modelId,
       recordings: request.recordings.map((recording) => ({ recordingId: recording.recordingId, durationMs: recording.durationMs })),
       extractedAt: now(),
-      model: EXTRACTION_LIMITS.model,
+      model: geminiModel,
     };
 
     const first = await generateCall("extract", userPrompt);
@@ -620,6 +641,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       repaired,
       attempts,
       usage: usage.entries(),
+      geminiModel,
     };
   };
 
@@ -645,7 +667,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   } finally {
     await cleanup();
   }
-  recordOutcomeSafely(deps.diagnostics, requestId, result);
+  recordOutcomeSafely(deps.diagnostics, requestId, result, geminiModel);
   return result;
 }
 
@@ -687,11 +709,12 @@ function evaluateGenerationResponse(
   return wrapAndValidate(parsed.value, validateContext);
 }
 
-function recordOutcomeSafely(store: ExtractionDiagnosticsStore | undefined, requestId: string, result: ExtractionResult): void {
+function recordOutcomeSafely(store: ExtractionDiagnosticsStore | undefined, requestId: string, result: ExtractionResult, model: string): void {
   if (store === undefined) return;
   try {
     store.recordOutcome({
       requestId,
+      model,
       recordedAt: new Date().toISOString(),
       status: result.status,
       attempts: result.attempts,

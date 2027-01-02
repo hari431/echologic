@@ -1,0 +1,29 @@
+{
+  "options": [
+    {
+      "value": "gemini-3.8-flash",
+      "text": "Gemini 3.8 Flash (gemini-3.8-flash) — Experimentally validated"
+    },
+    {
+      "value": "gemini-3.6-flash",
+      "text": "Gemini 3.6 Flash (gemini-3.6-flash) — Compatible — not yet live-validated"
+    },
+    {
+      "value": "gemini-3.5-flash-lite",
+      "text": "Gemini 3.5 Flash Lite (gemini-3.5-flash-lite) — Compatible — not yet live-validated"
+    },
+    {
+      "value": "gemini-4-hydrogen",
+      "text": "Gemini 4 Hydrogen (gemini-4-hydrogen) — Compatible — not yet live-validated"
+    }
+  ],
+  "badges": [
+    "Experimentally validated"
+  ],
+  "before": "gemini-3.8-flash",
+  "stored": "gemini-3.6-flash",
+  "after": "gemini-3.6-flash",
+  "quotaNoteVisible": 0,
+  "discoveryNote": 1,
+  "errors": []
+}
