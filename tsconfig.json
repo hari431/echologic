@@ -22,5 +22,5 @@
     "noEmit": true
   },
   "include": ["src", "tests", "vitest.config.ts"],
-  "exclude": ["node_modules", "app", "tests/ui.regression.test.tsx", "tests/ui.qa05.test.tsx", "tests/persistence.qa06.test.tsx", "tests/qa06r.test.tsx"]
+  "exclude": ["node_modules", "app", "tests/ui.regression.test.tsx", "tests/ui.qa05.test.tsx", "tests/persistence.qa06.test.tsx", "tests/qa06r.test.tsx", "tests/security.qa07.test.tsx"]
 }

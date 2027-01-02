@@ -14,9 +14,13 @@ export async function GET(request: Request): Promise<NextResponse> {
   const models = listModelsForScope(ctx.scope);
   const registry = loadRegistryState(ctx.scope);
   const publicMode = ctx.config.mode === "public";
+  const publicModels = models.map((model) => ({
+    ...model,
+    path: model.origin === "builtin" ? `catalog/${model.id}` : `session/models/${model.id}.json`,
+  }));
   const payload = {
     mode: ctx.config.mode,
-    models,
+    models: publicMode ? publicModels : models,
     reports: loadReports(ctx.config.mode),
     currentEvidence: loadCurrentEvidence(),
     demoApps: listDemoApps(),

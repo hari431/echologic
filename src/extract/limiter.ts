@@ -93,20 +93,48 @@ export class Semaphore {
   }
 }
 
+const EVENT_RETENTION_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Keeps a per-client event map bounded: removes expired keys and, if the map is still at its key
+ * cap, evicts the least recently active keys so anonymous session churn cannot grow memory without
+ * bound.
+ */
+export function pruneEventLog(events: Map<string, number[]>, maxKeys: number, nowMs: number): void {
+  if (events.size < maxKeys) return;
+  const cutoff = nowMs - EVENT_RETENTION_MS;
+  for (const [key, times] of events) {
+    const fresh = times.filter((time) => time > cutoff);
+    if (fresh.length === 0) events.delete(key);
+    else events.set(key, fresh);
+  }
+  if (events.size < maxKeys) return;
+  const ordered = [...events.entries()].sort(
+    (a, b) => (a[1][a[1].length - 1] ?? 0) - (b[1][b[1].length - 1] ?? 0),
+  );
+  for (const entry of ordered) {
+    if (events.size < maxKeys) break;
+    events.delete(entry[0]);
+  }
+}
+
 /** Per-client sliding-window limiter (requests per minute and per day). */
 export class ClientRateLimiter {
   private readonly events = new Map<string, number[]>();
   private readonly perMinute: number;
   private readonly perDay: number;
+  private readonly maxKeys: number;
 
-  constructor(options: { perMinute: number; perDay: number }) {
+  constructor(options: { perMinute: number; perDay: number; maxKeys?: number }) {
     this.perMinute = options.perMinute;
     this.perDay = options.perDay;
+    this.maxKeys = options.maxKeys ?? 5000;
   }
 
   /** Returns true when the request is allowed and records it. */
   allow(clientId: string, nowMs: number): boolean {
-    const cutoff = nowMs - 24 * 60 * 60 * 1000;
+    if (!this.events.has(clientId)) pruneEventLog(this.events, this.maxKeys, nowMs);
+    const cutoff = nowMs - EVENT_RETENTION_MS;
     const recent = (this.events.get(clientId) ?? []).filter((time) => time > cutoff);
     const inMinute = recent.filter((time) => time > nowMs - 60_000).length;
     if (inMinute >= this.perMinute || recent.length >= this.perDay) {

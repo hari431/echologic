@@ -1,3 +1,4 @@
+import { pruneEventLog } from "../extract/limiter.js";
 import type { OperatingMode } from "./operating-mode.js";
 
 export type GuardedRoute = "extract" | "import" | "simulate" | "scenario" | "verify" | "mutations" | "library";
@@ -39,6 +40,8 @@ const POLICIES: Record<GuardedRoute, { local: RoutePolicy; public: RoutePolicy }
   },
 };
 
+const MAX_EVENT_KEYS = 5000;
+
 class RouteGuard {
   private readonly events = new Map<string, number[]>();
   private readonly active = new Map<GuardedRoute, number>();
@@ -51,6 +54,7 @@ class RouteGuard {
       return { ok: false, status: 403, code: "ROUTE_DISABLED", message: "This endpoint is disabled in the current operating mode.", retryAfterSeconds: 0 };
     }
     const scopedKey = `${route}:${key}`;
+    if (!this.events.has(scopedKey)) pruneEventLog(this.events, MAX_EVENT_KEYS, nowMs);
     const cutoff = nowMs - 24 * 60 * 60 * 1000;
     const recent = (this.events.get(scopedKey) ?? []).filter((time) => time > cutoff);
     const minuteWindow = recent.filter((time) => time > nowMs - 60_000);

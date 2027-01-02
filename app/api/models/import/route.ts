@@ -56,7 +56,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (result.status === "invalid-model") {
       return apiJson({ ok: false, ...summary }, 422, ctx);
     }
-    return apiJson({ ok: false, ...summary }, result.status === "store-corrupt" ? 500 : 409, ctx);
+    const publicSafeSummary =
+      ctx.config.mode === "public" && result.status === "store-corrupt"
+        ? { ...summary, message: "The model store is unavailable; nothing was saved." }
+        : summary;
+    return apiJson({ ok: false, ...publicSafeSummary }, result.status === "store-corrupt" ? 500 : 409, ctx);
   } catch {
     return apiError(500, "import-failed", "The model could not be imported.", ctx);
   } finally {
