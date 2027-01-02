@@ -1,0 +1,79 @@
+{
+  "phase": "discover",
+  "generatedAt": "2027-01-02T07:10:25.279Z",
+  "loadedFiles": [
+    ".env.local"
+  ],
+  "keyPresent": true,
+  "requestedModel": "gemini-3.6-flash",
+  "modelSelection": {
+    "ok": true,
+    "model": "gemini-3.6-flash",
+    "assessment": {
+      "id": "gemini-3.6-flash",
+      "label": "Gemini 3.6 Flash",
+      "family": "gemini-flash",
+      "status": "compatible",
+      "approved": true,
+      "videoInput": {
+        "verdict": "expected",
+        "summary": "Gemini Flash generation family; video input expected but not validated here."
+      },
+      "structuredJson": {
+        "verdict": "expected",
+        "summary": "Structured JSON schema expected but not validated here."
+      },
+      "summary": "Compatible candidate; requires a separately authorized live extraction before accuracy claims.",
+      "evidence": [
+        "Listed as a Gemini generation model in the pinned @google/genai 3.12.0 SDK model union.",
+        "No live extraction has been run against this model in this repository."
+      ]
+    }
+  },
+  "discovery": {
+    "status": "ok",
+    "fetchedAt": "2027-01-02T07:10:22.375Z",
+    "count": 34,
+    "requestedModelListed": true,
+    "ids": [
+      "antigravity-preview-05-2026",
+      "antigravity-preview-09-2026",
+      "antigravity-preview-latest",
+      "deep-research-max-preview-04-2026",
+      "deep-research-preview-04-2026",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-image",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-pro",
+      "gemini-3-pro-image",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-lite",
+      "gemini-3.1-flash-lite-image",
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.7-flash",
+      "gemini-3.8-flash",
+      "gemini-4-argon",
+      "gemini-4-carbon",
+      "gemini-4-helium",
+      "gemini-4-hydrogen",
+      "gemini-4-neon",
+      "gemini-embedding-001",
+      "gemini-embedding-2",
+      "gemini-helium",
+      "gemini-nano-banana-2.1",
+      "gemini-nano-banana-3",
+      "gemini-omni-1.2-flash",
+      "gemini-omni-flash-preview",
+      "gemma-4-26b-a4b-it",
+      "gemma-4-31b-it",
+      "lyria-3.5",
+      "lyria-4"
+    ]
+  },
+  "quota": {
+    "known": false,
+    "note": "No verified per-model Gemini quota configuration is available; quota limits are not displayed and historical peak usage is never shown as remaining quota."
+  }
+}

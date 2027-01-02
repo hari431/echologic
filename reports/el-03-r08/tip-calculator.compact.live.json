@@ -1,0 +1,71 @@
+{
+  "startedAt": "2027-01-02T07:11:54.137Z",
+  "finishedAt": "2027-01-02T07:13:01.399Z",
+  "config": {
+    "model": "gemini-3.8-flash",
+    "promptVersion": "el03-extract-v4",
+    "videoFps": 1,
+    "generateTimeoutMs": 300000,
+    "maxRetries": 0,
+    "maxRepairs": 0,
+    "budgetCap": 17
+  },
+  "request": {
+    "neutralLabel": "application-c-compact-r08",
+    "modelId": "extraction-application-c-compact-r08",
+    "requestedModel": "gemini-3.6-flash",
+    "recordingIds": [
+      "application-c-compact_recording_01",
+      "application-c-compact_recording_02",
+      "application-c-compact_recording_03"
+    ],
+    "recordingCount": 3
+  },
+  "result": {
+    "status": "ok",
+    "requestId": "4496562f-6de1-4f25-8483-fd02d4deadfd",
+    "attempts": 1,
+    "repaired": false,
+    "compiledDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35",
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "code": "EXTRACTION_ALIAS_MAPPED",
+        "message": "mapped simplified key \"initial\" to \"initialScreen\"",
+        "path": "initialScreen"
+      },
+      {
+        "severity": "warning",
+        "code": "EXTRACTION_ALIAS_MAPPED",
+        "message": "mapped simplified key \"vars\" to \"variables\"",
+        "path": "variables"
+      },
+      {
+        "severity": "warning",
+        "code": "EXTRACTION_ALIAS_MAPPED",
+        "message": "mapped simplified key \"hypotheses\" to \"branchHypotheses\"",
+        "path": "branchHypotheses"
+      }
+    ],
+    "usage": [
+      {
+        "requestId": "4496562f-6de1-4f25-8483-fd02d4deadfd",
+        "purpose": "extract",
+        "model": "gemini-3.6-flash",
+        "startedAt": "2027-01-02T07:12:14.036Z",
+        "latencyMs": 41108,
+        "attempt": 0,
+        "ok": true,
+        "finishReason": "STOP",
+        "inputTokens": 6676,
+        "outputTokens": 3658,
+        "totalTokens": 16433
+      }
+    ],
+    "budget": {
+      "limit": 17,
+      "used": 17,
+      "remaining": 0
+    }
+  }
+}

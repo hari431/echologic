@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "application-c-compact-r08",
+    "modelId": "extraction-application-c-compact-r08",
+    "recordings": [
+      {
+        "recordingId": "application-c-compact_recording_01",
+        "durationMs": 20960
+      },
+      {
+        "recordingId": "application-c-compact_recording_02",
+        "durationMs": 22960
+      },
+      {
+        "recordingId": "application-c-compact_recording_03",
+        "durationMs": 20440
+      }
+    ]
+  },
+  "initialScreen": "tip_calculator_screen",
+  "screens": [
+    {
+      "id": "tip_calculator_screen",
+      "title": "Tip calculator",
+      "kind": "form",
+      "elements": [
+        {
+          "id": "bill_amount_input",
+          "label": "Bill amount",
+          "kind": "number",
+          "variable": "bill_amount"
+        },
+        {
+          "id": "tip_pct_input",
+          "label": "Tip percentage",
+          "kind": "number",
+          "variable": "tip_pct"
+        },
+        {
+          "id": "btn_preset_10",
+          "label": "10%",
+          "kind": "button"
+        },
+        {
+          "id": "btn_preset_15",
+          "label": "15%",
+          "kind": "button"
+        },
+        {
+          "id": "btn_preset_18",
+          "label": "18%",
+          "kind": "button"
+        },
+        {
+          "id": "btn_preset_20",
+          "label": "20%",
+          "kind": "button"
+        },
+        {
+          "id": "btn_preset_25",
+          "label": "25%",
+          "kind": "button"
+        },
+        {
+          "id": "btn_split_toggle",
+          "label": "Split the bill",
+          "kind": "button"
+        },
+        {
+          "id": "btn_people_minus",
+          "label": "- ",
+          "kind": "button"
+        },
+        {
+          "id": "num_people_input",
+          "label": "Number of people",
+          "kind": "number",
+          "variable": "num_people"
+        },
+        {
+          "id": "btn_people_plus",
+          "label": "+",
+          "kind": "button"
+        },
+        {
+          "id": "display_tip_amount",
+          "label": "Tip amount",
+          "kind": "readonly",
+          "variable": "tip_cents"
+        },
+        {
+          "id": "display_total",
+          "label": "Total",
+          "kind": "readonly",
+          "variable": "total_cents"
+        },
+        {
+          "id": "display_per_person",
+          "label": "Per person",
+          "kind": "readonly",
+          "variable": "per_person_cents"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "act_input_bill",
+      "screenId": "tip_calculator_screen",
+      "label": "Bill amount",
+      "kind": "input",
+      "variable": "bill_amount",
+      "inputType": "number"
+    },
+    {
+      "id": "act_input_tip_pct",
+      "screenId": "tip_calculator_screen",
+      "label": "Tip percentage",
+      "kind": "input",
+      "variable": "tip_pct",
+      "inputType": "number"
+    },
+    {
+      "id": "act_click_preset_10",
+      "screenId": "tip_calculator_screen",
+      "label": "10%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_15",
+      "screenId": "tip_calculator_screen",
+      "label": "15%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_18",
+      "screenId": "tip_calculator_screen",
+      "label": "18%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_20",
+      "screenId": "tip_calculator_screen",
+      "label": "20%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_25",
+      "screenId": "tip_calculator_screen",
+      "label": "25%",
+      "kind": "click"
+    },
+    {
+      "id": "act_toggle_split",
+      "screenId": "tip_calculator_screen",
+      "label": "Split the bill",
+      "kind": "click"
+    },
+    {
+      "id": "act_input_people",
+      "screenId": "tip_calculator_screen",
+      "label": "Number of people",
+      "kind": "input",
+      "variable": "num_people",
+      "inputType": "number"
+    },
+    {
+      "id": "act_click_people_minus",
+      "screenId": "tip_calculator_screen",
+      "label": "- ",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_people_plus",
+      "screenId": "tip_calculator_screen",
+      "label": "+\n",
+      "kind": "click"
+    }
+  ],
+  "variables": [
+    {
+      "name": "bill_amount",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0
+      }
+    },
+    {
+      "name": "tip_pct",
+      "type": "number",
+      "initial": 15,
+      "domain": {
+        "min": 0
+      }
+    },
+    {
+      "name": "is_split",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "name": "num_people",
+      "type": "number",
+      "initial": 2,
+      "domain": {
+        "min": 1
+      }
+    }
+  ],
+  "derived": [
+    {
+      "name": "tip_cents",
+      "expr": "roundHalfUp(cents(bill_amount) * tip_pct, 100)"
+    },
+    {
+      "name": "total_cents",
+      "expr": "cents(bill_amount) + roundHalfUp(cents(bill_amount) * tip_pct, 100)"
+    },
+    {
+      "name": "per_person_cents",
+      "expr": "is_split && num_people > 0 ? roundHalfUp(cents(bill_amount) + roundHalfUp(cents(bill_amount) * tip_pct, 100), num_people) : 0"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "trans_input_bill",
+      "from": "tip_calculator_screen",
+      "actionId": "act_input_bill",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_01",
+        "tStartMs": 2000,
+        "tEndMs": 3500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_preset_10",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_preset_10",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "tip_pct",
+          "expr": "10"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_01",
+        "tStartMs": 5500,
+        "tEndMs": 6500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_preset_15",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_preset_15",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "tip_pct",
+          "expr": "15"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_01",
+        "tStartMs": 7500,
+        "tEndMs": 8500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_preset_18",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_preset_18",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "tip_pct",
+          "expr": "18"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_01",
+        "tStartMs": 10000,
+        "tEndMs": 11500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_preset_20",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_preset_20",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "tip_pct",
+          "expr": "20"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_01",
+        "tStartMs": 12500,
+        "tEndMs": 13500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_preset_25",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_preset_25",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "tip_pct",
+          "expr": "25"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_01",
+        "tStartMs": 15500,
+        "tEndMs": 16500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_input_tip_pct",
+      "from": "tip_calculator_screen",
+      "actionId": "act_input_tip_pct",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_02",
+        "tStartMs": 5500,
+        "tEndMs": 6500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_toggle_split",
+      "from": "tip_calculator_screen",
+      "actionId": "act_toggle_split",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "is_split",
+          "expr": "!is_split"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_02",
+        "tStartMs": 8500,
+        "tEndMs": 9500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_people_plus",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_people_plus",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "num_people",
+          "expr": "num_people + 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_02",
+        "tStartMs": 11000,
+        "tEndMs": 12500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_input_people",
+      "from": "tip_calculator_screen",
+      "actionId": "act_input_people",
+      "guards": [],
+      "to": "tip_calculator_screen",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_02",
+        "tStartMs": 13500,
+        "tEndMs": 14500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_people_minus",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_people_minus",
+      "guards": [
+        "num_people > 1"
+      ],
+      "to": "tip_calculator_screen",
+      "effects": [
+        {
+          "target": "num_people",
+          "expr": "num_people - 1"
+        }
+      ],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "application-c-compact_recording_02",
+        "tStartMs": 16000,
+        "tEndMs": 17000
+      },
+      "status": "observed"
+    },
+    {
+      "id": "trans_people_minus_guarded",
+      "from": "tip_calculator_screen",
+      "actionId": "act_click_people_minus",
+      "guards": [
+        "num_people <= 1"
+      ],
+      "to": "tip_calculator_screen",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": null,
+      "status": "inferred"
+    }
+  ],
+  "unsupported": [],
+  "branchHypotheses": [
+    {
+      "id": "hyp_min_people",
+      "description": "Clicking decrement when people count is 1 does not decrement further.",
+      "expr": "num_people <= 1",
+      "status": "predicted",
+      "transitionId": "trans_people_minus_guarded"
+    }
+  ],
+  "meta": {
+    "extractedAt": "2027-01-02T07:12:14.031Z",
+    "geminiModel": "gemini-3.6-flash",
+    "promptVersion": "el03-extract-v4"
+  }
+}

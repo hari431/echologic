@@ -30,7 +30,10 @@ const phase = flag("phase", "preflight");
 const reportDir = resolve(ROOT, flag("report-dir", "reports/el-03-r06"));
 const label = flag("label", "application-c-revised-r06");
 const modelId = flag("model-id", "extraction-application-c-revised-r06");
-const manifestPath = "fixtures/thirdparty/recordings.revised.manifest.json";
+const modelOverride = flag("model", null);
+const manifestPath = flag("manifest", "fixtures/thirdparty/recordings.revised.manifest.json");
+const summaryName = flag("summary-name", "tip-calculator.revised.live.json");
+const modelOutPath = flag("model-out", null);
 const budgetStatePath = "data/generation-budget.json";
 const usageLogPath = "data/extraction-usage.jsonl";
 const diagnosticsDir = "data/extraction-diagnostics";
@@ -93,8 +96,11 @@ async function preflight() {
   const loadedFiles = loadLocalEnv({ root: ROOT });
   const { EXTRACTION_LIMITS } = await dist("extract/limits.js");
   const { countLedgerGenerations } = await dist("extract/durable-budget.js");
+  const { quotaInfoFromConfig, resolveExtractionModel } = await dist("extract/model-catalog.js");
 
   const loaded = loadRecordings();
+  const requestedModel = modelOverride ?? EXTRACTION_LIMITS.model;
+  const modelSelection = resolveExtractionModel(requestedModel);
   const key = process.env["GEMINI_API_KEY"];
   const budget = budgetSnapshot(countLedgerGenerations);
   const cap = Number.parseInt(process.env["GEMINI_MAX_GENERATION_REQUESTS"] ?? "", 10);
@@ -105,6 +111,8 @@ async function preflight() {
     keyPresent: typeof key === "string" && key.trim() !== "",
     config: {
       ...configOf(EXTRACTION_LIMITS),
+      requestedModel,
+      modelSelection,
       generationCapEnv: Number.isInteger(cap) ? cap : null,
       maxRetriesEnv: process.env["GEMINI_MAX_RETRIES"] ?? null,
       maxRepairsEnv: process.env["GEMINI_MAX_REPAIRS"] ?? null,
@@ -124,6 +132,7 @@ async function preflight() {
       bytesMatch,
     })),
     recordingsAllMatch: loaded.every((item) => item.sha256Match && item.bytesMatch),
+    quota: quotaInfoFromConfig(),
     budget: {
       ...budget,
       cap: Number.isInteger(cap) ? cap : EXTRACTION_LIMITS.defaultGenerationBudget,
@@ -170,9 +179,11 @@ async function offline() {
 
   const transport = createGeminiTransport("offline-fake-key", { importSdk: fakeSdk });
   const service = new ExtractionService({ apiKey: "offline-fake-key", transport, budgetLimit: 1, maxRetries: 0, maxRepairs: 0 });
+  const requestedModel = modelOverride ?? EXTRACTION_LIMITS.model;
   const result = await service.run({
     neutralLabel: label,
     modelId,
+    ...(modelOverride === null ? {} : { model: modelOverride }),
     consent: true,
     clientId: "offline-proof",
     recordings: loaded.map(({ entry, bytes }) => ({
@@ -203,7 +214,7 @@ async function offline() {
     ok: false,
     loadedFiles,
     keyPresent: true,
-    model: EXTRACTION_LIMITS.model,
+    model: requestedModel,
     promptVersion: EXTRACTION_LIMITS.promptVersion,
     videoFps: EXTRACTION_LIMITS.videoFps,
     maxRetriesEnv: process.env["GEMINI_MAX_RETRIES"] ?? null,
@@ -221,9 +232,13 @@ async function offline() {
     })),
     uploadOrder: captured.uploads.map((upload) => upload.displayName),
     uploadOrderMatches: captured.uploads.length === loaded.length && captured.uploads.every((upload, index) => upload.displayName === expectedIds[index]),
-    opaqueUploadLabels: captured.uploads.every((upload) => upload.displayName === null || /^application-c-rev_recording_\d{2}$/.test(upload.displayName)),
+    opaqueUploadLabels: captured.uploads.every((upload) => upload.displayName === null || expectedIds.includes(upload.displayName)),
+    uploadLabelsEqualRecordingIds: captured.uploads.every((upload, index) => upload.displayName === expectedIds[index]),
     promptContainsAllRecordingIdsInOrder: promptInOrder,
     promptContainsNoAppNames: !forbiddenAppTerms.test(promptText),
+    userPromptContainsNoOracleContent: !/(fixtures\/|expected\.json|scenarios\.json|\boracle\b|thirdparty|\$103\.50|\$74\.18|\$13\.50)/i.test(userPrompt),
+    userPromptContainsNoApplicationName: !forbiddenAppTerms.test(userPrompt),
+    payloadTextPartCount: textParts.length,
     promptLength: userPrompt.length,
     extractionResultStatus: result.status,
     extractionResultCode: result.code ?? null,
@@ -245,17 +260,23 @@ async function offline() {
     },
     sdkPayloadFileOrderMatches: fileOrderMatches,
     sdkPayloadAllFpsRequested: fileParts.every((part) => part.videoMetadata?.fps === EXTRACTION_LIMITS.videoFps),
-    sdkPayloadHasSixFileParts: fileParts.length === loaded.length,
+    sdkPayloadHasExpectedFileParts: fileParts.length === loaded.length,
+    sdkPayloadModelMatches: (params.model ?? null) === requestedModel,
   };
   report.ok =
     report.recordings.every((recording) => recording.sha256Match) &&
     report.uploadOrderMatches &&
     report.promptContainsAllRecordingIdsInOrder &&
     report.promptContainsNoAppNames &&
+    report.userPromptContainsNoOracleContent &&
+    report.userPromptContainsNoApplicationName &&
+    report.payloadTextPartCount === 1 &&
     report.promptVersion === "el03-extract-v4" &&
     report.sdkPayloadFileOrderMatches &&
     report.sdkPayloadAllFpsRequested &&
-    report.sdkPayloadHasSixFileParts &&
+    report.sdkPayloadHasExpectedFileParts &&
+    report.sdkPayloadModelMatches &&
+    report.opaqueUploadLabels &&
     report.extractionResultStatus !== "ok";
   writeReport("offline-sdk-proof.json", report);
   console.log(JSON.stringify({ ok: report.ok, videoFps: report.videoFps, promptVersion: report.promptVersion, fileParts: report.sdkPayload.fileParts.length, allFps: report.sdkPayloadAllFpsRequested, order: report.sdkPayloadFileOrderMatches, promptInOrder: report.promptContainsAllRecordingIdsInOrder, promptNeutral: report.promptContainsNoAppNames }, null, 2));
@@ -278,6 +299,7 @@ async function live() {
   const result = await service.run({
     neutralLabel: label,
     modelId,
+    ...(modelOverride === null ? {} : { model: modelOverride }),
     consent: true,
     clientId: "cli",
     recordings: loaded.map(({ entry, bytes }) => ({
@@ -302,6 +324,7 @@ async function live() {
     request: {
       neutralLabel: label,
       modelId,
+      requestedModel: modelOverride ?? EXTRACTION_LIMITS.model,
       recordingIds: loaded.map(({ entry }) => entry.recordingId),
       recordingCount: loaded.length,
     },
@@ -321,7 +344,7 @@ async function live() {
     after,
   };
   writeReport("live-run-summary.json", summary);
-  writeReport("tip-calculator.revised.live.json", {
+  writeReport(summaryName, {
     startedAt,
     finishedAt,
     config: summary.config,
@@ -347,7 +370,7 @@ async function live() {
   let registration = null;
   let modelPath = null;
   if (result.status === "ok" && result.model !== undefined) {
-    modelPath = "reports/el-03-r06/tip-calculator.revised.model.json";
+    modelPath = modelOutPath ?? "reports/el-03-r06/tip-calculator.revised.model.json";
     writeFileSync(resolve(ROOT, modelPath), `${JSON.stringify(result.model, null, 2)}\n`, "utf8");
     registration = registerExtractedModel({ status: result.status, requestId: result.requestId, model: result.model }, label);
   }
@@ -362,6 +385,31 @@ function readdirSafe(dir) {
   } catch {
     return [];
   }
+}
+
+async function discover() {
+  const { loadLocalEnv } = await dist("extract/env.js");
+  const loadedFiles = loadLocalEnv({ root: ROOT });
+  const { discoverGeminiModels } = await dist("extract/model-discovery.js");
+  const { resolveExtractionModel, quotaInfoFromConfig } = await dist("extract/model-catalog.js");
+  const key = process.env["GEMINI_API_KEY"];
+  const discovery = await discoverGeminiModels(key ?? "");
+  const requestedModel = modelOverride ?? "gemini-3.6-flash";
+  const report = {
+    phase: "discover",
+    generatedAt: new Date().toISOString(),
+    loadedFiles,
+    keyPresent: typeof key === "string" && key.trim() !== "",
+    requestedModel,
+    modelSelection: resolveExtractionModel(requestedModel),
+    discovery: discovery.ok
+      ? { status: "ok", fetchedAt: discovery.fetchedAt, count: discovery.models.length, requestedModelListed: discovery.models.some((model) => model.id === requestedModel), ids: discovery.models.map((model) => model.id) }
+      : { status: "unavailable", fetchedAt: discovery.fetchedAt, code: discovery.code, message: discovery.message },
+    quota: quotaInfoFromConfig(),
+  };
+  writeReport("model-catalog.json", report);
+  console.log(JSON.stringify({ status: report.discovery.status, count: report.discovery.count ?? null, listed: report.discovery.requestedModelListed ?? null, selectable: report.modelSelection.ok, quotaKnown: report.quota.known }, null, 2));
+  return report;
 }
 
 async function readiness() {
@@ -503,9 +551,9 @@ function analyzeR05() {
   };
 }
 
-const handlers = { preflight, offline, live, readiness, "analyze-r05": analyzeR05 };
+const handlers = { preflight, offline, live, discover, readiness, "analyze-r05": analyzeR05 };
 if (!(phase in handlers)) {
-  console.error(`unknown phase ${phase}; expected preflight|offline|live|readiness|analyze-r05`);
+  console.error(`unknown phase ${phase}; expected preflight|offline|live|discover|readiness|analyze-r05`);
   process.exit(2);
 }
 const result = await handlers[phase]();

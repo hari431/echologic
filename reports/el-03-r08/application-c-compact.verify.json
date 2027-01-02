@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "app": "tip-calculator",
+  "modelId": "extraction-application-c-compact-r08",
+  "compiledDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35",
+  "sourceModelDigest": "45f14e602df572c8551bdbaff4aced1845a3f1d998e5fa8257b8ce42578299d4",
+  "promptVersion": "el03-extract-v4",
+  "tiers": {
+    "recording": {
+      "scenarios": 3,
+      "steps": 11,
+      "comparedSteps": 6,
+      "screenMatched": 6,
+      "messageCompared": 6,
+      "messageMatched": 6,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 6,
+      "stepPerfectScenarios": 1,
+      "nonAnswers": {}
+    },
+    "heldout": {
+      "scenarios": 4,
+      "steps": 16,
+      "comparedSteps": 9,
+      "screenMatched": 9,
+      "messageCompared": 9,
+      "messageMatched": 9,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 9,
+      "stepPerfectScenarios": 2,
+      "nonAnswers": {}
+    },
+    "unseen": {
+      "scenarios": 0,
+      "steps": 0,
+      "comparedSteps": 0,
+      "screenMatched": 0,
+      "messageCompared": 0,
+      "messageMatched": 0,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 0,
+      "stepPerfectScenarios": 0,
+      "nonAnswers": {}
+    },
+    "boundary": {
+      "scenarios": 3,
+      "steps": 7,
+      "comparedSteps": 5,
+      "screenMatched": 5,
+      "messageCompared": 5,
+      "messageMatched": 5,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 5,
+      "stepPerfectScenarios": 2,
+      "nonAnswers": {}
+    }
+  },
+  "overall": {
+    "scenarios": 10,
+    "steps": 34,
+    "comparedSteps": 20,
+    "screenMatched": 20,
+    "messageCompared": 20,
+    "messageMatched": 20,
+    "valuesChecked": 0,
+    "valuesMatched": 0,
+    "stepPerfect": 20,
+    "stepPerfectScenarios": 5,
+    "nonAnswers": {}
+  },
+  "ledger": {
+    "confirmed": [
+      "trans_input_bill",
+      "trans_preset_10",
+      "trans_preset_15",
+      "trans_preset_18",
+      "trans_preset_25",
+      "trans_input_tip_pct"
+    ],
+    "refuted": [],
+    "unexplored": [
+      "trans_preset_20",
+      "trans_toggle_split",
+      "trans_people_plus",
+      "trans_input_people",
+      "trans_people_minus",
+      "trans_people_minus_guarded"
+    ],
+    "unsupported": []
+  },
+  "predictedBranches": [
+    {
+      "hypothesisId": "hyp_min_people",
+      "transitionId": "trans_people_minus_guarded",
+      "status": "unexplored"
+    }
+  ],
+  "alignment": {
+    "resolved": 20,
+    "ambiguous": [
+      {
+        "scenarioId": "tp-rec-02",
+        "stepIndex": 2,
+        "key": "clickSplit",
+        "candidates": [
+          "act_toggle_split",
+          "act_click_people_minus",
+          "act_click_people_plus"
+        ]
+      },
+      {
+        "scenarioId": "tp-rec-03",
+        "stepIndex": 2,
+        "key": "clickSplit",
+        "candidates": [
+          "act_toggle_split",
+          "act_click_people_minus",
+          "act_click_people_plus"
+        ]
+      },
+      {
+        "scenarioId": "tp-held-02",
+        "stepIndex": 2,
+        "key": "clickSplit",
+        "candidates": [
+          "act_toggle_split",
+          "act_click_people_minus",
+          "act_click_people_plus"
+        ]
+      },
+      {
+        "scenarioId": "tp-held-03",
+        "stepIndex": 2,
+        "key": "clickSplit",
+        "candidates": [
+          "act_toggle_split",
+          "act_click_people_minus",
+          "act_click_people_plus"
+        ]
+      },
+      {
+        "scenarioId": "tp-bound-03",
+        "stepIndex": 1,
+        "key": "clickSplit",
+        "candidates": [
+          "act_toggle_split",
+          "act_click_people_minus",
+          "act_click_people_plus"
+        ]
+      }
+    ],
+    "missing": [],
+    "screenMappingMissing": [],
+    "valueMappingMissing": 80,
+    "valueMappingAmbiguous": 0
+  },
+  "refutations": [],
+  "modelActions": [
+    {
+      "id": "act_input_bill",
+      "label": "Bill amount",
+      "kind": "input"
+    },
+    {
+      "id": "act_input_tip_pct",
+      "label": "Tip percentage",
+      "kind": "input"
+    },
+    {
+      "id": "act_click_preset_10",
+      "label": "10%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_15",
+      "label": "15%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_18",
+      "label": "18%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_20",
+      "label": "20%",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_preset_25",
+      "label": "25%",
+      "kind": "click"
+    },
+    {
+      "id": "act_toggle_split",
+      "label": "Split the bill",
+      "kind": "click"
+    },
+    {
+      "id": "act_input_people",
+      "label": "Number of people",
+      "kind": "input"
+    },
+    {
+      "id": "act_click_people_minus",
+      "label": "- ",
+      "kind": "click"
+    },
+    {
+      "id": "act_click_people_plus",
+      "label": "+\n",
+      "kind": "click"
+    }
+  ],
+  "reportDigest": "d6d11faa0dff234f526eca68ecacb2d1233267e8ef719ff835403fc39a499258"
+}

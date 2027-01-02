@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/thirdparty/mutate-tip.mjs",
+  "methodology": "Each mutant is a one-line change applied to a temporary copy of the live third-party tip calculator. A mutant counts as detected only when the extracted Gemini model agrees with the original app on the probe and disagrees with the mutated live app. Inconclusives remain in the denominator.",
+  "model": {
+    "path": "reports/el-03-r08/tip-calculator.compact.model.json",
+    "modelId": "extraction-application-c-compact-r08",
+    "geminiModel": "gemini-3.6-flash",
+    "extracted": true,
+    "compiledDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35"
+  },
+  "originalLiveBaseline": {
+    "tp-rec-01:1": {
+      "failedSteps": 0,
+      "matches": true
+    },
+    "tp-rec-01:2": {
+      "failedSteps": 0,
+      "matches": true
+    },
+    "tp-rec-02:3": {
+      "failedSteps": 0,
+      "matches": true
+    },
+    "tp-rec-02:4": {
+      "failedSteps": 0,
+      "matches": true
+    }
+  },
+  "totals": {
+    "mutations": 6,
+    "detected": 5,
+    "missed": 0,
+    "inconclusive": 1
+  },
+  "detectionRate": 0.8333,
+  "results": [
+    {
+      "id": "TP-01",
+      "app": "tip-calculator",
+      "category": "arithmetic",
+      "title": "Tip rate divisor 100 becomes 50",
+      "file": "index.html",
+      "probes": [
+        "tp-rec-01:1"
+      ],
+      "originalDigest": "0de1dff257929ab72990e51900f48662a784eaf55ab77b28b9912d1ed00cbf50",
+      "mutationDigest": "af855278a258963e74d749f2fe168ed92cbd433c42672d184e10e108f05dc1c9",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": true,
+        "probes": [
+          {
+            "agrees": true,
+            "aligned": true,
+            "stepPerfect": true,
+            "comparedSteps": 1,
+            "totalSteps": 1,
+            "refutations": 0
+          }
+        ]
+      },
+      "liveMutantFailures": 1,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "tp-rec-01",
+          "stepIndex": 0,
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": true,
+      "status": "detected"
+    },
+    {
+      "id": "TP-02",
+      "app": "tip-calculator",
+      "category": "arithmetic",
+      "title": "Total omits the tip",
+      "file": "index.html",
+      "probes": [
+        "tp-rec-01:1"
+      ],
+      "originalDigest": "0de1dff257929ab72990e51900f48662a784eaf55ab77b28b9912d1ed00cbf50",
+      "mutationDigest": "d1f7f33402a443935ef4573c61e87bd99e7173587f7ecba12864252711ef6d95",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": true,
+        "probes": [
+          {
+            "agrees": true,
+            "aligned": true,
+            "stepPerfect": true,
+            "comparedSteps": 1,
+            "totalSteps": 1,
+            "refutations": 0
+          }
+        ]
+      },
+      "liveMutantFailures": 1,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "tp-rec-01",
+          "stepIndex": 0,
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": true,
+      "status": "detected"
+    },
+    {
+      "id": "TP-03",
+      "app": "tip-calculator",
+      "category": "default",
+      "title": "Default tip percent 15 becomes 20",
+      "file": "index.html",
+      "probes": [
+        "tp-rec-01:1"
+      ],
+      "originalDigest": "0de1dff257929ab72990e51900f48662a784eaf55ab77b28b9912d1ed00cbf50",
+      "mutationDigest": "38ac5f72ad0d27a88703a0a77b4995ffacc4aa92dc803be667350a13ea82a17d",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": true,
+        "probes": [
+          {
+            "agrees": true,
+            "aligned": true,
+            "stepPerfect": true,
+            "comparedSteps": 1,
+            "totalSteps": 1,
+            "refutations": 0
+          }
+        ]
+      },
+      "liveMutantFailures": 1,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "tp-rec-01",
+          "stepIndex": 0,
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": true,
+      "status": "detected"
+    },
+    {
+      "id": "TP-04",
+      "app": "tip-calculator",
+      "category": "preset",
+      "title": "15% preset applies 16%",
+      "file": "index.html",
+      "probes": [
+        "tp-rec-01:2"
+      ],
+      "originalDigest": "0de1dff257929ab72990e51900f48662a784eaf55ab77b28b9912d1ed00cbf50",
+      "mutationDigest": "764d580e228b8a1de703beaf51c1f37ea39965508c07151abe884aa2fe54acf5",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": true,
+        "probes": [
+          {
+            "agrees": true,
+            "aligned": true,
+            "stepPerfect": true,
+            "comparedSteps": 2,
+            "totalSteps": 2,
+            "refutations": 0
+          }
+        ]
+      },
+      "liveMutantFailures": 1,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "tp-rec-01",
+          "stepIndex": 1,
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": true,
+      "status": "detected"
+    },
+    {
+      "id": "TP-05",
+      "app": "tip-calculator",
+      "category": "split",
+      "title": "Per-person amount ignores the divisor",
+      "file": "index.html",
+      "probes": [
+        "tp-rec-02:3"
+      ],
+      "originalDigest": "0de1dff257929ab72990e51900f48662a784eaf55ab77b28b9912d1ed00cbf50",
+      "mutationDigest": "f1ce5b0ea6356c573d3a33bbd719a138072ce0792da0aa728ff08d2072d69c2c",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": true,
+        "probes": [
+          {
+            "agrees": true,
+            "aligned": true,
+            "stepPerfect": true,
+            "comparedSteps": 3,
+            "totalSteps": 3,
+            "refutations": 0
+          }
+        ]
+      },
+      "liveMutantFailures": 1,
+      "liveFailureSamples": [
+        {
+          "scenarioId": "tp-rec-02",
+          "stepIndex": 2,
+          "message": "Expected values to be strictly deep-equal:"
+        }
+      ],
+      "mutantObservableOnProbes": true,
+      "detected": true,
+      "status": "detected"
+    },
+    {
+      "id": "TP-06",
+      "app": "tip-calculator",
+      "category": "bounds",
+      "title": "Maximum people limit 50 becomes 25",
+      "file": "index.html",
+      "probes": [
+        "tp-rec-02:4"
+      ],
+      "originalDigest": "0de1dff257929ab72990e51900f48662a784eaf55ab77b28b9912d1ed00cbf50",
+      "mutationDigest": "29f98cf167de2a1ded178dd720e1986375475a5c77c5b8c825da26add9b89b4b",
+      "singleOccurrenceCheck": true,
+      "modelAgreement": {
+        "agrees": false,
+        "probes": [
+          {
+            "agrees": false,
+            "aligned": false,
+            "stepPerfect": false,
+            "comparedSteps": 0,
+            "totalSteps": 4,
+            "refutations": 0,
+            "reason": "model has no action for every probe step"
+          }
+        ]
+      },
+      "liveMutantFailures": 0,
+      "liveFailureSamples": [],
+      "mutantObservableOnProbes": false,
+      "detected": false,
+      "status": "inconclusive"
+    }
+  ],
+  "reportDigest": "0eab32297869ae641c74ab58f087589f9d3d3a1ac8c52a407daea778bf0f0239"
+}

@@ -1,0 +1,93 @@
+{
+  "phase": "offline",
+  "generatedAt": "2027-01-02T07:10:19.369Z",
+  "ok": true,
+  "loadedFiles": [
+    ".env.local"
+  ],
+  "keyPresent": true,
+  "model": "gemini-3.6-flash",
+  "promptVersion": "el03-extract-v4",
+  "videoFps": 1,
+  "maxRetriesEnv": "0",
+  "maxRepairsEnv": "0",
+  "budgetCapEnv": "17",
+  "recordingCount": 3,
+  "recordings": [
+    {
+      "recordingId": "application-c-compact_recording_01",
+      "neutralLabel": "application-c-compact-1",
+      "durationMs": 20960,
+      "bytes": 1099434,
+      "sha256": "b2beb913b460885f8713ecc04703a0b55d348f8471d618d447d8adb2c31a8cd3",
+      "manifestSha256": "b2beb913b460885f8713ecc04703a0b55d348f8471d618d447d8adb2c31a8cd3",
+      "sha256Match": true
+    },
+    {
+      "recordingId": "application-c-compact_recording_02",
+      "neutralLabel": "application-c-compact-2",
+      "durationMs": 22960,
+      "bytes": 1371033,
+      "sha256": "72dbfd4460e0b0d34c17bf8f26857b2265af65f14393a56e9693d1944a7fb167",
+      "manifestSha256": "72dbfd4460e0b0d34c17bf8f26857b2265af65f14393a56e9693d1944a7fb167",
+      "sha256Match": true
+    },
+    {
+      "recordingId": "application-c-compact_recording_03",
+      "neutralLabel": "application-c-compact-3",
+      "durationMs": 20440,
+      "bytes": 1227632,
+      "sha256": "371bc476088d315cd307e52d994d3bd0abadf9fa46341b34e4623f2f329319fa",
+      "manifestSha256": "371bc476088d315cd307e52d994d3bd0abadf9fa46341b34e4623f2f329319fa",
+      "sha256Match": true
+    }
+  ],
+  "uploadOrder": [
+    "application-c-compact_recording_01",
+    "application-c-compact_recording_02",
+    "application-c-compact_recording_03"
+  ],
+  "uploadOrderMatches": true,
+  "opaqueUploadLabels": true,
+  "uploadLabelsEqualRecordingIds": true,
+  "promptContainsAllRecordingIdsInOrder": true,
+  "promptContainsNoAppNames": true,
+  "userPromptContainsNoOracleContent": true,
+  "userPromptContainsNoApplicationName": true,
+  "payloadTextPartCount": 1,
+  "promptLength": 816,
+  "extractionResultStatus": "invalid-model",
+  "extractionResultCode": "MODEL_VALIDATION_FAILED",
+  "usageEntryCount": 1,
+  "sdkPayload": {
+    "role": "user",
+    "partCount": 4,
+    "fileParts": [
+      {
+        "fileUri": "https://generativelanguage.googleapis.com/v1beta/files/offline-fake-1",
+        "mimeType": "video/webm",
+        "fps": 1
+      },
+      {
+        "fileUri": "https://generativelanguage.googleapis.com/v1beta/files/offline-fake-2",
+        "mimeType": "video/webm",
+        "fps": 1
+      },
+      {
+        "fileUri": "https://generativelanguage.googleapis.com/v1beta/files/offline-fake-3",
+        "mimeType": "video/webm",
+        "fps": 1
+      }
+    ],
+    "hasTextPart": true,
+    "textPartLast": true,
+    "responseMimeType": "application/json",
+    "temperature": 0,
+    "hasSchema": true,
+    "model": "gemini-3.6-flash"
+  },
+  "sdkPayloadFileOrderMatches": true,
+  "sdkPayloadAllFpsRequested": true,
+  "sdkPayloadHasExpectedFileParts": true,
+  "sdkPayloadModelMatches": true
+}

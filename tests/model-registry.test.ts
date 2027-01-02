@@ -51,20 +51,27 @@ afterEach(() => {
 
 describe("EL-AUDIT-R02 manifest-backed model registry", () => {
   it("lists the four committed reference models from the catalog manifest with provenance intact", () => {
-    const models = listModels();
-    expect(models.map((model) => model.id)).toEqual([
-      "reference-shopping",
-      "reference-booking",
-      "live-shopping-recovered",
-      "tip-calculator-extracted",
-    ]);
-    expect(models.every((model) => model.origin === "builtin")).toBe(true);
-    expect(models.every((model) => model.compiles)).toBe(true);
-    const recovered = models.find((model) => model.id === "live-shopping-recovered");
-    expect(recovered?.compiledDigest).toBe("93fabcf0c7f12322fa386c4ee387d6edc106d89c508eec52472affcc96768ef7");
-    expect(recovered?.sourceKind).toBe("recovered-gemini");
-    const catalog = JSON.parse(readFileSync(resolve(REPO_ROOT, "fixtures/models/catalog.json"), "utf8")) as { models: Array<{ id: string }> };
-    expect(catalog.models.map((entry) => entry.id)).toEqual(models.map((model) => model.id));
+    const previous = process.env["ECHOLOGIC_MODEL_STORE"];
+    process.env["ECHOLOGIC_MODEL_STORE"] = tempDir();
+    try {
+      const models = listModels();
+      expect(models.map((model) => model.id)).toEqual([
+        "reference-shopping",
+        "reference-booking",
+        "live-shopping-recovered",
+        "tip-calculator-extracted",
+      ]);
+      expect(models.every((model) => model.origin === "builtin")).toBe(true);
+      expect(models.every((model) => model.compiles)).toBe(true);
+      const recovered = models.find((model) => model.id === "live-shopping-recovered");
+      expect(recovered?.compiledDigest).toBe("93fabcf0c7f12322fa386c4ee387d6edc106d89c508eec52472affcc96768ef7");
+      expect(recovered?.sourceKind).toBe("recovered-gemini");
+      const catalog = JSON.parse(readFileSync(resolve(REPO_ROOT, "fixtures/models/catalog.json"), "utf8")) as { models: Array<{ id: string }> };
+      expect(catalog.models.map((entry) => entry.id)).toEqual(models.map((model) => model.id));
+    } finally {
+      if (previous !== undefined) process.env["ECHOLOGIC_MODEL_STORE"] = previous;
+      else delete process.env["ECHOLOGIC_MODEL_STORE"];
+    }
   });
 
   it("registers a valid offline import with a stable id, digest and provenance, and survives a restart", () => {

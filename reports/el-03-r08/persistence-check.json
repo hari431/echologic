@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T07:35:00.000Z",
+  "checks": {
+    "freshProcessRegistryListsModel": true,
+    "freshProcessRegistryModelCompiles": true,
+    "freshProcessCompiledDigestMatches": true,
+    "freshNextServerApiLibraryListsModel": true,
+    "freshNextServerSimulationOk": true,
+    "behaviorExplorerOpensModel": true,
+    "behaviorExplorerRendersNullEvidenceInferredTransition": true,
+    "simulatorOpensModelAndRunsTrace": true
+  },
+  "evidence": {
+    "registryStore": "data/model-registry",
+    "storeDir": "data/model-registry",
+    "registeredModelId": "extraction-extraction-application-c-compact-r08-b5c7967823b0",
+    "sourceKind": "live-gemini",
+    "extracted": true,
+    "compiledDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35",
+    "registration": {
+      "requestId": "4496562f-6de1-4f25-8483-fd02d4deadfd",
+      "neutralLabel": "application-c-compact-r08",
+      "recordings": [
+        "application-c-compact_recording_01",
+        "application-c-compact_recording_02",
+        "application-c-compact_recording_03"
+      ]
+    },
+    "freshServer": {
+      "port": 3119,
+      "libraryModels": 5,
+      "simulateStatus": 200,
+      "simulateOk": true
+    },
+    "uiReport": "reports/el-03-r08/ui-open-check.json"
+  }
+}

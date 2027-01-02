@@ -477,7 +477,7 @@ export function ExplorerView({
                       <td>{transition.effects.length === 0 ? "—" : <code>{JSON.stringify(transition.effects)}</code>}</td>
                       <td>{transition.message === null ? "—" : `${transition.message.kind}: ${transition.message.text}`}</td>
                       <td>
-                        {transition.evidence === undefined ? (
+                        {transition.evidence === undefined || transition.evidence === null ? (
                           "—"
                         ) : (
                           <span className="note">

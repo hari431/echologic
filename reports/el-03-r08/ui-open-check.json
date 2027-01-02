@@ -1,0 +1,56 @@
+{
+  "baseUrl": "http://127.0.0.1:3119",
+  "modelId": "extraction-extraction-application-c-compact-r08-b5c7967823b0",
+  "checks": [
+    {
+      "ok": true,
+      "message": "Behavior Explorer lists the registered r08 model"
+    },
+    {
+      "ok": true,
+      "message": "Behavior Explorer renders the behavior graph"
+    },
+    {
+      "ok": true,
+      "message": "Behavior Explorer Actions tab shows r08 actions"
+    },
+    {
+      "ok": true,
+      "message": "Behavior Explorer Transitions tab shows r08 transitions"
+    },
+    {
+      "ok": true,
+      "message": "Behavior Explorer renders the inferred transition with null evidence without crashing"
+    },
+    {
+      "ok": true,
+      "message": "Simulator lists the registered r08 model"
+    },
+    {
+      "ok": true,
+      "message": "Simulator exposes all 11 r08 actions (found 11)"
+    },
+    {
+      "ok": true,
+      "message": "Simulator runs the r08 model and shows the predicted trace"
+    },
+    {
+      "ok": true,
+      "message": "Simulator trace shows expected r08 derived values"
+    }
+  ],
+  "errors": [],
+  "explorer": {
+    "optionCount": 5,
+    "nodeCount": 1,
+    "actionsVisible": true,
+    "transitionsVisible": true
+  },
+  "simulator": {
+    "optionCount": 5,
+    "actionCount": 11,
+    "traceVisible": true,
+    "derivedValuesMatched": true
+  },
+  "ok": true
+}

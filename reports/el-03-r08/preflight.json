@@ -1,0 +1,102 @@
+{
+  "phase": "preflight",
+  "generatedAt": "2027-01-02T07:10:15.873Z",
+  "loadedFiles": [
+    ".env.local"
+  ],
+  "keyPresent": true,
+  "config": {
+    "model": "gemini-3.8-flash",
+    "promptVersion": "el03-extract-v4",
+    "videoFps": 1,
+    "generateTimeoutMs": 300000,
+    "requestedModel": "gemini-3.6-flash",
+    "modelSelection": {
+      "ok": true,
+      "model": "gemini-3.6-flash",
+      "assessment": {
+        "id": "gemini-3.6-flash",
+        "label": "Gemini 3.6 Flash",
+        "family": "gemini-flash",
+        "status": "compatible",
+        "approved": true,
+        "videoInput": {
+          "verdict": "expected",
+          "summary": "Gemini Flash generation family; video input expected but not validated here."
+        },
+        "structuredJson": {
+          "verdict": "expected",
+          "summary": "Structured JSON schema expected but not validated here."
+        },
+        "summary": "Compatible candidate; requires a separately authorized live extraction before accuracy claims.",
+        "evidence": [
+          "Listed as a Gemini generation model in the pinned @google/genai 3.12.0 SDK model union.",
+          "No live extraction has been run against this model in this repository."
+        ]
+      }
+    },
+    "generationCapEnv": 17,
+    "maxRetriesEnv": "0",
+    "maxRepairsEnv": "0",
+    "videoFpsEnv": "1"
+  },
+  "recordings": [
+    {
+      "recordingId": "application-c-compact_recording_01",
+      "neutralLabel": "application-c-compact-1",
+      "flowId": "tp-compact-01",
+      "file": "recordings-local/tip-calculator-compact/application-c-compact_recording_01.webm",
+      "durationMs": 20960,
+      "bytes": 1099434,
+      "manifestBytes": 1099434,
+      "sha256": "b2beb913b460885f8713ecc04703a0b55d348f8471d618d447d8adb2c31a8cd3",
+      "manifestSha256": "b2beb913b460885f8713ecc04703a0b55d348f8471d618d447d8adb2c31a8cd3",
+      "sha256Match": true,
+      "bytesMatch": true
+    },
+    {
+      "recordingId": "application-c-compact_recording_02",
+      "neutralLabel": "application-c-compact-2",
+      "flowId": "tp-compact-02",
+      "file": "recordings-local/tip-calculator-compact/application-c-compact_recording_02.webm",
+      "durationMs": 22960,
+      "bytes": 1371033,
+      "manifestBytes": 1371033,
+      "sha256": "72dbfd4460e0b0d34c17bf8f26857b2265af65f14393a56e9693d1944a7fb167",
+      "manifestSha256": "72dbfd4460e0b0d34c17bf8f26857b2265af65f14393a56e9693d1944a7fb167",
+      "sha256Match": true,
+      "bytesMatch": true
+    },
+    {
+      "recordingId": "application-c-compact_recording_03",
+      "neutralLabel": "application-c-compact-3",
+      "flowId": "tp-compact-03",
+      "file": "recordings-local/tip-calculator-compact/application-c-compact_recording_03.webm",
+      "durationMs": 20440,
+      "bytes": 1227632,
+      "manifestBytes": 1227632,
+      "sha256": "371bc476088d315cd307e52d994d3bd0abadf9fa46341b34e4623f2f329319fa",
+      "manifestSha256": "371bc476088d315cd307e52d994d3bd0abadf9fa46341b34e4623f2f329319fa",
+      "sha256Match": true,
+      "bytesMatch": true
+    }
+  ],
+  "recordingsAllMatch": true,
+  "quota": {
+    "known": false,
+    "note": "No verified per-model Gemini quota configuration is available; quota limits are not displayed and historical peak usage is never shown as remaining quota."
+  },
+  "budget": {
+    "ledgerLines": 16,
+    "ledgerGenerations": 16,
+    "budgetState": {
+      "schemaVersion": 1,
+      "baselineUsed": 13,
+      "reserved": 3,
+      "updatedAt": "2027-01-02T05:51:17.022Z"
+    },
+    "used": 16,
+    "cap": 17,
+    "remaining": 1
+  }
+}

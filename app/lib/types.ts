@@ -144,7 +144,7 @@ export type ModelShape = {
     effects: unknown[];
     message: { kind: string; text: string } | null;
     messagePersists?: boolean;
-    evidence?: { recordingId: string; tStartMs: number; tEndMs: number };
+    evidence?: { recordingId: string; tStartMs: number; tEndMs: number } | null;
     status?: string;
   }>;
   unsupported: unknown[];

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T07:32:52.849Z",
+  "model": {
+    "modelId": "extraction-application-c-compact-r08",
+    "compiledDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35",
+    "geminiModel": "gemini-3.6-flash",
+    "promptVersion": "el03-extract-v4",
+    "modelPath": "reports/el-03-r08/tip-calculator.compact.model.json"
+  },
+  "liveRun": {
+    "requestId": "4496562f-6de1-4f25-8483-fd02d4deadfd",
+    "status": "ok",
+    "attempts": 1,
+    "repaired": false,
+    "latencyMs": 41108,
+    "tokens": {
+      "requestId": "4496562f-6de1-4f25-8483-fd02d4deadfd",
+      "purpose": "extract",
+      "model": "gemini-3.6-flash",
+      "startedAt": "2027-01-02T07:12:14.036Z",
+      "latencyMs": 41108,
+      "attempt": 0,
+      "ok": true,
+      "finishReason": "STOP",
+      "inputTokens": 6676,
+      "outputTokens": 3658,
+      "totalTokens": 16433
+    }
+  },
+  "verification": {
+    "reportPath": "reports/el-03-r08/application-c-compact.verify.json",
+    "reportDigest": "d6d11faa0dff234f526eca68ecacb2d1233267e8ef719ff835403fc39a499258",
+    "overall": {
+      "scenarios": 10,
+      "steps": 34,
+      "comparedSteps": 20,
+      "stepPerfect": 20,
+      "stepPerfectScenarios": 5,
+      "screenMatched": 20,
+      "messageMatched": 20,
+      "messageCompared": 20,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "nonAnswers": {}
+    },
+    "tiers": {
+      "recording": {
+        "scenarios": 3,
+        "steps": 11,
+        "comparedSteps": 6,
+        "screenMatched": 6,
+        "messageCompared": 6,
+        "messageMatched": 6,
+        "valuesChecked": 0,
+        "valuesMatched": 0,
+        "stepPerfect": 6,
+        "stepPerfectScenarios": 1,
+        "nonAnswers": {}
+      },
+      "heldout": {
+        "scenarios": 4,
+        "steps": 16,
+        "comparedSteps": 9,
+        "screenMatched": 9,
+        "messageCompared": 9,
+        "messageMatched": 9,
+        "valuesChecked": 0,
+        "valuesMatched": 0,
+        "stepPerfect": 9,
+        "stepPerfectScenarios": 2,
+        "nonAnswers": {}
+      },
+      "unseen": {
+        "scenarios": 0,
+        "steps": 0,
+        "comparedSteps": 0,
+        "screenMatched": 0,
+        "messageCompared": 0,
+        "messageMatched": 0,
+        "valuesChecked": 0,
+        "valuesMatched": 0,
+        "stepPerfect": 0,
+        "stepPerfectScenarios": 0,
+        "nonAnswers": {}
+      },
+      "boundary": {
+        "scenarios": 3,
+        "steps": 7,
+        "comparedSteps": 5,
+        "screenMatched": 5,
+        "messageCompared": 5,
+        "messageMatched": 5,
+        "valuesChecked": 0,
+        "valuesMatched": 0,
+        "stepPerfect": 5,
+        "stepPerfectScenarios": 2,
+        "nonAnswers": {}
+      }
+    },
+    "metrics": {
+      "fullScenarioAccuracy": {
+        "perfect": 5,
+        "scenarios": 10,
+        "rate": 0.5
+      },
+      "allAuthoredStepAccuracy": {
+        "stepPerfect": 20,
+        "steps": 34,
+        "rate": 0.5882
+      },
+      "comparedStepAccuracy": {
+        "stepPerfect": 20,
+        "comparedSteps": 20,
+        "rate": 1
+      },
+      "comparisonCoverage": {
+        "comparedSteps": 20,
+        "steps": 34,
+        "rate": 0.5882
+      },
+      "heldout": {
+        "scenarios": 4,
+        "steps": 16,
+        "comparedSteps": 9,
+        "screenMatched": 9,
+        "messageCompared": 9,
+        "messageMatched": 9,
+        "valuesChecked": 0,
+        "valuesMatched": 0,
+        "stepPerfect": 9,
+        "stepPerfectScenarios": 2,
+        "nonAnswers": {}
+      }
+    },
+    "ledger": {
+      "confirmed": 6,
+      "refuted": 0,
+      "unexplored": 6,
+      "unsupported": 0
+    },
+    "alignment": {
+      "resolved": 20,
+      "missing": 0,
+      "ambiguous": 5
+    },
+    "valueComparisonLimitation": "The tip-calculator verification profile compares derived names tipCents/totalCents and variables billAmount/tipPercent; this model emits tip_cents/total_cents and bill_amount/tip_pct, so no value comparisons were bound (valuesChecked=0) and the compared steps are screen/message only. The frozen profile and oracle answers were not changed."
+  },
+  "actionRecovery": {
+    "definition": "unique control keys exercised by the frozen third-party scenarios, matched to compiled model actions; precision counts model actions that map to a recognizable tip-calculator control",
+    "oracleActions": 9,
+    "coveredActions": 9,
+    "recall": 1,
+    "precision": 1,
+    "missingKeys": [],
+    "modelActionCount": 11,
+    "validModelActions": 11,
+    "strictAuditHeuristic": {
+      "coveredActions": 7,
+      "recall": 0.7778,
+      "precision": 0.7273,
+      "missingKeys": [
+        "clickPeoplePlus",
+        "setPeople"
+      ],
+      "note": "same narrow label heuristic as tools/benchmark/audit.mjs (only recognizes bill/tip inputs, split and numeric presets; not people input or +/- actions)"
+    }
+  },
+  "mutationDetection": {
+    "reportPath": "reports/el-03-r08/tip-calculator.compact.mutations.json",
+    "mutations": 6,
+    "detected": 5,
+    "missed": 0,
+    "inconclusive": 1,
+    "rateIncludingInconclusive": 0.8333,
+    "reportDigest": "0eab32297869ae641c74ab58f087589f9d3d3a1ac8c52a407daea778bf0f0239"
+  }
+}

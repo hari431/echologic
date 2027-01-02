@@ -1,9 +1,14 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
 import { listDemoApps, listModels, listScenarios, loadReports } from "../src/server/lab-library.js";
 import { accuracyLine, conformanceSummary } from "../app/lib/metrics.js";
 import { REPO_ROOT } from "./helpers.js";
+
+const isolatedModelStore = mkdtempSync(join(tmpdir(), "echologic-ui-library-store-"));
+process.env["ECHOLOGIC_MODEL_STORE"] = isolatedModelStore;
+afterAll(() => rmSync(isolatedModelStore, { recursive: true, force: true }));
 
 type MutationTotals = { mutations: number; detected: number; missed: number; inconclusive: number };
 type MutationReportShape = { totals: MutationTotals; results: unknown[] };

@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { REPO_ROOT } from "./helpers.js";
 import { NAV_SECTIONS, isSectionId, sectionById, type SectionId } from "../app/lib/navigation.js";
 import { Sidebar } from "../app/components/Sidebar.js";
@@ -17,6 +18,10 @@ import { LaboratoryView } from "../app/components/views/LaboratoryView.js";
 import { DemosView } from "../app/components/views/DemosView.js";
 import { listDemoApps, listModels, listScenarios, loadReports } from "../src/server/lab-library.js";
 import type { BudgetResponse, LibraryResponse } from "../app/lib/types.js";
+
+const isolatedModelStore = mkdtempSync(join(tmpdir(), "echologic-ui-regression-store-"));
+process.env["ECHOLOGIC_MODEL_STORE"] = isolatedModelStore;
+afterAll(() => rmSync(isolatedModelStore, { recursive: true, force: true }));
 
 const library = {
   models: listModels(),

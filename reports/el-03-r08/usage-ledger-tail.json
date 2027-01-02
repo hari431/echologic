@@ -1,0 +1,37 @@
+[
+  {
+    "requestId": "cfce0b04-e1fa-4203-9ed0-b8f5c8c4d981",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-02T04:29:15.746Z",
+    "latencyMs": 298635,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_ERROR",
+    "httpStatus": 504
+  },
+  {
+    "requestId": "fc9a4b2e-7181-431c-bba7-85bb5b2141e5",
+    "purpose": "extract",
+    "model": "gemini-3.8-flash",
+    "startedAt": "2027-01-02T05:51:17.024Z",
+    "latencyMs": 5421,
+    "attempt": 0,
+    "ok": false,
+    "errorCode": "GEMINI_UNAVAILABLE",
+    "httpStatus": 503
+  },
+  {
+    "requestId": "4496562f-6de1-4f25-8483-fd02d4deadfd",
+    "purpose": "extract",
+    "model": "gemini-3.6-flash",
+    "startedAt": "2027-01-02T07:12:14.036Z",
+    "latencyMs": 41108,
+    "attempt": 0,
+    "ok": true,
+    "finishReason": "STOP",
+    "inputTokens": 6676,
+    "outputTokens": 3658,
+    "totalTokens": 16433
+  }
+]
