@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { digestOf, type JsonValue } from "../model/canonical.js";
 import { isSafeModelId } from "../registry/model-registry.js";
 import {
@@ -46,15 +46,24 @@ export function defaultEvidenceDir(rootDir: string = process.cwd()): string {
 function evidenceFile(dir: string, modelId: string): string {
   if (!isSafeModelId(modelId)) throw new EvidenceStoreError("model id is not a safe identifier");
   const path = resolve(dir, `${modelId}.json`);
-  if (!path.startsWith(resolve(dir))) throw new EvidenceStoreError("evidence path escapes the store");
+  if (!path.startsWith(resolve(dir) + sep)) throw new EvidenceStoreError("evidence path escapes the store");
   return path;
 }
 
 function atomicWrite(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
   const tmp = `${path}.tmp-${process.pid}-${Date.now()}`;
-  writeFileSync(tmp, text, "utf8");
-  renameSync(tmp, path);
+  try {
+    writeFileSync(tmp, text, "utf8");
+    renameSync(tmp, path);
+  } catch (error) {
+    try {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    } catch {
+      // Best effort cleanup; the caller reports the failed write.
+    }
+    throw error;
+  }
 }
 
 function summarize(modelId: string, stored: StoredEvidence): EvidenceSummary {
@@ -96,10 +105,20 @@ function toBundleInput(bundle: ScenarioEvidenceBundle): unknown {
   };
 }
 
-function parseStored(value: unknown): StoredEvidence | null {
+function parseStored(value: unknown, expectedModelId: string): StoredEvidence | null {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
   if (record["schemaVersion"] !== 1 || typeof record["modelId"] !== "string" || typeof record["savedAt"] !== "string") return null;
+  if (record["modelId"] !== expectedModelId) return null;
+  const storedDigest = record["bundleDigest"];
+  if (typeof storedDigest !== "string") return null;
+  let computedDigest: string;
+  try {
+    computedDigest = digestOf(record["bundle"] as JsonValue);
+  } catch {
+    return null;
+  }
+  if (computedDigest !== storedDigest) return null;
   const candidate = record["bundle"] as Partial<ScenarioEvidenceBundle> | null;
   if (candidate === null || typeof candidate !== "object" || candidate.schemaVersion !== 1 || candidate.profile === undefined) return null;
   const expected = candidate.expected;
@@ -119,8 +138,7 @@ function parseStored(value: unknown): StoredEvidence | null {
   const firstParse = parseScenarioEvidenceBundle(toBundleInput(rawBundle as unknown as ScenarioEvidenceBundle));
   if (!firstParse.ok) return null;
   const parsed = firstParse;
-  const bundleDigest = typeof record["bundleDigest"] === "string" ? record["bundleDigest"] : digestOf(parsed.bundle as unknown as JsonValue);
-  return { schemaVersion: 1, modelId: record["modelId"], savedAt: record["savedAt"], bundleDigest, bundle: parsed.bundle };
+  return { schemaVersion: 1, modelId: record["modelId"], savedAt: record["savedAt"], bundleDigest: storedDigest, bundle: parsed.bundle };
 }
 
 export type SaveEvidenceResult =
@@ -155,7 +173,7 @@ export function loadEvidence(modelId: string, options: EvidenceStoreOptions = {}
   const path = evidenceFile(dir, modelId);
   if (!existsSync(path)) return { ok: false, reason: "missing", message: "no scenario evidence has been imported for this model" };
   try {
-    const stored = parseStored(JSON.parse(readFileSync(path, "utf8")) as unknown);
+    const stored = parseStored(JSON.parse(readFileSync(path, "utf8")) as unknown, modelId);
     if (stored === null) return { ok: false, reason: "corrupt", message: "stored scenario evidence failed validation" };
     return { ok: true, stored, summary: summarize(modelId, stored) };
   } catch (error) {

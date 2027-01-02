@@ -110,6 +110,11 @@ function ensureSession(config: OperatingConfig, sessionId: string, now: Date): v
       // A concurrently removed session directory is recreated on next access.
     }
   }
+  try {
+    utimesSync(paths.dir, now, now);
+  } catch {
+    // A concurrently removed session directory is recreated on next access.
+  }
 }
 
 let lastPruneMs = 0;

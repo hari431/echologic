@@ -55,8 +55,17 @@ export function beginApiRequest(request: Request, options: { mutating?: boolean 
       };
     }
   }
-  const session = resolveSession(request, config);
-  const scope = createAccessScope(config, session.sessionId);
+  let session: ReturnType<typeof resolveSession>;
+  let scope: AccessScope;
+  try {
+    session = resolveSession(request, config);
+    scope = createAccessScope(config, session.sessionId);
+  } catch {
+    return {
+      ok: false,
+      response: apiError(503, "session-storage-unavailable", "Session storage is unavailable; no request state was changed."),
+    };
+  }
   const clientKey = config.mode === "public" && session.sessionId !== null ? session.sessionId : "local-client";
   return {
     ok: true,

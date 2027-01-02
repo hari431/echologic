@@ -1,4 +1,5 @@
 import type { BudgetResponse, ExtractResponse, LibraryResponse } from "../../lib/types";
+import { budgetAriaLabel, budgetBlockDetail, budgetBlockHead, budgetMetricNote, budgetMetricValue } from "../../lib/budget";
 import { downloadJson, pct } from "../../lib/client";
 import { acceptedBenchmarkSummary, mutationReportSummary } from "../../lib/evidence";
 import { accuracyLine, conformanceSummary } from "../../lib/metrics";
@@ -67,9 +68,9 @@ export function LaboratoryView({
         <MetricCard
           accent="violet"
           icon="pulse"
-          value={status === null ? "—" : `${status.budget.used}/${status.budget.limit}`}
+          value={status === null ? "—" : budgetMetricValue(status.budget)}
           label="Gemini generation requests used"
-          note={status === null ? "Reading budget…" : `${status.budget.remaining} remaining`}
+          note={status === null ? "Reading budget…" : budgetMetricNote(status.budget)}
         />
       </div>
 
@@ -281,10 +282,7 @@ export function LaboratoryView({
             <div className="budget-block">
               <div className="budget-head">
                 <span>
-                  <strong>
-                    {status.budget.used} / {status.budget.limit}
-                  </strong>{" "}
-                  generation requests used · {status.budget.remaining} remaining
+                  <strong>{budgetBlockHead(status.budget)}</strong> {budgetBlockDetail(status.budget)}
                 </span>
                 <Badge tone={status.geminiKeyConfigured ? "live" : "warn"} icon={status.geminiKeyConfigured ? "spark" : "alert"}>
                   {status.geminiKeyConfigured ? "Gemini key configured" : "Gemini key missing"}
@@ -293,7 +291,7 @@ export function LaboratoryView({
               <ProgressBar
                 numerator={status.budget.used}
                 denominator={status.budget.limit}
-                label={`${status.budget.used} of ${status.budget.limit} generation requests used`}
+                label={budgetAriaLabel(status.budget)}
               />
             </div>
           )}

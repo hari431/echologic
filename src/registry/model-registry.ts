@@ -237,16 +237,33 @@ function atomicWrite(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
   tmpCounter += 1;
   const tmp = `${path}.tmp-${process.pid}-${tmpCounter}`;
-  writeFileSync(tmp, text, "utf8");
-  renameSync(tmp, path);
+  try {
+    writeFileSync(tmp, text, "utf8");
+    renameSync(tmp, path);
+  } catch (error) {
+    try {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    } catch {
+      // Best effort cleanup; the caller reports the failed write.
+    }
+    throw error;
+  }
 }
 
 function acquireStoreLock(
   storeDir: string,
   timeoutMs: number,
   staleMs: number,
-): { ok: true; release: () => void } | { ok: false; message: string } {
-  mkdirSync(storeDir, { recursive: true });
+): { ok: true; release: () => void } | { ok: false; message: string; unavailable?: boolean } {
+  try {
+    mkdirSync(storeDir, { recursive: true });
+  } catch (error) {
+    return {
+      ok: false,
+      message: `model store is unavailable: ${error instanceof Error ? error.message : "directory could not be created"}`,
+      unavailable: true,
+    };
+  }
   const lockPath = resolve(storeDir, "registry.lock");
   const started = Date.now();
   for (;;) {
@@ -590,21 +607,34 @@ export class ModelRegistry {
         invalid.push({ id: record.id, name: record.name, message: `stored artifact could not be read: ${parsed.message}`, origin: "user" });
         continue;
       }
-      models.push(
-        summarize({
+      const summary = summarize({
+        id: record.id,
+        name: record.name,
+        app: record.app,
+        sourceKind: record.sourceKind,
+        extracted: record.extracted,
+        label: record.label,
+        path: filePath,
+        model: parsed.value,
+        origin: "user",
+        storedAt: record.storedAt,
+        registration: registrationFromRecord(record),
+      });
+      if (
+        summary.compiles &&
+        (summary.compiledDigest !== record.compiledDigest ||
+          summary.modelId !== record.modelId ||
+          summary.sourceModelDigest !== record.sourceModelDigest)
+      ) {
+        invalid.push({
           id: record.id,
           name: record.name,
-          app: record.app,
-          sourceKind: record.sourceKind,
-          extracted: record.extracted,
-          label: record.label,
-          path: filePath,
-          model: parsed.value,
+          message: "stored artifact does not match the registered compiled metadata",
           origin: "user",
-          storedAt: record.storedAt,
-          registration: registrationFromRecord(record),
-        }),
-      );
+        });
+        continue;
+      }
+      models.push(summary);
     }
     return { models, invalid, manifestError: null };
   }
@@ -642,7 +672,11 @@ export class ModelRegistry {
     if (!isSafeModelId(id)) return { status: "conflict", message: "generated model identifier is not safe" };
 
     const lock = acquireStoreLock(this.storeDir, this.lockTimeoutMs, this.lockStaleMs);
-    if (!lock.ok) return { status: "conflict", message: lock.message };
+    if (!lock.ok) {
+      return lock.unavailable === true
+        ? { status: "store-corrupt", message: lock.message }
+        : { status: "conflict", message: lock.message };
+    }
     try {
       const { manifest, error } = this.readStoreManifest();
       if (error !== null) return { status: "store-corrupt", message: `${error}; refusing to overwrite the registry index` };
@@ -651,12 +685,14 @@ export class ModelRegistry {
       if (existingBuiltin !== undefined) {
         return { status: "duplicate", id, existingId: existingBuiltin.id, entry: existingBuiltin };
       }
-      for (const raw of manifest.models) {
-        const record = validateStoredRecord(raw);
+      let repairedIndex = -1;
+      for (let index = 0; index < manifest.models.length; index += 1) {
+        const record = validateStoredRecord(manifest.models[index]);
         if (record === null) continue;
         if (record.id === id || record.compiledDigest === digest) {
           const entry = this.find(record.id);
           if (entry !== null) return { status: "duplicate", id, existingId: record.id, entry };
+          if (repairedIndex === -1) repairedIndex = index;
         }
       }
 
@@ -694,7 +730,8 @@ export class ModelRegistry {
       const filePath = this.resolveStoreFile(record.file);
       if (filePath === null) return { status: "conflict", message: "generated store path is not safe" };
       atomicWrite(filePath, `${JSON.stringify(model, null, 2)}\n`);
-      manifest.models.push(record);
+      if (repairedIndex >= 0) manifest.models[repairedIndex] = record;
+      else manifest.models.push(record);
       atomicWrite(resolve(this.storeDir, "index.json"), `${JSON.stringify(manifest, null, 2)}\n`);
       const entry = summarize({
         id: record.id,
@@ -710,6 +747,11 @@ export class ModelRegistry {
         registration: registrationFromRecord(record),
       });
       return { status: "registered", id, entry };
+    } catch (error) {
+      return {
+        status: "store-corrupt",
+        message: `the model store could not be updated: ${error instanceof Error ? error.message : "write failed"}`,
+      };
     } finally {
       lock.release();
     }

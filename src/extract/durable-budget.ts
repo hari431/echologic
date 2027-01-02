@@ -188,7 +188,13 @@ export class DurableGenerationBudget implements BudgetReservation {
   }
 
   private async acquireLock(): Promise<() => void> {
-    mkdirSync(dirname(this.lockPath), { recursive: true });
+    try {
+      mkdirSync(dirname(this.lockPath), { recursive: true });
+    } catch (error) {
+      throw new BudgetStateError(
+        `generation budget lock could not be created: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
     const deadline = Date.now() + this.lockTimeoutMs;
     const record: LockRecord = { pid: this.pid, hostname: hostname(), acquiredAt: this.now().toISOString() };
     for (;;) {

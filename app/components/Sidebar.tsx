@@ -1,4 +1,5 @@
 import { Icon, LogoMark } from "./Icon";
+import { budgetUsedLabel } from "../lib/budget";
 import { NAV_SECTIONS, type SectionId } from "../lib/navigation";
 import type { BudgetResponse } from "../lib/types";
 
@@ -83,7 +84,7 @@ export function Sidebar({
                   ? statusError
                     ? "Budget unavailable"
                     : "Budget: reading…"
-                  : `Generation budget: ${status.budget.used}/${status.budget.limit} used`}
+                  : `Generation budget: ${budgetUsedLabel(status.budget)}`}
               </span>
             </div>
           </div>
