@@ -10,9 +10,14 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-01, EL-02, EL-04, EL-06, EL-08, EL-UI-01 and EL-UI-02 complete; EL-03, EL-05 and
-> EL-07 partial with live extracted models.** 302 tests pass (all prior tests preserved plus
-> EL-AUDIT-R01-CLOSE regressions). EL-AUDIT-R01-CLOSE added explicit single-recording evidence
+> **Status: EL-01, EL-02, EL-04, EL-06, EL-08, EL-UI-01, EL-UI-02 and EL-AUDIT-R02 complete;
+> EL-03, EL-05 and EL-07 partial with live extracted models.** 316 tests pass (all prior tests
+> preserved plus EL-AUDIT-R02 registry regressions). EL-AUDIT-R02 replaced the hardcoded model list
+> with a manifest-backed registry: the four committed reference models are declared in
+> `fixtures/models/catalog.json`, successful Gemini extractions register automatically, and valid
+> behavioral-model JSON can be imported offline into the gitignored runtime store
+> (`data/model-registry`) where it is labelled as an offline import, deduplicated, validated,
+> persisted and immediately explorable and simulatable — see [docs/EL-AUDIT-R02.md](docs/EL-AUDIT-R02.md). EL-AUDIT-R01-CLOSE added explicit single-recording evidence
 > caveats for historical Gemini artifacts across models, UI, reports and benchmark exports, fixed
 > recovered-Gemini benchmark provenance, shared server/UI recording limits, added the
 > all-authored-step metric and a multi-recording repair payload regression — see

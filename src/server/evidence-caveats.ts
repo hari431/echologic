@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { ModelSourceKind } from "./lab-library.js";
+import type { ModelSourceKind } from "../registry/model-registry.js";
 
 export type EvidenceCaveat = {
   artifactPath: string;

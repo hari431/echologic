@@ -358,3 +358,10 @@ did not author, closing the synthetic-only gap. EL-08 turns the core into the de
 - Fixed recovered shopping benchmark provenance to `recovered-gemini`, shared UI/server recording limits, added all-authored-step accuracy alongside full-scenario, compared-step and comparison coverage metrics, recovered provenance in the benchmark export legend, documented screenshots as locally generated ignored outputs, and added the multi-recording repair payload regression.
 - Preserved EL-AUDIT-02 findings and reconciliation in `docs/EL-AUDIT-02.md`; closure record in `docs/EL-AUDIT-R01-CLOSE.md`.
 - Open/deferred milestones: dynamic model registry, generic verification beyond the two EL-02 lab apps, simplified-schema/model-contract schema limitations, and deployment security (EL-09).
+
+
+## EL-AUDIT-R02 — Dynamic Model Registry
+- Replaced the hardcoded model registry with a manifest-backed registry: committed reference models are declared in `fixtures/models/catalog.json`; user models (validated, compiled Gemini extractions and offline imports) are stored in the gitignored `data/model-registry` runtime store with stable IDs, compiled digests, provenance and extraction metadata.
+- Added duplicate detection, path-traversal and unsafe-filename protection, corrupt-artifact reporting, exclusive-lock atomic writes for concurrent registrations, and offline/duplicate/invalid-model/unsupported-verification UI states in Behavior Explorer, Simulator and Verification.
+- Preserved the four existing models, reports and provenance; documented in `docs/EL-AUDIT-R02.md`. Offline synthetic import demo (`fixtures/import-samples/parcel-postage.model.json`) registered, explored and simulated with no application-specific code changes and zero Gemini requests.
+- Next: EL-AUDIT-R03 generic verification (declarative scenario/expected contracts, profiles and independent scenario evidence for newly registered models).

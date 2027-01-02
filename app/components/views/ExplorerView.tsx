@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import type { LibraryResponse } from "../../lib/types";
+import { useEffect, useRef, useState } from "react";
+import type { ImportResponse, LibraryResponse, ModelShape, RegistryState } from "../../lib/types";
 import { downloadJson } from "../../lib/client";
 import { provenanceSentence } from "../../lib/provenance";
 import { GraphView } from "../GraphView";
+import { Icon } from "../Icon";
 import { ModelSelect } from "../ModelSelect";
 import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, SectionHead, SourceBadge, UnsupportedState } from "../ui";
 
@@ -15,7 +16,159 @@ const VIEWS: Array<[string, string]> = [
   ["json", "Raw JSON"],
 ];
 
-export function ExplorerView({ library }: { library: LibraryResponse | null }) {
+function isModelShape(value: unknown): value is ModelShape {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    Array.isArray(record["screens"]) &&
+    Array.isArray(record["actions"]) &&
+    Array.isArray(record["variables"]) &&
+    Array.isArray(record["derived"]) &&
+    Array.isArray(record["transitions"]) &&
+    Array.isArray(record["unsupported"]) &&
+    typeof record["initialScreen"] === "string" &&
+    typeof record["source"] === "object" &&
+    record["source"] !== null &&
+    typeof record["meta"] === "object" &&
+    record["meta"] !== null
+  );
+}
+
+function ModelImportPanel({
+  registry,
+  onImported,
+  onRefreshLibrary,
+}: {
+  registry?: RegistryState;
+  onImported: (id: string) => void;
+  onRefreshLibrary?: () => void | Promise<void>;
+}) {
+  const input = useRef<HTMLInputElement | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<{ tone: "ok" | "warn" | "err"; message: string; diagnostics: Array<{ path: string; message: string }> } | null>(null);
+
+  async function submit(): Promise<void> {
+    if (file === null) {
+      setOutcome({ tone: "err", message: "Choose a behavioral model JSON file first.", diagnostics: [] });
+      return;
+    }
+    setBusy(true);
+    setOutcome(null);
+    try {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch (error) {
+        setOutcome({ tone: "err", message: `The file is not valid JSON: ${error instanceof Error ? error.message : "parse error"}`, diagnostics: [] });
+        return;
+      }
+      const response = await fetch("/api/models/import", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: parsed, importedFrom: file.name }),
+      });
+      const payload = (await response.json()) as ImportResponse;
+      if (payload.ok && payload.status === "registered") {
+        setOutcome({ tone: "ok", message: `Registered as ${payload.id ?? "new model"}. It is available now in Behavior Explorer and Simulator.`, diagnostics: [] });
+        if (payload.id !== undefined) onImported(payload.id);
+        await onRefreshLibrary?.();
+      } else if (payload.ok && payload.status === "duplicate") {
+        setOutcome({ tone: "warn", message: `Already registered as ${payload.existingId ?? payload.id ?? "an existing model"}; no duplicate was created.`, diagnostics: [] });
+        await onRefreshLibrary?.();
+      } else if (payload.status === "invalid-model") {
+        setOutcome({ tone: "err", message: payload.message ?? "The model failed validation and was not registered.", diagnostics: payload.diagnostics ?? [] });
+      } else {
+        setOutcome({ tone: "err", message: payload.message ?? `Import failed (${payload.status}).`, diagnostics: [] });
+      }
+    } catch (error) {
+      setOutcome({ tone: "err", message: error instanceof Error ? error.message : "Import request failed", diagnostics: [] });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const invalidEntries = registry?.invalid ?? [];
+  return (
+    <Card accent="blue">
+      <SectionHead
+        title="Import a behavioral model (offline)"
+        subtitle="Register a valid BehavioralModel JSON file without changing application code."
+      />
+      <p className="note">
+        Imported models are labelled as offline imports — not Gemini extraction results — and stored in the gitignored
+        runtime store{registry !== undefined ? <> (<code>{registry.storeDir}</code>)</> : null}. They appear immediately
+        in Behavior Explorer and Simulator. The import is rejected with diagnostics if the model fails validation or
+        compilation, and an identical compiled model is never registered twice.
+      </p>
+      <div className="control-row">
+        <input
+          ref={input}
+          id="model-import-file"
+          type="file"
+          accept=".json,application/json"
+          aria-label="Behavioral model JSON file"
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            setOutcome(null);
+          }}
+        />
+        <Button variant="primary" icon="upload" onClick={() => void submit()} disabled={busy}>
+          {busy ? "Importing…" : "Import model JSON"}
+        </Button>
+      </div>
+      {busy && <LoadingState label="Validating, compiling and storing the imported model." title="Importing model" />}
+      {outcome !== null && (
+        <div className={outcome.tone === "err" ? "state-panel error" : outcome.tone === "warn" ? "state-panel warn" : "state-panel empty"} role={outcome.tone === "err" ? "alert" : "status"}>
+          <span className="state-icon" aria-hidden="true">
+            <Icon name={outcome.tone === "ok" ? "check" : "alert"} size={20} />
+          </span>
+          <div>
+            <strong>{outcome.tone === "ok" ? "Model registered" : outcome.tone === "warn" ? "Duplicate registration" : "Import rejected"}</strong>
+            <p className="note">{outcome.message}</p>
+            {outcome.diagnostics.length > 0 && (
+              <ul className="diagnostics">
+                {outcome.diagnostics.map((diagnostic, index) => (
+                  <li key={index}>
+                    <code>{diagnostic.path}</code>: {diagnostic.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      {(invalidEntries.length > 0 || (registry?.manifestError ?? null) !== null) && (
+        <div className="state-panel warn" role="note">
+          <span className="state-icon" aria-hidden="true">
+            <Icon name="alert" size={20} />
+          </span>
+          <div>
+            <strong>Invalid registry entries</strong>
+            {registry?.manifestError != null && <p className="note">{registry.manifestError}</p>}
+            {invalidEntries.length > 0 && (
+              <ul className="diagnostics">
+                {invalidEntries.map((entry) => (
+                  <li key={`${entry.origin}-${entry.id}`}>
+                    <code>{entry.id}</code> ({entry.name}): {entry.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function ExplorerView({
+  library,
+  onRefreshLibrary,
+}: {
+  library: LibraryResponse | null;
+  onRefreshLibrary?: () => void | Promise<void>;
+}) {
   const models = library?.models ?? [];
   const [modelId, setModelId] = useState("");
   const [view, setView] = useState("graph");
@@ -29,19 +182,49 @@ export function ExplorerView({ library }: { library: LibraryResponse | null }) {
   if (library === null) {
     return <LoadingState label="Reading models, digests and compile diagnostics." title="Loading model library" />;
   }
+  const importPanel = (
+    <ModelImportPanel registry={library.registry} onImported={setModelId} onRefreshLibrary={onRefreshLibrary} />
+  );
   if (models.length === 0) {
     return (
-      <EmptyState title="No behavioral models in the library" icon="graph">
-        Committed and extracted models appear here once they are available on disk.
-      </EmptyState>
+      <div className="stack">
+        {importPanel}
+        <EmptyState title="No behavioral models in the library" icon="graph">
+          Committed and imported models appear here once they are registered on disk.
+        </EmptyState>
+      </div>
     );
   }
 
   const model = models.find((entry) => entry.id === modelId);
   if (model === undefined) {
-    return <EmptyState title="Select a model to inspect" icon="search" />;
+    return (
+      <div className="stack">
+        {importPanel}
+        <EmptyState title="Select a model to inspect" icon="search" />
+      </div>
+    );
   }
   const shape = model.model;
+  if (!model.compiles || !isModelShape(shape)) {
+    return (
+      <div className="stack">
+        {importPanel}
+        <Card accent="blue">
+          <ModelSelect models={models} value={modelId} id="model-select" onChange={(value) => { setModelId(value); setSelectedScreen(null); }} />
+          <UnsupportedState title="This model did not compile and cannot be explored or simulated">
+            <ul className="diagnostics">
+              {model.diagnostics.map((diagnostic, index) => (
+                <li key={index}>
+                  <code>{diagnostic.path}</code>: {diagnostic.message}
+                </li>
+              ))}
+            </ul>
+          </UnsupportedState>
+        </Card>
+      </div>
+    );
+  }
   const filteredTransitions = shape.transitions.filter((transition) => {
     if (selectedScreen !== null && transition.from !== selectedScreen && transition.to !== selectedScreen) return false;
     if (transitionFilter.trim() !== "") {
@@ -54,6 +237,7 @@ export function ExplorerView({ library }: { library: LibraryResponse | null }) {
 
   return (
     <div className="stack">
+      {importPanel}
       <Card accent="blue">
         <div className="control-row spread">
           <ModelSelect

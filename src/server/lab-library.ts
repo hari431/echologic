@@ -1,25 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { compileModel } from "../compiler/compile.js";
+import {
+  defaultModelRegistry,
+  type LabModelSummary,
+  type ModelSourceKind,
+  type RegistryInvalidEntry,
+} from "../registry/model-registry.js";
 import { evidenceCaveatFor, type EvidenceCaveat } from "./evidence-caveats.js";
 
-export type ModelSourceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini";
-
-export type LabModelSummary = {
-  id: string;
-  name: string;
-  app: "shopping" | "booking" | "tip-calculator" | null;
-  sourceKind: ModelSourceKind;
-  extracted: boolean;
-  label: string;
-  path: string;
-  modelId: string | null;
-  compiledDigest: string | null;
-  compiles: boolean;
-  diagnostics: Array<{ severity?: string; code?: string; path: string; message: string }>;
-  model: unknown;
-  evidenceCaveat: EvidenceCaveat | null;
-};
+export type { LabModelSummary, ModelSourceKind } from "../registry/model-registry.js";
 
 export type LabReportEntry = {
   source: string;
@@ -39,6 +28,14 @@ export type LabReports = {
 
 export type DemoApp = { id: string; name: string; href: string; note: string };
 
+export type LabRegistryState = {
+  storeDir: string;
+  builtinCount: number;
+  userCount: number;
+  invalid: RegistryInvalidEntry[];
+  manifestError: string | null;
+};
+
 function readJson(path: string): unknown | null {
   if (!existsSync(path)) return null;
   try {
@@ -48,85 +45,23 @@ function readJson(path: string): unknown | null {
   }
 }
 
-function summarizeModel(
-  id: string,
-  name: string,
-  app: LabModelSummary["app"],
-  sourceKind: ModelSourceKind,
-  extracted: boolean,
-  label: string,
-  path: string,
-): LabModelSummary | null {
-  const model = readJson(path);
-  if (model === null) return null;
-  const compiled = compileModel(model);
-  const modelId = (() => {
-    const record = model as Record<string, unknown>;
-    const source = record["source"];
-    if (typeof source === "object" && source !== null) {
-      const candidate = (source as Record<string, unknown>)["modelId"];
-      if (typeof candidate === "string") return candidate;
-    }
-    return null;
-  })();
-  return {
-    id,
-    name,
-    app,
-    sourceKind,
-    extracted,
-    label,
-    path,
-    modelId,
-    compiledDigest: compiled.ok ? compiled.digest : null,
-    compiles: compiled.ok,
-    diagnostics: compiled.diagnostics,
-    model,
-    evidenceCaveat: evidenceCaveatFor(path),
-  };
+/**
+ * Models come from the manifest-backed registry: the committed reference catalog plus the
+ * gitignored runtime store. No application-specific model list lives in source code.
+ */
+export function listModels(): LabModelSummary[] {
+  return defaultModelRegistry().list().models;
 }
 
-export function listModels(): LabModelSummary[] {
-  const root = process.cwd();
-  const entries: Array<LabModelSummary | null> = [
-    summarizeModel(
-      "reference-shopping",
-      "Shopper's Corner — synthetic reference model",
-      "shopping",
-      "synthetic-reference",
-      false,
-      "Offline synthetic reference (not Gemini output)",
-      resolve(root, "fixtures/reference/shopping.model.json"),
-    ),
-    summarizeModel(
-      "reference-booking",
-      "Willow & Stone — synthetic reference model",
-      "booking",
-      "synthetic-reference",
-      false,
-      "Offline synthetic reference (not Gemini output)",
-      resolve(root, "fixtures/reference/booking.model.json"),
-    ),
-    summarizeModel(
-      "live-shopping-recovered",
-      "Shopper's Corner — deterministically recovered Gemini model",
-      "shopping",
-      "recovered-gemini",
-      true,
-      "Deterministically recovered Gemini extraction: preserved request #12 response normalized offline via allowed alias and escape rules, with no new generation call",
-      resolve(root, "fixtures/extract/shopping.live.json"),
-    ),
-    summarizeModel(
-      "tip-calculator-extracted",
-      "Tip Calculator — live Gemini extraction",
-      "tip-calculator",
-      "live-gemini",
-      true,
-      "Live Gemini extraction from third-party recordings",
-      resolve(root, "fixtures/thirdparty/tip-calculator/extracted.model.json"),
-    ),
-  ];
-  return entries.filter((entry): entry is LabModelSummary => entry !== null);
+export function loadRegistryState(): LabRegistryState {
+  const listing = defaultModelRegistry().list();
+  return {
+    storeDir: listing.storeDir,
+    builtinCount: listing.builtinCount,
+    userCount: listing.userCount,
+    invalid: listing.invalid,
+    manifestError: listing.manifestError,
+  };
 }
 
 export function loadReports(): LabReports {
@@ -229,5 +164,5 @@ export function listScenarios(): Record<string, Record<string, string[]>> {
 }
 
 export function findModel(id: string): LabModelSummary | null {
-  return listModels().find((entry) => entry.id === id) ?? null;
+  return defaultModelRegistry().find(id);
 }

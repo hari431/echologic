@@ -21,6 +21,12 @@ const PROVENANCE_META: Record<ProvenanceKind, { tone: Tone; label: string; icon:
     icon: "beaker",
     title: "Hand-built offline reference model; not Gemini output.",
   },
+  "offline-import": {
+    tone: "neutral",
+    label: "Offline import — not Gemini",
+    icon: "download",
+    title: "User-supplied behavioral model JSON registered in the local model store; not a Gemini extraction result.",
+  },
 };
 
 export type Tone = "live" | "synthetic" | "ok" | "warn" | "err" | "info" | "neutral" | "accent";
@@ -46,6 +52,7 @@ export function ProvenanceBadge({ provenance }: { provenance: ProvenanceKind }) 
 
 export function SourceBadge({ extracted, kind }: { extracted: boolean; kind?: string }) {
   if (kind === "recovered-gemini") return <ProvenanceBadge provenance="recovered-gemini" />;
+  if (kind === "offline-import") return <ProvenanceBadge provenance="offline-import" />;
   if (kind === "live-gemini" || (kind === undefined && extracted)) return <ProvenanceBadge provenance="live-gemini" />;
   if (kind === "partial") {
     return (
@@ -245,6 +252,10 @@ export function EvidenceLegend() {
       <div className="legend-row">
         <ProvenanceBadge provenance="synthetic-reference" />
         <span className="note">Hand-built offline reference model used to validate the harness and mutation lab.</span>
+      </div>
+      <div className="legend-row">
+        <ProvenanceBadge provenance="offline-import" />
+        <span className="note">User-supplied behavioral model JSON imported for offline use — not a Gemini extraction result.</span>
       </div>
       <div className="legend-row">
         <Badge tone="warn" icon="alert">

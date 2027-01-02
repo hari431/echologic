@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "description": "Committed reference models shipped with EchoLogic. User-generated models live in the gitignored runtime store (data/model-registry) and are listed after these entries.",
+  "models": [
+    {
+      "id": "reference-shopping",
+      "name": "Shopper's Corner — synthetic reference model",
+      "app": "shopping",
+      "sourceKind": "synthetic-reference",
+      "extracted": false,
+      "label": "Offline synthetic reference (not Gemini output)",
+      "path": "fixtures/reference/shopping.model.json"
+    },
+    {
+      "id": "reference-booking",
+      "name": "Willow & Stone — synthetic reference model",
+      "app": "booking",
+      "sourceKind": "synthetic-reference",
+      "extracted": false,
+      "label": "Offline synthetic reference (not Gemini output)",
+      "path": "fixtures/reference/booking.model.json"
+    },
+    {
+      "id": "live-shopping-recovered",
+      "name": "Shopper's Corner — deterministically recovered Gemini model",
+      "app": "shopping",
+      "sourceKind": "recovered-gemini",
+      "extracted": true,
+      "label": "Deterministically recovered Gemini extraction: preserved request #12 response normalized offline via allowed alias and escape rules, with no new generation call",
+      "path": "fixtures/extract/shopping.live.json"
+    },
+    {
+      "id": "tip-calculator-extracted",
+      "name": "Tip Calculator — live Gemini extraction",
+      "app": "tip-calculator",
+      "sourceKind": "live-gemini",
+      "extracted": true,
+      "label": "Live Gemini extraction from third-party recordings",
+      "path": "fixtures/thirdparty/tip-calculator/extracted.model.json"
+    }
+  ]
+}

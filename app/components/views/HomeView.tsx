@@ -173,6 +173,11 @@ export function HomeView({
               <Badge tone="info" icon="reset">
                 {modelCounts["recovered-gemini"]} recovered Gemini
               </Badge>
+              {modelCounts["offline-import"] > 0 && (
+                <Badge tone="neutral" icon="download">
+                  {modelCounts["offline-import"]} offline import
+                </Badge>
+              )}
             </span>
           </Card>
           <Card accent="blue" className="snapshot-card">

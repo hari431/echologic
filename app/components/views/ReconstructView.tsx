@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import type { BudgetResponse, ExtractResponse } from "../../lib/types";
+import type { BudgetResponse, ExtractResponse, RegistrationSummary } from "../../lib/types";
 import type { SectionId } from "../../lib/navigation";
 import { downloadJson, probeDurationMs, STATUS_LABELS } from "../../lib/client";
 import { SHARED_EXTRACTION_LIMITS } from "../../../src/extract/shared-limits.js";
@@ -10,6 +10,19 @@ const MAX_RECORDINGS = SHARED_EXTRACTION_LIMITS.maxRecordings;
 const MAX_RECORDING_MB = SHARED_EXTRACTION_LIMITS.maxRecordingBytes / (1024 * 1024);
 
 type Tone = "ok" | "warn" | "err";
+
+function registrationLine(registration: RegistrationSummary): string {
+  switch (registration.status) {
+    case "registered":
+      return `Registered in the local model registry as ${registration.id}. It is available now in Behavior Explorer and Simulator.`;
+    case "duplicate":
+      return registration.message;
+    case "invalid-model":
+      return `${registration.message} ${registration.diagnostics.length} diagnostic${registration.diagnostics.length === 1 ? "" : "s"} recorded.`;
+    default:
+      return registration.message;
+  }
+}
 
 function resultTone(status: string): Tone {
   if (status === "ok") return "ok";
@@ -206,6 +219,11 @@ export function ReconstructView({
                   </>
                 )}
               </p>
+              {result.registration !== undefined && (
+                <p className="note" role="status">
+                  {registrationLine(result.registration)}
+                </p>
+              )}
               {diagnostics.length > 0 && (
                 <WarningNote title={`${diagnostics.length} extraction diagnostic${diagnostics.length === 1 ? "" : "s"} recorded`}>
                   Technical diagnostics are kept in Testing Laboratory → Diagnostics &amp; budget.{" "}

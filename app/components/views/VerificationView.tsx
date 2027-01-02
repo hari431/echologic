@@ -6,6 +6,50 @@ import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, Prog
 
 const TIERS = ["recording", "heldout", "unseen", "boundary"];
 
+function VerificationAvailability({ library }: { library: LibraryResponse }) {
+  const models = library.models;
+  if (models.length === 0) return null;
+  return (
+    <Card accent="blue">
+      <SectionHead
+        title="Model verification availability"
+        subtitle="Frozen oracle scenarios exist only for the two EL-02 lab applications; other models are reported as unsupported until independent scenario evidence is provided."
+      />
+      <div className="table-scroll">
+        <table className="data">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provenance</th>
+              <th>Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            {models.map((model) => {
+              const supported = model.app === "shopping" || model.app === "booking";
+              return (
+                <tr key={model.id}>
+                  <td>{model.name}</td>
+                  <td>
+                    <SourceBadge extracted={model.extracted} kind={model.sourceKind} />
+                  </td>
+                  <td>
+                    {supported ? (
+                      <Badge tone="ok">Frozen oracle scenarios available</Badge>
+                    ) : (
+                      <Badge tone="warn">Unsupported verification — no scenario evidence</Badge>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
 export function VerificationView({ library }: { library: LibraryResponse | null }) {
   const reports = library?.reports.conformance ?? [];
   const [source, setSource] = useState("");
@@ -19,9 +63,12 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
   }
   if (reports.length === 0) {
     return (
-      <EmptyState title="No conformance reports available" icon="check">
-        Verification reports appear here once a model has been scored against frozen scenarios.
-      </EmptyState>
+      <div className="stack">
+        <EmptyState title="No conformance reports available" icon="check">
+          Verification reports appear here once a model has been scored against frozen scenarios.
+        </EmptyState>
+        <VerificationAvailability library={library} />
+      </div>
     );
   }
 
@@ -284,6 +331,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
           </Card>
         </>
       )}
+      <VerificationAvailability library={library} />
     </div>
   );
 }

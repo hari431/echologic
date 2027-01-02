@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "neutralLabel": "parcel-postage-synthetic",
+    "modelId": "synthetic-parcel-postage-v1",
+    "recordings": [
+      {
+        "recordingId": "parcel-postage-sample-1",
+        "durationMs": 42000
+      }
+    ]
+  },
+  "initialScreen": "scr-parcel-form",
+  "screens": [
+    {
+      "id": "scr-parcel-form",
+      "title": "Parcel details",
+      "kind": "form",
+      "elements": [
+        {
+          "id": "el-weight",
+          "label": "Weight (kg)",
+          "kind": "number",
+          "variable": "weightKg"
+        },
+        {
+          "id": "el-zone",
+          "label": "Delivery zone",
+          "kind": "select",
+          "variable": "zone"
+        },
+        {
+          "id": "el-express",
+          "label": "Express delivery",
+          "kind": "select",
+          "variable": "express"
+        }
+      ]
+    },
+    {
+      "id": "scr-postage-quote",
+      "title": "Postage quote",
+      "kind": "confirm",
+      "elements": [
+        {
+          "id": "el-total",
+          "label": "Total postage",
+          "kind": "readonly",
+          "variable": "totalCents"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "act-weight",
+      "screenId": "scr-parcel-form",
+      "kind": "input",
+      "label": "Weight (kg)",
+      "variable": "weightKg",
+      "inputType": "number"
+    },
+    {
+      "id": "act-zone",
+      "screenId": "scr-parcel-form",
+      "kind": "select",
+      "label": "Delivery zone",
+      "variable": "zone",
+      "inputType": "number"
+    },
+    {
+      "id": "act-express",
+      "screenId": "scr-parcel-form",
+      "kind": "input",
+      "label": "Express delivery",
+      "variable": "express",
+      "inputType": "boolean"
+    },
+    {
+      "id": "act-calculate",
+      "screenId": "scr-parcel-form",
+      "kind": "click",
+      "label": "Calculate postage"
+    },
+    {
+      "id": "act-back",
+      "screenId": "scr-postage-quote",
+      "kind": "back",
+      "label": "Back"
+    }
+  ],
+  "variables": [
+    {
+      "name": "weightKg",
+      "type": "number",
+      "initial": 0,
+      "domain": {
+        "min": 0,
+        "max": 30
+      }
+    },
+    {
+      "name": "zone",
+      "type": "number",
+      "initial": 1,
+      "domain": {
+        "min": 1,
+        "max": 5
+      }
+    },
+    {
+      "name": "express",
+      "type": "boolean",
+      "initial": false
+    }
+  ],
+  "derived": [
+    {
+      "name": "baseCents",
+      "expr": "weightKg * 250 + zone * 120"
+    },
+    {
+      "name": "expressFeeCents",
+      "expr": "express ? 450 : 0"
+    },
+    {
+      "name": "totalCents",
+      "expr": "baseCents + expressFeeCents"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "tr-weight",
+      "from": "scr-parcel-form",
+      "actionId": "act-weight",
+      "guards": [],
+      "to": "scr-parcel-form",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "parcel-postage-sample-1",
+        "tStartMs": 1200,
+        "tEndMs": 2100
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-zone",
+      "from": "scr-parcel-form",
+      "actionId": "act-zone",
+      "guards": [],
+      "to": "scr-parcel-form",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "parcel-postage-sample-1",
+        "tStartMs": 2300,
+        "tEndMs": 3200
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-express",
+      "from": "scr-parcel-form",
+      "actionId": "act-express",
+      "guards": [],
+      "to": "scr-parcel-form",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "parcel-postage-sample-1",
+        "tStartMs": 3400,
+        "tEndMs": 4300
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-calculate-ok",
+      "from": "scr-parcel-form",
+      "actionId": "act-calculate",
+      "guards": [
+        "weightKg > 0"
+      ],
+      "to": "scr-postage-quote",
+      "effects": [],
+      "message": {
+        "kind": "confirmation",
+        "text": "Postage calculated."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "parcel-postage-sample-1",
+        "tStartMs": 4500,
+        "tEndMs": 5400
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-calculate-invalid",
+      "from": "scr-parcel-form",
+      "actionId": "act-calculate",
+      "guards": [
+        "weightKg <= 0"
+      ],
+      "to": "scr-parcel-form",
+      "effects": [],
+      "message": {
+        "kind": "validation",
+        "text": "Enter a parcel weight above zero."
+      },
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "parcel-postage-sample-1",
+        "tStartMs": 5600,
+        "tEndMs": 6500
+      },
+      "status": "observed"
+    },
+    {
+      "id": "tr-back",
+      "from": "scr-postage-quote",
+      "actionId": "act-back",
+      "guards": [],
+      "to": "scr-parcel-form",
+      "effects": [],
+      "message": null,
+      "messagePersists": false,
+      "evidence": {
+        "recordingId": "parcel-postage-sample-1",
+        "tStartMs": 6700,
+        "tEndMs": 7600
+      },
+      "status": "observed"
+    }
+  ],
+  "unsupported": [],
+  "branchHypotheses": [],
+  "meta": {
+    "extractedAt": "2027-01-02T00:00:00.000Z",
+    "geminiModel": "none-synthetic-import-sample",
+    "promptVersion": "offline-import-sample"
+  }
+}

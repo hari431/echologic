@@ -114,11 +114,12 @@ export default function HomePage() {
               onResult={(result) => {
                 setLastExtraction(result);
                 void refreshStatus();
+                void loadLibrary();
               }}
               onNavigate={navigate}
             />
           )}
-          {section === "explorer" && <ExplorerView library={library} />}
+          {section === "explorer" && <ExplorerView library={library} onRefreshLibrary={loadLibrary} />}
           {section === "simulator" && <SimulatorView library={library} />}
           {section === "verification" && <VerificationView library={library} />}
           {section === "changes" && <ChangeDetectionView library={library} />}

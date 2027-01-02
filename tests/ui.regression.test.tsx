@@ -345,6 +345,72 @@ describe("EL-UI-01 functional surfaces keep their real data", () => {
   });
 });
 
+
+describe("EL-AUDIT-R02 dynamic model registry surfaces", () => {
+  const importedModel = {
+    id: "import-synthetic-parcel-postage-v1-7030b0cbc7f8",
+    name: "parcel-postage — imported model",
+    app: null,
+    sourceKind: "offline-import" as const,
+    extracted: false,
+    label: "Offline import — user-supplied behavioral model JSON; not a Gemini extraction result",
+    path: "data/model-registry/models/import-synthetic-parcel-postage-v1-7030b0cbc7f8.json",
+    modelId: "synthetic-parcel-postage-v1",
+    compiledDigest: "7030b0cbc7f8cc09cf51d9c2a07b15028af8e7c871407c8964c4fd3f339d4a1a",
+    sourceModelDigest: "source-digest",
+    compiles: true,
+    diagnostics: [],
+    model: {} as never,
+    evidenceCaveat: null,
+    origin: "user" as const,
+    state: "valid" as const,
+    storedAt: "2027-01-02T00:00:00.000Z",
+    registration: { sourceKind: "offline-import" as const, importedFrom: "parcel-postage.model.json", registeredAt: "2027-01-02T00:00:00.000Z" },
+  };
+  const withImport = {
+    ...library,
+    models: [...library.models, importedModel],
+    registry: { storeDir: "data/model-registry", builtinCount: 4, userCount: 1, invalid: [], manifestError: null },
+  } as unknown as LibraryResponse;
+
+  it("labels offline imports distinctly from Gemini output and references the runtime store", () => {
+    const badge = html(<SourceBadge extracted={false} kind="offline-import" />);
+    expect(badge).toContain("Offline import — not Gemini");
+    const explorer = html(<ExplorerView library={withImport} />);
+    expect(explorer).toContain("Import a behavioral model (offline)");
+    expect(explorer).toContain("not Gemini extraction results");
+    expect(explorer).toContain("data/model-registry");
+    const home = html(<HomeView library={withImport} status={status} onNavigate={() => undefined} />);
+    expect(home).toContain("5");
+    expect(home).toContain("1 offline import");
+  });
+
+  it("reports an unsupported verification state for registered models without scenario evidence", () => {
+    const markup = html(<VerificationView library={withImport} />);
+    expect(markup).toContain("Model verification availability");
+    expect(markup).toContain("Frozen oracle scenarios available");
+    expect(markup).toContain("Unsupported verification — no scenario evidence");
+    expect(markup).toContain("parcel-postage — imported model");
+  });
+
+  it("surfaces invalid registry entries in the explorer import panel", () => {
+    const invalid = {
+      ...withImport,
+      registry: {
+        storeDir: "data/model-registry",
+        builtinCount: 4,
+        userCount: 0,
+        invalid: [{ id: "import-corrupt", name: "Corrupted artifact", message: "stored artifact could not be read: Unexpected token } in JSON", origin: "user" as const }],
+        manifestError: null,
+      },
+    } as unknown as LibraryResponse;
+    const markup = html(<ExplorerView library={invalid} />);
+    expect(markup).toContain("Invalid registry entries");
+    expect(markup).toContain("import-corrupt");
+    expect(markup).toContain("stored artifact could not be read");
+  });
+});
+
 describe("EL-UI-01 no fabricated results in the UI", () => {
   it("does not hardcode mutation or conformance results in view sources", () => {
     const files = [

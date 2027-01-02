@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { EXTRACTION_LIMITS } from "../../../src/extract/limits.js";
 import type { ExtractionRecordingInput } from "../../../src/extract/pipeline.js";
 import { getSharedExtractionService } from "../../../src/server/extract-service.js";
+import { registerExtractedModel } from "../../../src/server/extraction-registration.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -123,5 +124,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   const clientId = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local-client";
   const service = getSharedExtractionService();
   const result = await service.run({ neutralLabel, recordings, consent, clientId });
+  const registration = registerExtractedModel(result, neutralLabel);
+  if (registration !== null) {
+    return new NextResponse(JSON.stringify({ ...result, registration }), {
+      status: statusCodeFor(result.status),
+      headers: JSON_HEADERS,
+    });
+  }
   return new NextResponse(JSON.stringify(result), { status: statusCodeFor(result.status), headers: JSON_HEADERS });
 }

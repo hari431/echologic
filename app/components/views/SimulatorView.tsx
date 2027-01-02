@@ -255,9 +255,9 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
           subtitle="The simulator predicts; the frozen oracle observes."
         />
         {!scenarioAvailable && model !== undefined && (
-          <UnsupportedState title="No frozen oracle scenarios for this model">
+          <UnsupportedState title="Unsupported verification — no independent scenario evidence for this model">
             Frozen scenarios exist only for the two EL-02 lab applications (shopping and booking). This model has no
-            oracle scenarios; its trace can still be inspected above.
+            oracle scenarios or imported scenario evidence yet; its trace can still be simulated and inspected above.
           </UnsupportedState>
         )}
         {scenarioAvailable && model !== undefined && (

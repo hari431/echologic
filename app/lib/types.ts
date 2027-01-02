@@ -26,6 +26,7 @@ export type ExtractResponse = {
   attempts: number;
   usage: UsageEntry[];
   budget: { limit: number; used: number; remaining: number };
+  registration?: RegistrationSummary;
 };
 
 export type BudgetResponse = {
@@ -36,7 +37,7 @@ export type BudgetResponse = {
   promptVersion?: string;
 };
 
-export type ProvenanceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini";
+export type ProvenanceKind = "synthetic-reference" | "live-gemini" | "recovered-gemini" | "offline-import";
 
 export type EvidenceCaveat = {
   artifactPath: string;
@@ -45,6 +46,13 @@ export type EvidenceCaveat = {
   recordingsListed: number;
   recordingsAttached: number;
   caveat: string;
+};
+
+export type ModelRegistrationMeta = {
+  sourceKind: "live-gemini" | "offline-import";
+  importedFrom?: string;
+  registeredAt: string;
+  extraction?: { requestId?: string; neutralLabel?: string; recordings?: Array<{ recordingId: string; durationMs: number }> };
 };
 
 export type ModelEntry = {
@@ -57,10 +65,39 @@ export type ModelEntry = {
   path: string;
   modelId: string | null;
   compiledDigest: string | null;
+  sourceModelDigest?: string | null;
   compiles: boolean;
   diagnostics: Diagnostic[];
   model: ModelShape;
   evidenceCaveat?: EvidenceCaveat | null;
+  origin?: "builtin" | "user";
+  state?: "valid" | "invalid";
+  storedAt?: string | null;
+  registration?: ModelRegistrationMeta | null;
+};
+
+export type RegistrationSummary =
+  | { status: "registered"; id: string }
+  | { status: "duplicate"; id: string; existingId: string; message: string }
+  | { status: "invalid-model"; message: string; diagnostics: Diagnostic[] }
+  | { status: "conflict" | "store-corrupt"; message: string };
+
+export type RegistryState = {
+  storeDir: string;
+  builtinCount: number;
+  userCount: number;
+  invalid: Array<{ id: string; name: string; message: string; origin: "builtin" | "user" }>;
+  manifestError: string | null;
+};
+
+export type ImportResponse = {
+  ok: boolean;
+  status: string;
+  id?: string;
+  existingId?: string;
+  entryId?: string;
+  message?: string;
+  diagnostics?: Diagnostic[];
 };
 
 export type ModelShape = {
@@ -168,6 +205,7 @@ export type LibraryResponse = {
   };
   demoApps: Array<{ id: string; name: string; href: string; note: string }>;
   scenarios: Record<string, Record<string, string[]>>;
+  registry?: RegistryState;
 };
 
 export type TraceStep = {
