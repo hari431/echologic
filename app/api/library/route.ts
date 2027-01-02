@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listDemoApps, listModelsForScope, listScenarios, loadRegistryState, loadReports } from "../../../src/server/lab-library.js";
+import { listDemoApps, listModelsForScope, listScenarios, loadCurrentEvidence, loadRegistryState, loadReports } from "../../../src/server/lab-library.js";
 import { listEvidenceSummaries } from "../../../src/verify/evidence-store.js";
 import { beginApiRequest } from "../../../src/server/api-context.js";
 import { evidenceOptionsForScope } from "../../../src/server/access-scope.js";
@@ -18,6 +18,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     mode: ctx.config.mode,
     models,
     reports: loadReports(ctx.config.mode),
+    currentEvidence: loadCurrentEvidence(),
     demoApps: listDemoApps(),
     scenarios: listScenarios(),
     registry: publicMode

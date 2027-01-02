@@ -21,14 +21,17 @@ export default function HomePage() {
   const [library, setLibrary] = useState<LibraryResponse | null>(null);
   const [libraryError, setLibraryError] = useState<string | null>(null);
   const [status, setStatus] = useState<BudgetResponse | null>(null);
+  const [statusError, setStatusError] = useState(false);
   const [lastExtraction, setLastExtraction] = useState<ExtractResponse | null>(null);
 
   const refreshStatus = useCallback(async () => {
     try {
       const response = await fetch("/api/status", { cache: "no-store" });
-      if (response.ok) setStatus((await response.json()) as BudgetResponse);
+      if (!response.ok) throw new Error(`status request failed (${response.status})`);
+      setStatus((await response.json()) as BudgetResponse);
+      setStatusError(false);
     } catch {
-      // status is informational only
+      setStatusError(true);
     }
   }, []);
 
@@ -52,14 +55,18 @@ export default function HomePage() {
     };
     applyHash();
     window.addEventListener("hashchange", applyHash);
-    return () => window.removeEventListener("hashchange", applyHash);
+    window.addEventListener("popstate", applyHash);
+    return () => {
+      window.removeEventListener("hashchange", applyHash);
+      window.removeEventListener("popstate", applyHash);
+    };
   }, [loadLibrary, refreshStatus]);
 
   const navigate = useCallback((next: SectionId) => {
     setSection(next);
     setSidebarOpen(false);
     if (typeof window !== "undefined") {
-      if (window.location.hash !== `#${next}`) window.history.replaceState(null, "", `#${next}`);
+      if (window.location.hash !== `#${next}`) window.history.pushState(null, "", `#${next}`);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, []);
@@ -75,6 +82,7 @@ export default function HomePage() {
         active={section}
         open={sidebarOpen}
         status={status}
+        statusError={statusError}
         onNavigate={navigate}
         onClose={() => setSidebarOpen(false)}
       />
@@ -106,7 +114,7 @@ export default function HomePage() {
             <ErrorState title="Could not load the behavioral library" message={libraryError} onRetry={() => void loadLibrary()} />
           )}
 
-          {section === "home" && <HomeView library={library} status={status} onNavigate={navigate} />}
+          {section === "home" && <HomeView library={library} status={status} statusError={statusError} onNavigate={navigate} />}
           {section === "reconstruct" && (
             <ReconstructView
               status={status}

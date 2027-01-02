@@ -176,8 +176,14 @@ export function ExplorerView({
   const [transitionFilter, setTransitionFilter] = useState("");
 
   useEffect(() => {
-    if (modelId === "" && models.length > 0) setModelId(models[0]?.id ?? "");
+    if (models.length > 0 && !models.some((entry) => entry.id === modelId)) setModelId(models[0]?.id ?? "");
   }, [models, modelId]);
+
+  function selectModel(value: string): void {
+    setModelId(value);
+    setSelectedScreen(null);
+    setTransitionFilter("");
+  }
 
   if (library === null) {
     return <LoadingState label="Reading models, digests and compile diagnostics." title="Loading model library" />;
@@ -211,7 +217,7 @@ export function ExplorerView({
       <div className="stack">
         {importPanel}
         <Card accent="blue">
-          <ModelSelect models={models} value={modelId} id="model-select" onChange={(value) => { setModelId(value); setSelectedScreen(null); }} />
+          <ModelSelect models={models} value={modelId} id="model-select" onChange={selectModel} />
           <UnsupportedState title="This model did not compile and cannot be explored or simulated">
             <ul className="diagnostics">
               {model.diagnostics.map((diagnostic, index) => (
@@ -240,15 +246,7 @@ export function ExplorerView({
       {importPanel}
       <Card accent="blue">
         <div className="control-row spread">
-          <ModelSelect
-            models={models}
-            value={modelId}
-            id="model-select"
-            onChange={(value) => {
-              setModelId(value);
-              setSelectedScreen(null);
-            }}
-          />
+          <ModelSelect models={models} value={modelId} id="model-select" onChange={selectModel} />
           <Button variant="secondary" icon="download" onClick={() => downloadJson(`${model.id}.model.json`, shape)}>
             Export model JSON
           </Button>

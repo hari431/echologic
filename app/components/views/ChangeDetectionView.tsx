@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LibraryResponse, MutationReport } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
+import { mutationReportSummary } from "../../lib/evidence";
 import { Badge, Button, Card, EmptyState, ErrorState, EvidenceCaveatNote, LoadingState, MetricCard, SectionHead, SourceBadge, WarningNote } from "../ui";
 
 export function ChangeDetectionView({ library }: { library: LibraryResponse | null }) {
@@ -62,9 +63,56 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
   }
 
   const detail = report.results.find((result) => result.id === detailId) ?? null;
+  const freshMutations = library.currentEvidence?.freshMutations ?? [];
+  const anyRunnable = entries.some((item) => item.runnable);
 
   return (
     <div className="stack">
+      {freshMutations.length > 0 && (
+        <Card accent="teal">
+          <SectionHead
+            title="Fresh mutation evidence — current candidate"
+            subtitle="EL-QA-04 re-runs displayed separately from the historical reports selector below. Missed mutations are never presented as detected."
+          />
+          <div className="stack-tight">
+            {freshMutations.map((item) => {
+              const summary = mutationReportSummary(item.report);
+              return (
+                <div key={item.source} className="report-row">
+                  <div className="report-head">
+                    <strong>
+                      {summary.detected} / {summary.mutations} detected ({summary.score})
+                    </strong>
+                    <SourceBadge extracted={item.extracted} kind={item.kind} />
+                    <Badge tone="info" icon="check">
+                      Fresh evidence — not the historical report
+                    </Badge>
+                    <span className="note">
+                      missed {summary.missed} · inconclusive {summary.inconclusive} · invalid {summary.invalid}
+                    </span>
+                  </div>
+                  <p className="usage-line">
+                    {item.label} · <code>{item.source}</code> · report digest <code>{item.report.reportDigest}</code>
+                  </p>
+                  <div className="overall-chips">
+                    {summary.results.map((result) => (
+                      <Badge
+                        key={result.id}
+                        tone={result.detected ? "ok" : result.status === "missed" ? "err" : result.status === "inconclusive" ? "warn" : "neutral"}
+                      >
+                        {result.id} {result.status}
+                      </Badge>
+                    ))}
+                  </div>
+                  {summary.missedIds.length > 0 && (
+                    <p className="note">Missed (not detected): {summary.missedIds.join(", ")}.</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
       <Card accent="violet">
         <div className="control-row spread">
           <div className="control-row tight">
@@ -98,7 +146,9 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
         <WarningNote title="Historical evidence vs executable verification">
           {entry.runnable
             ? `The committed ${entry.report.totals.detected}/${entry.report.totals.mutations} result is historical evidence. Clicking Run selected executes the mutants now and replaces the table with a fresh run from this session.`
-            : "This report is committed historical evidence recorded when the laboratory ran; it cannot be re-executed here. Select the synthetic reference suite to execute mutants in this session, or compare a model against the frozen oracle in Simulator."}
+            : anyRunnable
+              ? "This report is committed historical evidence recorded when the laboratory ran; it cannot be re-executed here. Select the synthetic reference suite to execute mutants in this session, or compare a model against the frozen oracle in Simulator."
+              : "Mutation execution is disabled in public mode. Committed mutation reports remain available as read-only historical evidence."}
         </WarningNote>
         <EvidenceCaveatNote caveat={entry.evidenceCaveat} />
         <div className="card-grid">
@@ -107,14 +157,14 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
             icon="check"
             value={`${report.totals.detected} / ${report.totals.mutations}`}
             label="Mutants detected"
-            note={`missed ${report.totals.missed} · inconclusive ${report.totals.inconclusive}`}
+            note={`missed ${report.totals.missed} · inconclusive ${report.totals.inconclusive} · invalid ${report.totals.invalid ?? 0}`}
           />
           <MetricCard
             accent="blue"
             icon="pulse"
             value={pct(report.totals.detected, report.totals.mutations)}
             label="Detection rate"
-            note={`denominator: ${report.totals.mutations} mutants (inconclusives included)`}
+            note={`denominator: ${report.totals.mutations} mutants (all mutations; missed, inconclusive and invalid count as not detected)`}
           />
           <MetricCard
             accent="amber"
@@ -159,8 +209,9 @@ export function ChangeDetectionView({ library }: { library: LibraryResponse | nu
           </>
         ) : (
           <p className="note">
-            Read-only historical evidence: fresh mutant runs in this session apply to the synthetic reference demo suite.
-            Select it above to execute mutants, or use Simulator to compare a model with the frozen oracle.
+            {anyRunnable
+              ? "Read-only historical evidence: fresh mutant runs in this session apply to the synthetic reference demo suite. Select it above to execute mutants, or use Simulator to compare a model with the frozen oracle."
+              : "Mutation execution is disabled in this mode. Committed reports remain read-only historical evidence."}
           </p>
         )}
       </Card>

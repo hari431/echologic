@@ -29,7 +29,7 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
   const [comparing, setComparing] = useState(false);
 
   useEffect(() => {
-    if (modelId === "" && models.length > 0) setModelId(models[0]?.id ?? "");
+    if (models.length > 0 && !models.some((entry) => entry.id === modelId)) setModelId(models[0]?.id ?? "");
   }, [models, modelId]);
   const model = models.find((entry) => entry.id === modelId);
   const scenarioIds = library?.scenarios[scenarioApp]?.[scenarioTier] ?? [];
@@ -37,7 +37,18 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
     if (scenarioIds.length > 0 && !scenarioIds.includes(scenarioId)) setScenarioId(scenarioIds[0] ?? "");
   }, [scenarioIds, scenarioId]);
 
+  function resetModelState(nextModelId: string): void {
+    setModelId(nextModelId);
+    setSteps([]);
+    setPendingValue("");
+    setSimulation(null);
+    setRunError(null);
+    setComparison(null);
+    setComparing(false);
+  }
+
   async function runSimulation(): Promise<void> {
+    if (running) return;
     setRunning(true);
     setRunError(null);
     setSimulation(null);
@@ -58,6 +69,7 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
   }
 
   async function runComparison(): Promise<void> {
+    if (comparing) return;
     setComparing(true);
     setComparison(null);
     try {
@@ -88,11 +100,7 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
           <ModelSelect
             models={models}
             value={modelId}
-            onChange={(value) => {
-              setModelId(value);
-              setSteps([]);
-              setSimulation(null);
-            }}
+            onChange={(value) => resetModelState(value)}
             id="sim-model-select"
           />
         </div>
@@ -270,14 +278,28 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
               <label htmlFor="scenario-app" className="field">
                 Demonstration app
               </label>
-              <select id="scenario-app" value={scenarioApp} onChange={(event) => setScenarioApp(event.target.value)}>
+              <select
+                id="scenario-app"
+                value={scenarioApp}
+                onChange={(event) => {
+                  setScenarioApp(event.target.value);
+                  setComparison(null);
+                }}
+              >
                 <option value="shopping">shopping</option>
                 <option value="booking">booking</option>
               </select>
               <label htmlFor="scenario-tier" className="field">
                 Tier
               </label>
-              <select id="scenario-tier" value={scenarioTier} onChange={(event) => setScenarioTier(event.target.value)}>
+              <select
+                id="scenario-tier"
+                value={scenarioTier}
+                onChange={(event) => {
+                  setScenarioTier(event.target.value);
+                  setComparison(null);
+                }}
+              >
                 {["recording", "heldout", "unseen", "boundary"].map((tier) => (
                   <option key={tier} value={tier}>
                     {tier}
@@ -287,7 +309,14 @@ export function SimulatorView({ library }: { library: LibraryResponse | null }) 
               <label htmlFor="scenario-id" className="field">
                 Scenario
               </label>
-              <select id="scenario-id" value={scenarioId} onChange={(event) => setScenarioId(event.target.value)}>
+              <select
+                id="scenario-id"
+                value={scenarioId}
+                onChange={(event) => {
+                  setScenarioId(event.target.value);
+                  setComparison(null);
+                }}
+              >
                 {scenarioIds.map((id) => (
                   <option key={id} value={id}>
                     {id}

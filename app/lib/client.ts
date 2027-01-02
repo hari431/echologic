@@ -38,6 +38,63 @@ export function sourceLabel(extracted: boolean): { text: string; tone: "live" | 
     : { text: "Synthetic reference — not Gemini", tone: "synthetic" };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Normalizes an unknown extraction response payload (including API guard errors such as
+ * `{ ok: false, error, status, message }`) into the shape the Reconstruct panel renders.
+ * Returns null when the payload is too malformed to interpret.
+ */
+export function normalizeExtractResponse(raw: unknown): import("./types").ExtractResponse | null {
+  if (!isRecord(raw)) return null;
+  const status =
+    typeof raw["status"] === "string" && raw["status"] !== ""
+      ? raw["status"]
+      : typeof raw["error"] === "string" && raw["error"] !== ""
+        ? raw["error"]
+        : null;
+  if (status === null) return null;
+  const budgetRaw = isRecord(raw["budget"]) ? raw["budget"] : null;
+  const budget =
+    budgetRaw !== null
+      ? {
+          limit: typeof budgetRaw["limit"] === "number" ? budgetRaw["limit"] : 0,
+          used: typeof budgetRaw["used"] === "number" ? budgetRaw["used"] : 0,
+          remaining: typeof budgetRaw["remaining"] === "number" ? budgetRaw["remaining"] : 0,
+        }
+      : { limit: 0, used: 0, remaining: 0 };
+  const diagnostics = Array.isArray(raw["diagnostics"])
+    ? raw["diagnostics"].filter(
+        (entry): entry is import("./types").Diagnostic =>
+          isRecord(entry) && typeof entry["path"] === "string" && typeof entry["message"] === "string",
+      )
+    : [];
+  const usage = Array.isArray(raw["usage"])
+    ? raw["usage"].filter((entry): entry is import("./types").UsageEntry => isRecord(entry) && typeof entry["requestId"] === "string")
+    : [];
+  const normalized: import("./types").ExtractResponse = {
+    status,
+    requestId: typeof raw["requestId"] === "string" ? raw["requestId"] : "",
+    diagnostics,
+    attempts: typeof raw["attempts"] === "number" && Number.isFinite(raw["attempts"]) ? raw["attempts"] : 0,
+    usage,
+    budget,
+  };
+  if (typeof raw["code"] === "string") normalized.code = raw["code"];
+  else if (typeof raw["error"] === "string") normalized.code = raw["error"];
+  if (typeof raw["message"] === "string") normalized.message = raw["message"];
+  if (typeof raw["geminiModel"] === "string") normalized.geminiModel = raw["geminiModel"];
+  if (typeof raw["compiledDigest"] === "string") normalized.compiledDigest = raw["compiledDigest"];
+  if (typeof raw["repaired"] === "boolean") normalized.repaired = raw["repaired"];
+  if (raw["model"] !== undefined) normalized.model = raw["model"];
+  if (isRecord(raw["registration"]) && typeof raw["registration"]["status"] === "string") {
+    normalized.registration = raw["registration"] as unknown as import("./types").RegistrationSummary;
+  }
+  return normalized;
+}
+
 export const STATUS_LABELS: Record<string, string> = {
   ok: "Extraction complete",
   "invalid-input": "Upload rejected",

@@ -209,7 +209,7 @@ export type MutationResult = {
 export type MutationReport = {
   generatedBy: string;
   methodology: string;
-  totals: { mutations: number; detected: number; missed: number; inconclusive: number };
+  totals: { mutations: number; detected: number; missed: number; inconclusive: number; invalid?: number };
   detectionRate: number;
   results: MutationResult[];
   reportDigest: string;
@@ -253,6 +253,28 @@ export type FreshVerificationResponse =
       diagnostics?: Diagnostic[];
     };
 
+export type CurrentVerificationEvidence = {
+  source: string;
+  label: string;
+  report: ConformanceReport;
+  evaluation: import("./evidence").AcceptedEvaluation | null;
+  freshSource: string | null;
+  freshMatchesAccepted: boolean | null;
+};
+
+export type CurrentMutationEvidence = {
+  source: string;
+  kind: ProvenanceKind;
+  extracted: boolean;
+  label: string;
+  report: MutationReport;
+};
+
+export type CurrentEvidence = {
+  acceptedVerification: CurrentVerificationEvidence | null;
+  freshMutations: CurrentMutationEvidence[];
+};
+
 export type LibraryResponse = {
   mode?: "local" | "public";
   models: ModelEntry[];
@@ -264,6 +286,7 @@ export type LibraryResponse = {
   scenarios: Record<string, Record<string, string[]>>;
   registry?: RegistryState;
   verificationEvidence?: EvidenceSummary[];
+  currentEvidence?: CurrentEvidence;
 };
 
 export type TraceStep = {

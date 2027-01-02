@@ -30,6 +30,24 @@ export type LabReports = {
 
 export type DemoApp = { id: string; name: string; href: string; note: string };
 
+export type CurrentEvidence = {
+  acceptedVerification: {
+    source: string;
+    label: string;
+    report: unknown;
+    evaluation: unknown | null;
+    freshSource: string | null;
+    freshMatchesAccepted: boolean | null;
+  } | null;
+  freshMutations: Array<{
+    source: string;
+    kind: ModelSourceKind;
+    extracted: boolean;
+    label: string;
+    report: unknown;
+  }>;
+};
+
 export type LabRegistryState = {
   storeDir: string;
   builtinCount: number;
@@ -150,6 +168,86 @@ export function loadReports(mode: OperatingMode = "local"): LabReports {
     });
   }
   return { conformance, mutations };
+}
+
+function recordOf(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function isVerificationReport(value: unknown): boolean {
+  const record = recordOf(value);
+  return (
+    record !== null &&
+    typeof record["reportDigest"] === "string" &&
+    recordOf(record["overall"]) !== null &&
+    recordOf(record["ledger"]) !== null &&
+    recordOf(record["tiers"]) !== null
+  );
+}
+
+function isMutationReport(value: unknown): boolean {
+  const record = recordOf(value);
+  return (
+    record !== null &&
+    typeof record["reportDigest"] === "string" &&
+    recordOf(record["totals"]) !== null &&
+    Array.isArray(record["results"])
+  );
+}
+
+/**
+ * Independently accepted benchmark and fresh mutation evidence produced after the historical
+ * reports. These are kept separate from `loadReports()` so historical committed artifacts and
+ * current re-run evidence are never silently mixed.
+ */
+export function loadCurrentEvidence(root: string = process.cwd()): CurrentEvidence {
+  const acceptedSource = "reports/el-03-r09/application-c-compact.verify.json";
+  const acceptedReport = readJson(resolve(root, acceptedSource));
+  const acceptedUsable = isVerificationReport(acceptedReport) ? acceptedReport : null;
+  const evaluationRaw = readJson(resolve(root, "reports/el-03-r09/evaluation.json"));
+  const evaluation = recordOf(evaluationRaw) !== null ? evaluationRaw : null;
+  const freshSource = "reports/el-qa-04/application-c-compact.verify.json";
+  const freshReport = readJson(resolve(root, freshSource));
+  const acceptedDigest = recordOf(acceptedUsable)?.["reportDigest"];
+  const freshDigest = recordOf(freshReport)?.["reportDigest"];
+  const freshMatchesAccepted =
+    typeof acceptedDigest === "string" && typeof freshDigest === "string" ? acceptedDigest === freshDigest : null;
+  const acceptedVerification =
+    acceptedUsable === null
+      ? null
+      : {
+          source: acceptedSource,
+          label:
+            "Accepted tip-calculator benchmark — EL-03-R09 verification (current evidence, not the historical R08 report)",
+          report: acceptedUsable,
+          evaluation,
+          freshSource: typeof freshDigest === "string" ? freshSource : null,
+          freshMatchesAccepted,
+        };
+  const freshMutations: CurrentEvidence["freshMutations"] = [];
+  const tipMutations = readJson(resolve(root, "reports/el-qa-04/tip-calculator.compact.mutations.json"));
+  if (isMutationReport(tipMutations)) {
+    freshMutations.push({
+      source: "reports/el-qa-04/tip-calculator.compact.mutations.json",
+      kind: "live-gemini",
+      extracted: true,
+      label:
+        "Fresh tip-calculator mutation run — current candidate (EL-QA-04), separate from the historical reports below",
+      report: tipMutations,
+    });
+  }
+  const labMutations = readJson(resolve(root, "reports/el-qa-04/mutations.verify.json"));
+  if (isMutationReport(labMutations)) {
+    freshMutations.push({
+      source: "reports/el-qa-04/mutations.verify.json",
+      kind: "synthetic-reference",
+      extracted: false,
+      label:
+        "Fresh synthetic lab mutation run — current candidate (EL-QA-04), separate from the historical reports below",
+      report: labMutations,
+    });
+  }
+  return { acceptedVerification, freshMutations };
 }
 
 export function listDemoApps(): DemoApp[] {

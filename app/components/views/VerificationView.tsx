@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import type { FreshVerificationResponse, LibraryResponse, ModelEntry } from "../../lib/types";
+import type { CurrentVerificationEvidence, FreshVerificationResponse, LibraryResponse, ModelEntry } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
+import { acceptedBenchmarkSummary } from "../../lib/evidence";
 import { accuracyLine, conformanceSummary } from "../../lib/metrics";
 import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, ProgressBar, SectionHead, SourceBadge, UnsupportedState } from "../ui";
 import { Icon } from "../Icon";
@@ -10,11 +11,12 @@ const TIERS = ["recording", "heldout", "unseen", "boundary"];
 function VerificationAvailability({ library }: { library: LibraryResponse }) {
   const models = library.models;
   if (models.length === 0) return null;
+  const reportApps = new Set(library.reports.conformance.map((entry) => entry.report.app));
   return (
     <Card accent="blue">
       <SectionHead
         title="Model verification availability"
-        subtitle="Frozen oracle scenarios exist only for the two EL-02 lab applications; other models are reported as unsupported until independent scenario evidence is provided."
+        subtitle="Ad-hoc simulator comparison against frozen lab oracle scenarios is available for the two EL-02 lab applications. Models with a committed conformance report show that evidence; other models remain unsupported until independent scenario evidence is provided."
       />
       <div className="table-scroll">
         <table className="data">
@@ -28,6 +30,7 @@ function VerificationAvailability({ library }: { library: LibraryResponse }) {
           <tbody>
             {models.map((model) => {
               const supported = model.app === "shopping" || model.app === "booking";
+              const hasReport = model.app !== null && reportApps.has(model.app);
               return (
                 <tr key={model.id}>
                   <td>{model.name}</td>
@@ -37,6 +40,8 @@ function VerificationAvailability({ library }: { library: LibraryResponse }) {
                   <td>
                     {supported ? (
                       <Badge tone="ok">Frozen oracle scenarios available</Badge>
+                    ) : hasReport ? (
+                      <Badge tone="ok">Committed conformance report available — see the evidence below</Badge>
                     ) : (
                       <Badge tone="warn">Unsupported verification — no scenario evidence</Badge>
                     )}
@@ -47,6 +52,84 @@ function VerificationAvailability({ library }: { library: LibraryResponse }) {
           </tbody>
         </table>
       </div>
+    </Card>
+  );
+}
+
+function AcceptedBenchmarkCard({ accepted }: { accepted: CurrentVerificationEvidence }) {
+  const report = accepted.report;
+  if (report === undefined || report === null || typeof report !== "object") return null;
+  const summary = acceptedBenchmarkSummary(report, accepted.evaluation);
+  return (
+    <Card accent="teal">
+      <SectionHead
+        title="Accepted benchmark — tip-calculator"
+        subtitle="EL-03-R09 verification of the unchanged R08 Gemini model. Current accepted evidence, kept separate from the historical reports selector below."
+      />
+      <p className="result-head">
+        <Badge tone="ok" icon="check">
+          Current accepted evidence — R09
+        </Badge>
+        <span className="note">
+          {accepted.freshMatchesAccepted === true
+            ? `Fresh offline EL-QA-04 re-run reproduces the accepted report digest (${accepted.freshSource ?? "fresh re-run"}).`
+            : accepted.freshMatchesAccepted === false
+              ? "Warning: the fresh EL-QA-04 re-run digest differs from the accepted report digest."
+              : "A fresh offline re-run record is not present next to the accepted report."}
+        </span>
+      </p>
+      <div className="accuracy-grid">
+        <div className="accuracy-card accent-violet">
+          <span className="eyebrow">Scenarios</span>
+          <strong>
+            {summary.stepPerfectScenarios} / {summary.scenarios} scenarios
+          </strong>
+          <span className="note">Scenarios whose compared steps are all step-perfect</span>
+        </div>
+        <div className="accuracy-card accent-amber">
+          <span className="eyebrow">Authored steps</span>
+          <strong>
+            {summary.stepPerfect} / {summary.steps} authored steps
+          </strong>
+          <span className="note">Step-perfect steps ÷ all authored steps</span>
+        </div>
+        <div className="accuracy-card accent-teal">
+          <span className="eyebrow">Declared value comparisons</span>
+          <strong>
+            {summary.valuesMatched} / {summary.valuesChecked} comparisons
+          </strong>
+          <span className="note">Only the comparison fields declared in the frozen scenarios</span>
+        </div>
+        <div className="accuracy-card accent-blue">
+          <span className="eyebrow">Representative derived examples</span>
+          <strong>
+            {summary.representative.matched} / {summary.representative.total} matches
+          </strong>
+          <span className="note">Against frozen scenario states; not-applicable nulls are skipped</span>
+        </div>
+      </div>
+      <div className="overall-chips">
+        <Badge tone="ok">{summary.confirmedIds.length} confirmed transitions</Badge>
+        <Badge tone="err">{summary.refutedIds.length} refuted</Badge>
+        <Badge tone="warn">{summary.unexploredIds.length} unexplored — not confirmed</Badge>
+        <Badge tone="neutral">{summary.unsupportedIds.length} unsupported</Badge>
+      </div>
+      {summary.unexploredIds.length > 0 && (
+        <p className="note">
+          Unexplored behaviour (not confirmed):{" "}
+          {summary.unexploredIds.map((id, index) => (
+            <span key={id}>
+              {index > 0 ? " · " : ""}
+              <code>{id}</code>
+            </span>
+          ))}
+        </p>
+      )}
+      <p className="note">
+        Declared comparisons cover only the fields declared by the frozen scenarios; they are not proof of complete
+        application equivalence. Verification version <code>{summary.verificationVersion ?? "—"}</code> · report digest{" "}
+        <code>{summary.reportDigest ?? "—"}</code>.
+      </p>
     </Card>
   );
 }
@@ -330,9 +413,11 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
   if (library === null) {
     return <LoadingState label="Reading committed conformance reports." title="Loading verification reports" />;
   }
+  const accepted = library.currentEvidence?.acceptedVerification ?? null;
   if (reports.length === 0) {
     return (
       <div className="stack">
+        {accepted !== null && <AcceptedBenchmarkCard accepted={accepted} />}
         <EmptyState title="No conformance reports available" icon="check">
           Verification reports appear here once a model has been scored against frozen scenarios.
         </EmptyState>
@@ -347,6 +432,7 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
 
   return (
     <div className="stack">
+      {accepted !== null && <AcceptedBenchmarkCard accepted={accepted} />}
       <Card accent="amber">
         <div className="control-row spread">
           <div className="control-row tight">
@@ -377,7 +463,9 @@ export function VerificationView({ library }: { library: LibraryResponse | null 
             <Badge tone="warn" icon="alert">
               Historical evidence — committed report on disk
             </Badge>
-            <span className="note">Preserved artifact; not re-executed in this session.</span>
+            <span className="note">
+              Preserved artifact; not re-executed in this session and not mixed with the accepted benchmark above.
+            </span>
           </p>
         )}
         {entry !== undefined && (

@@ -1725,6 +1725,21 @@ iframe.lab-frame.tall {
   .accuracy-grid {
     grid-template-columns: 1fr;
   }
+
+  .control-row.tight {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .control-row.tight select,
+  .control-row.tight input[type="text"] {
+    flex: 1 1 220px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 720px) {

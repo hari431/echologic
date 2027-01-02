@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BudgetResponse, ExtractResponse, ModelCatalogEntry, ModelCatalogResponse, RegistrationSummary } from "../../lib/types";
 import type { SectionId } from "../../lib/navigation";
-import { downloadJson, probeDurationMs, STATUS_LABELS } from "../../lib/client";
+import { downloadJson, normalizeExtractResponse, probeDurationMs, STATUS_LABELS } from "../../lib/client";
 import { SHARED_EXTRACTION_LIMITS } from "../../../src/extract/shared-limits.js";
 import { Badge, Button, Card, EmptyState, LoadingState, SectionHead, WarningNote } from "../ui";
 import { Icon } from "../Icon";
@@ -66,6 +66,7 @@ export function ReconstructView({
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [fileNotice, setFileNotice] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<ModelCatalogResponse | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [selectedModel, setSelectedModel] = useState<string>("");
@@ -114,8 +115,36 @@ export function ReconstructView({
     }
   }
 
+  function chooseFiles(list: FileList | null): void {
+    const chosen = Array.from(list ?? []);
+    const accepted: File[] = [];
+    const problems: string[] = [];
+    for (const file of chosen) {
+      const extensionOk = /\.(webm|mp4)$/i.test(file.name);
+      const typeOk = file.type === "" ? extensionOk : file.type === "video/webm" || file.type === "video/mp4" || extensionOk;
+      if (!typeOk) {
+        problems.push(`${file.name} is not a webm or mp4 recording`);
+        continue;
+      }
+      if (file.size > MAX_RECORDING_MB * 1024 * 1024) {
+        problems.push(`${file.name} exceeds the ${MAX_RECORDING_MB} MB limit`);
+        continue;
+      }
+      accepted.push(file);
+    }
+    let kept = accepted;
+    if (accepted.length > MAX_RECORDINGS) {
+      kept = accepted.slice(0, MAX_RECORDINGS);
+      problems.push(`Only the first ${MAX_RECORDINGS} recordings are kept (the upload limit is ${MAX_RECORDINGS} files).`);
+    }
+    setFiles(kept);
+    setFileNotice(problems.length > 0 ? problems.join(" · ") : null);
+    setRequestError(null);
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    if (busy) return;
     if (files.length === 0) {
       setRequestError("Choose at least one webm or mp4 recording.");
       return;
@@ -136,7 +165,16 @@ export function ReconstructView({
       if (selectedModel !== "") form.set("model", selectedModel);
       for (const file of files) form.append("recordings", file, file.name);
       const response = await fetch("/api/extract", { method: "POST", body: form });
-      const payload = (await response.json()) as ExtractResponse;
+      let raw: unknown;
+      try {
+        raw = await response.json();
+      } catch {
+        throw new Error(`The server returned an unreadable response (HTTP ${response.status}).`);
+      }
+      const payload = normalizeExtractResponse(raw);
+      if (payload === null) {
+        throw new Error(`The server returned an unexpected response (HTTP ${response.status}).`);
+      }
       onResult(payload);
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : "Upload failed");
@@ -182,6 +220,7 @@ export function ReconstructView({
                 onChange={(event) => setNeutralLabel(event.target.value)}
                 required
                 maxLength={60}
+                disabled={busy}
               />
             </div>
             <div className="row">
@@ -194,12 +233,18 @@ export function ReconstructView({
                 type="file"
                 accept="video/webm,video/mp4"
                 multiple
-                onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, MAX_RECORDINGS))}
+                disabled={busy}
+                onChange={(event) => chooseFiles(event.target.files)}
               />
               {files.length > 0 && (
                 <p className="note">
                   {files.length} file{files.length === 1 ? "" : "s"}, {(totalBytes / (1024 * 1024)).toFixed(1)} MB total
                 </p>
+              )}
+              {fileNotice !== null && (
+                <WarningNote title="Recording selection problem">
+                  {fileNotice}
+                </WarningNote>
               )}
             </div>
             <div className="row">
@@ -245,14 +290,20 @@ export function ReconstructView({
               )}
             </div>
             <div className="row checkline">
-              <input id="consent" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              <input
+                id="consent"
+                type="checkbox"
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+                disabled={busy}
+              />
               <label htmlFor="consent">
                 I am authorized to record this application, and the recording contains no personal or confidential data. I
                 understand the free Gemini tier may use prompts to improve Google products.
               </label>
             </div>
             <div className="button-row">
-              <Button type="submit" variant="primary" icon="upload" disabled={busy}>
+              <Button type="submit" variant="primary" icon="upload" disabled={busy} aria-busy={busy}>
                 {busy ? "Extracting with Gemini…" : "Upload and extract"}
               </Button>
               {status !== null && !budgetExhausted && (
@@ -261,7 +312,11 @@ export function ReconstructView({
                 </span>
               )}
             </div>
-            {requestError !== null && <p className="badge err">{requestError}</p>}
+            {requestError !== null && (
+              <p className="badge err" role="alert">
+                {requestError}
+              </p>
+            )}
             {busy && (
               <p className="progress-line" role="status">
                 <span className="spinner" aria-hidden="true" /> Sending recording(s) to Gemini and validating the returned
@@ -318,7 +373,7 @@ export function ReconstructView({
               </p>
               {result.message !== undefined && <p className="note">{result.message}</p>}
               <p className="usage-line">
-                Request <code>{result.requestId.slice(0, 8)}</code>
+                Request {result.requestId !== "" ? <code>{result.requestId.slice(0, 8)}</code> : <span className="note">not issued</span>}
                 {result.geminiModel !== undefined && (
                   <>
                     {" "}

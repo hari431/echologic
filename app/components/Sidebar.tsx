@@ -6,12 +6,14 @@ export function Sidebar({
   active,
   open,
   status,
+  statusError = false,
   onNavigate,
   onClose,
 }: {
   active: SectionId;
   open: boolean;
   status: BudgetResponse | null;
+  statusError?: boolean;
   onNavigate: (id: SectionId) => void;
   onClose: () => void;
 }) {
@@ -64,13 +66,23 @@ export function Sidebar({
             <span className="eyebrow">Runtime</span>
             <div className="runtime-line">
               <Icon name="spark" size={14} />
-              <span>{status === null ? "Reading runtime status…" : status.geminiKeyConfigured ? "Gemini key configured" : "Gemini key missing"}</span>
+              <span>
+                {status === null
+                  ? statusError
+                    ? "Runtime status unavailable"
+                    : "Reading runtime status…"
+                  : status.geminiKeyConfigured
+                    ? "Gemini key configured"
+                    : "Gemini key missing"}
+              </span>
             </div>
             <div className="runtime-line">
               <Icon name="pulse" size={14} />
               <span>
                 {status === null
-                  ? "Budget: reading…"
+                  ? statusError
+                    ? "Budget unavailable"
+                    : "Budget: reading…"
                   : `Generation budget: ${status.budget.used}/${status.budget.limit} used`}
               </span>
             </div>

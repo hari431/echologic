@@ -56,10 +56,12 @@ const PIPELINE: Array<{ label: string; icon: IconName; support: string }> = [
 export function HomeView({
   library,
   status,
+  statusError = false,
   onNavigate,
 }: {
   library: LibraryResponse | null;
   status: BudgetResponse | null;
+  statusError?: boolean;
   onNavigate: (section: SectionId) => void;
 }) {
   const models = library?.models ?? [];
@@ -218,9 +220,21 @@ export function HomeView({
           <SectionHead title="Evidence labels" subtitle="Every number carries its provenance." />
           <EvidenceLegend />
           <div className="chip-row">
-            <Chip icon="spark">{status === null ? "Runtime status: reading…" : status.geminiKeyConfigured ? "Gemini key configured" : "Gemini key missing"}</Chip>
+            <Chip icon="spark">
+              {status === null
+                ? statusError
+                  ? "Runtime status unavailable"
+                  : "Runtime status: reading…"
+                : status.geminiKeyConfigured
+                  ? "Gemini key configured"
+                  : "Gemini key missing"}
+            </Chip>
             <Chip icon="pulse">
-              {status === null ? "Budget: reading…" : `${status.budget.remaining} of ${status.budget.limit} generation requests remaining`}
+              {status === null
+                ? statusError
+                  ? "Budget: unavailable"
+                  : "Budget: reading…"
+                : `${status.budget.remaining} of ${status.budget.limit} generation requests remaining`}
             </Chip>
           </div>
         </Card>

@@ -204,6 +204,17 @@ try {
   check(tipVerificationText.includes("Live Gemini extraction"), "verification: tip report carries the live Gemini badge");
   check(tipVerificationText.includes("10 / 25 (40.0%)") && tipVerificationText.includes("25 / 34 (73.5%)") && tipVerificationText.includes("10 / 34 (29.4%)"), "verification: tip report shows all-authored-step 10/34, step accuracy 10/25 and 73.5% coverage");
   check(tipVerificationText.includes("Historical evidence caveat"), "verification: tip report shows the single-recording evidence caveat");
+  check(tipVerificationText.includes("Accepted benchmark — tip-calculator"), "verification: accepted benchmark card is shown");
+  check(
+    tipVerificationText.includes("10 / 10 scenarios") &&
+      tipVerificationText.includes("34 / 34 authored steps") &&
+      tipVerificationText.includes("136 / 136 comparisons") &&
+      tipVerificationText.includes("4 / 4 matches") &&
+      tipVerificationText.includes("9 confirmed transitions") &&
+      tipVerificationText.includes("3 unexplored — not confirmed"),
+    "verification: accepted benchmark displays 10/10 scenarios, 34/34 steps, 136/136 comparisons, 4/4 representative matches, 9 confirmed and 3 unexplored transitions",
+  );
+  check(tipVerificationText.includes("not proof of complete application equivalence"), "verification: declared comparisons are not described as complete equivalence");
   await page.screenshot({ path: resolve(outputDir, "el-ui-01-verification-metrics.png"), fullPage: true });
   checks.push("shot el-ui-01-verification-metrics.png");
 
@@ -217,9 +228,16 @@ try {
   await page.selectOption("#mutation-report-select", "reports/tip-calculator.mutations.json");
   await page.waitForTimeout(200);
   const tipText = await page.locator("main").innerText();
+  const historicalTipCard = await page.locator("section.card", { has: page.locator("#mutation-report-select") }).innerText();
   check(tipText.includes("3 / 6"), "change detection: live tip report displays 3 / 6");
-  check(tipText.includes("Live Gemini extraction"), "change detection: live tip report is labelled live Gemini");
-  check(tipText.includes("Synthetic reference — not Gemini") === false, "change detection: live tip report is not labelled synthetic");
+  check(historicalTipCard.includes("Live Gemini extraction"), "change detection: live tip report is labelled live Gemini");
+  check(historicalTipCard.includes("Synthetic reference — not Gemini") === false, "change detection: live tip report is not labelled synthetic");
+  check(tipText.includes("Fresh mutation evidence — current candidate"), "change detection: fresh mutation evidence card is shown separately");
+  check(
+    tipText.includes("5 / 6 detected (83.33%)") && tipText.includes("TP-06 missed") && tipText.includes("Missed (not detected): TP-06"),
+    "change detection: fresh tip evidence reports 5/6 with TP-06 missed and not detected",
+  );
+  check(tipText.includes("16 / 16 detected (100.00%)"), "change detection: fresh lab evidence reports 16/16");
   check(tipText.includes("Historical evidence — committed report, read only"), "change detection: live tip report is marked as historical evidence");
   check(tipText.includes("Historical evidence vs executable verification"), "change detection: historical vs executable explanation is present");
   check(tipText.includes("Run selected (") === false, "change detection: historical report exposes no run controls");
@@ -252,6 +270,10 @@ try {
   check(labText.includes("Historical evidence caveat"), "laboratory: historical evidence caveat is shown for affected reports");
   check(labText.includes("Diagnostics & budget"), "laboratory: diagnostics and budget section present");
   check(labText.includes("Generation usage"), "laboratory: generation usage table present");
+  check(
+    labText.includes("Current accepted benchmark (EL-03-R09") && labText.includes("Fresh mutation evidence (EL-QA-04 — not historical)"),
+    "laboratory: current accepted benchmark and fresh mutation evidence are labelled separately",
+  );
 
   // Reconstruct: upload warnings and empty state, without calling Gemini
   await openSection(page, SECTIONS[1], VIEWPORTS[0]);
@@ -293,6 +315,12 @@ try {
       library.reports.conformance.filter((entry) => entry.evidenceCaveat?.recordingsAttached === 1).length === 2 &&
       library.reports.mutations.filter((entry) => entry.evidenceCaveat?.recordingsAttached === 1).length === 2,
     "api: historical single-recording evidence caveats are attached to models, conformance and mutation reports",
+  );
+  check(
+    library.currentEvidence?.acceptedVerification?.report?.overall?.scenarios === 10 &&
+      library.currentEvidence?.acceptedVerification?.freshMatchesAccepted === true &&
+      library.currentEvidence?.freshMutations?.length === 2,
+    "api: current accepted benchmark and fresh mutation evidence are exposed separately from historical reports",
   );
 
   await context.close();

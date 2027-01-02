@@ -1,5 +1,6 @@
 import type { BudgetResponse, ExtractResponse, LibraryResponse } from "../../lib/types";
 import { downloadJson, pct } from "../../lib/client";
+import { acceptedBenchmarkSummary, mutationReportSummary } from "../../lib/evidence";
 import { accuracyLine, conformanceSummary } from "../../lib/metrics";
 import { provenanceCounts } from "../../lib/provenance";
 import { Badge, Button, Card, EmptyState, EvidenceCaveatNote, LoadingState, MetricCard, ProgressBar, SectionHead, SourceBadge, WarningNote } from "../ui";
@@ -21,6 +22,12 @@ export function LaboratoryView({
   const mutationCounts = provenanceCounts(mutations);
   const usage = lastResult !== null && lastResult.usage.length > 0 ? lastResult.usage : status?.usage ?? [];
   const diagnostics = lastResult?.diagnostics ?? [];
+  const accepted = library?.currentEvidence?.acceptedVerification ?? null;
+  const freshMutations = library?.currentEvidence?.freshMutations ?? [];
+  const acceptedSummary =
+    accepted !== null && accepted.report !== undefined && accepted.report !== null
+      ? acceptedBenchmarkSummary(accepted.report, accepted.evaluation)
+      : null;
 
   if (library === null) {
     return <LoadingState label="Reading committed reports, summaries and digests." title="Loading laboratory" />;
@@ -134,6 +141,18 @@ export function LaboratoryView({
           steps · all-authored-step accuracy = step-perfect steps ÷ all authored steps · full-scenario accuracy =
           scenarios with every compared step correct ÷ scenarios.
         </p>
+        {acceptedSummary !== null && (
+          <p className="note">
+            Current accepted benchmark (EL-03-R09 — not the historical R08 report):{" "}
+            <strong>
+              {acceptedSummary.stepPerfectScenarios} / {acceptedSummary.scenarios} scenarios
+            </strong>{" "}
+            · {acceptedSummary.stepPerfect} / {acceptedSummary.steps} authored steps · {acceptedSummary.valuesMatched} /{" "}
+            {acceptedSummary.valuesChecked} declared comparisons · {acceptedSummary.confirmedIds.length} confirmed ·{" "}
+            {acceptedSummary.unexploredIds.length} unexplored (not confirmed). Declared comparisons are not proof of
+            complete application equivalence; see Verification.
+          </p>
+        )}
         {conformance.map((entry) => (
           <div key={`caveat-${entry.source}`}>
             <EvidenceCaveatNote caveat={entry.evidenceCaveat} />
@@ -147,10 +166,28 @@ export function LaboratoryView({
           subtitle="Historical mutation evidence, reported separately per provenance and never conflated with Gemini accuracy."
         />
         <WarningNote title="Historical evidence vs executable verification">
-          These mutation reports are committed evidence captured by earlier laboratory runs — they are recorded results,
-          not a live verification of the current code. Executable verification in this session comes from running the
-          synthetic mutant suite in Change Detection and from simulator predictions compared against the frozen oracle.
+          {library.mode === "public"
+            ? "These mutation reports are committed evidence captured by earlier laboratory runs — they are recorded results. Mutation execution is disabled in public mode; committed reports remain available as read-only historical evidence."
+            : "These mutation reports are committed evidence captured by earlier laboratory runs — they are recorded results, not a live verification of the current code. Executable verification in this session comes from running the synthetic mutant suite in Change Detection and from simulator predictions compared against the frozen oracle."}
         </WarningNote>
+        {freshMutations.length > 0 && (
+          <div className="stack-tight">
+            <h3>Fresh mutation evidence (EL-QA-04 — not historical)</h3>
+            {freshMutations.map((item) => {
+              const summary = mutationReportSummary(item.report);
+              return (
+                <p key={item.source} className="note">
+                  <strong>
+                    {summary.detected} / {summary.mutations} detected ({summary.score})
+                  </strong>{" "}
+                  · missed {summary.missed}
+                  {summary.missedIds.length > 0 ? ` (${summary.missedIds.join(", ")})` : ""} · inconclusive{" "}
+                  {summary.inconclusive} · invalid {summary.invalid} · <code>{item.source}</code>
+                </p>
+              );
+            })}
+          </div>
+        )}
         {mutations.length === 0 ? (
           <EmptyState title="No mutation reports" icon="swap" />
         ) : (
@@ -166,7 +203,8 @@ export function LaboratoryView({
                     Historical evidence — committed report
                   </Badge>
                   <span className="note">
-                    missed {entry.report.totals.missed} · inconclusive {entry.report.totals.inconclusive}
+                    missed {entry.report.totals.missed} · inconclusive {entry.report.totals.inconclusive} · invalid{" "}
+                    {entry.report.totals.invalid ?? 0}
                   </span>
                 </div>
                 <p className="usage-line">
@@ -336,6 +374,8 @@ export function LaboratoryView({
                   live: "Live Gemini extraction models.",
                   recovered:
                     "Deterministically recovered Gemini models — preserved response normalized offline, no new generation call.",
+                  fresh:
+                    "Fresh current-candidate re-runs (EL-QA-04) kept separate from historical committed evidence.",
                 },
                 caveatSource: "fixtures/provenance/historical-evidence-caveats.json",
                 conformance: conformance.map((entry) => ({
@@ -354,6 +394,7 @@ export function LaboratoryView({
                   report: entry.report,
                 })),
                 budget: status?.budget ?? null,
+                currentEvidence: library.currentEvidence ?? null,
               })
             }
           >
