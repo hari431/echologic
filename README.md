@@ -151,6 +151,16 @@ this machine, so the image has **not** been executed locally; see
 [docs/EL-09-B.md](docs/EL-09-B.md) for build/run instructions, proxy/upload guidance, single-instance
 constraints and verdicts.
 
+**Deployment constraints (EL-QA-06R):** EchoLogic is a **single-instance** deployment that requires
+a **local, POSIX-style filesystem** for its data directory (`data/` in local mode, or the mounted
+`/app/data` volume in the container). Model registry writes, evidence writes and the durable
+generation budget are serialized with cross-process lock files (`registry.lock`, budget lock) and
+atomic temp-file renames on that filesystem; rate limiting and session concurrency guards are
+in-process. Running multiple instances against one data volume, or placing the data directory on a
+network filesystem without reliable `O_EXCL` create/rename semantics, is unsupported. Horizontal
+scaling would require a shared session store, shared rate limiter and shared locking, which are not
+implemented.
+
 ## What EchoLogic is not
 
 - It is **not** a claim of complete software equivalence from video. Behaviour with no evidence

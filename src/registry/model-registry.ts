@@ -287,7 +287,11 @@ function acquireStoreLock(
       };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
-        return { ok: false, message: error instanceof Error ? error.message : "could not create the registry lock" };
+        return {
+          ok: false,
+          message: `model store is unavailable: ${error instanceof Error ? error.message : "could not create the registry lock"}`,
+          unavailable: true,
+        };
       }
     }
     let stale = false;

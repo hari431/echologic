@@ -1,5 +1,5 @@
 import type { BudgetResponse, ExtractResponse, LibraryResponse } from "../../lib/types";
-import { budgetAriaLabel, budgetBlockDetail, budgetBlockHead, budgetMetricNote, budgetMetricValue } from "../../lib/budget";
+import { budgetAriaLabel, budgetBlockDetail, budgetBlockHead, budgetMetricValue, budgetState, budgetStateBadge, budgetStateNote } from "../../lib/budget";
 import { downloadJson, pct } from "../../lib/client";
 import { acceptedBenchmarkSummary, mutationReportSummary } from "../../lib/evidence";
 import { accuracyLine, conformanceSummary } from "../../lib/metrics";
@@ -11,12 +11,17 @@ export function LaboratoryView({
   status,
   lastResult,
   refreshStatus,
+  statusError = false,
 }: {
   library: LibraryResponse | null;
   status: BudgetResponse | null;
   lastResult: ExtractResponse | null;
   refreshStatus: () => Promise<void>;
+  statusError?: boolean;
 }) {
+  const budget = status?.budget ?? null;
+  const budgetDisplay = budgetState(budget, { error: statusError });
+  const budgetBadge = budgetStateBadge(budgetDisplay);
   const conformance = library?.reports.conformance ?? [];
   const mutations = library?.reports.mutations ?? [];
   const conformanceCounts = provenanceCounts(conformance);
@@ -68,9 +73,9 @@ export function LaboratoryView({
         <MetricCard
           accent="violet"
           icon="pulse"
-          value={status === null ? "—" : budgetMetricValue(status.budget)}
+          value={budget === null ? "—" : budgetMetricValue(budget)}
           label="Gemini generation requests used"
-          note={status === null ? "Reading budget…" : budgetMetricNote(status.budget)}
+          note={budgetStateNote(budget, { error: statusError })}
         />
       </div>
 
@@ -278,15 +283,24 @@ export function LaboratoryView({
               </Button>
             }
           />
-          {status !== null && status.budget.limit > 0 && (
+          {status === null || status.budget.limit <= 0 ? (
+            <div className="budget-block">
+              <div className="budget-head">
+                <span>{budgetBadge.label}</span>
+              </div>
+            </div>
+          ) : (
             <div className="budget-block">
               <div className="budget-head">
                 <span>
                   <strong>{budgetBlockHead(status.budget)}</strong> {budgetBlockDetail(status.budget)}
                 </span>
-                <Badge tone={status.geminiKeyConfigured ? "live" : "warn"} icon={status.geminiKeyConfigured ? "spark" : "alert"}>
-                  {status.geminiKeyConfigured ? "Gemini key configured" : "Gemini key missing"}
-                </Badge>
+                <span className="chip-row">
+                  <Badge tone={budgetBadge.tone}>{budgetBadge.label}</Badge>
+                  <Badge tone={status.geminiKeyConfigured ? "live" : "warn"} icon={status.geminiKeyConfigured ? "spark" : "alert"}>
+                    {status.geminiKeyConfigured ? "Gemini key configured" : "Gemini key missing"}
+                  </Badge>
+                </span>
               </div>
               <ProgressBar
                 numerator={status.budget.used}

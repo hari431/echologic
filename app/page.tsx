@@ -132,7 +132,13 @@ export default function HomePage() {
           {section === "verification" && <VerificationView library={library} />}
           {section === "changes" && <ChangeDetectionView library={library} />}
           {section === "laboratory" && (
-            <LaboratoryView library={library} status={status} lastResult={lastExtraction} refreshStatus={refreshStatus} />
+            <LaboratoryView
+              library={library}
+              status={status}
+              lastResult={lastExtraction}
+              refreshStatus={refreshStatus}
+              statusError={statusError}
+            />
           )}
           {section === "demos" && <DemosView library={library} />}
 

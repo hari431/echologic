@@ -5,5 +5,5 @@
     "incremental": false,
     "types": ["node"]
   },
-  "include": ["app", "tests/ui.regression.test.tsx", "tests/ui.qa05.test.tsx", "tests/persistence.qa06.test.tsx", "tests/helpers.ts", "next-env.d.ts"]
+  "include": ["app", "tests/ui.regression.test.tsx", "tests/ui.qa05.test.tsx", "tests/persistence.qa06.test.tsx", "tests/qa06r.test.tsx", "tests/helpers.ts", "next-env.d.ts"]
 }

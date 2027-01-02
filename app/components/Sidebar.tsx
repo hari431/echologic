@@ -1,5 +1,5 @@
 import { Icon, LogoMark } from "./Icon";
-import { budgetUsedLabel } from "../lib/budget";
+import { budgetStateLabel } from "../lib/budget";
 import { NAV_SECTIONS, type SectionId } from "../lib/navigation";
 import type { BudgetResponse } from "../lib/types";
 
@@ -79,13 +79,7 @@ export function Sidebar({
             </div>
             <div className="runtime-line">
               <Icon name="pulse" size={14} />
-              <span>
-                {status === null
-                  ? statusError
-                    ? "Budget unavailable"
-                    : "Budget: reading…"
-                  : `Generation budget: ${budgetUsedLabel(status.budget)}`}
-              </span>
+              <span>{budgetStateLabel(status?.budget ?? null, { error: statusError })}</span>
             </div>
           </div>
           <p className="aside-note">Evidence is always labelled live, synthetic or partial.</p>
