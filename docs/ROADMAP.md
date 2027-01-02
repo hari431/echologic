@@ -292,6 +292,14 @@ glance while preserving every existing capability and honest evidence label.
 - **Demo contribution:** evidence that reads honestly at a glance during the judged walkthrough.
 
 ### EL-09 — Hardening, deployment, submission pack
+**Status (EL-09-B, 2027-01-02): application hardening complete; public-mode deployment remains
+conditional and container execution is unverified.** Operating modes, anonymous session isolation,
+mutation lockdown, request/resource/disk controls, privacy headers, `/api/health`, production
+Dockerfile/.dockerignore and security regression tests are implemented. Zero Gemini requests; no
+public deployment or tunnel; Docker is unavailable on the local machine so the image was not built
+or run. Remaining blockers: verify image build/run and hosting proxy/TLS/upload/timeout settings,
+run a live public extraction with a host-supplied key, then record the demo video and assemble the
+submission pack. See [EL-09-B.md](EL-09-B.md).
 **Goal:** submit.
 
 - Deploy the demo with the key in host environment variables; rate limit the upload route; verify
@@ -376,3 +384,11 @@ did not author, closing the synthetic-only gap. EL-08 turns the core into the de
 - Introduced validated scenario, expected-state, profile and evidence-bundle contracts (`src/verify/contracts.ts`) and a profile-driven engine (`src/verify/generic.ts`) with no application-specific branches: action identifiers, visible labels, arbitrary typed parameter maps and multiple declared variable/derived/screen/message comparisons, preserving unresolved, ambiguous, unmodelled, unsupported and not-compared outcomes.
 - Moved alignment rules into declarative profiles (`fixtures/verify/profiles`) and migrated the shopping, booking and tip-calculator verifications through the reusable interfaces; shopping and tip-calculator reproduce their committed report digests, booking reproduces the pre-R03 HEAD harness output (committed historical report preserved unchanged).
 - Added a gitignored scenario-evidence store and `/api/verify/scenarios` so newly registered models can be verified freshly from independently imported evidence through the Verification UI, clearly separated from committed historical reports; offline synthetic parcel-postage acceptance passed end to end with zero Gemini requests. Documented in `docs/EL-AUDIT-R03.md`.
+
+
+## EL-09-B — Public deployment security and container readiness
+- Added explicit `local`/`public` operating modes with fail-closed public configuration, HMAC-signed anonymous session cookies, per-session model/evidence stores and ownership enforcement, session retention/quotas, immutable reference models and historical reports.
+- Disabled mutation subprocess execution in public mode (direct API calls blocked); local mode uses an environment allowlist, unique output path, concurrency lock and sanitized errors.
+- Enforced streamed request-body limits, WebM/MP4 metadata duration validation, aggregate video limits, per-route rate/concurrency guards, simulation/verification workload bounds, same-origin protection, stale-upload cleanup, disk-consumption caps, minimized public status, disabled public raw diagnostics, security headers/CSP and `/api/health`.
+- Added production Dockerfile and `.dockerignore` (non-root, Node 24, production deps only, persistent `/app/data`, healthcheck) with documented single-instance and proxy constraints; Docker was unavailable locally so container execution is unverified.
+- Added 22 security regression tests plus static container-readiness tests; all tests/typecheck/builds pass, browser verification 141/141, lifecycle self-test 53/53, zero Gemini requests. Full record and verdicts in `docs/EL-09-B.md`.

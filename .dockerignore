@@ -1,0 +1,36 @@
+# dependencies and build output (rebuilt inside the image)
+node_modules
+.pnpm-store
+.next
+out
+dist
+coverage
+*.tsbuildinfo
+
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# local runtime data, uploads and recordings
+data
+uploads
+recordings-local
+recordings
+reports/live/mutations-run.json
+reports/.mutant-work
+logs
+*.log
+
+# development and documentation artefacts
+.git
+.gitignore
+.commandcode
+docs
+tests
+docs/screenshots
+public/**/*.map
+
+# local tooling metadata
+.DS_Store
+Thumbs.db

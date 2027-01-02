@@ -7,6 +7,8 @@ import {
   type RegistryInvalidEntry,
 } from "../registry/model-registry.js";
 import { evidenceCaveatFor, type EvidenceCaveat } from "./evidence-caveats.js";
+import type { AccessScope } from "./access-scope.js";
+import type { OperatingMode } from "./operating-mode.js";
 
 export type { LabModelSummary, ModelSourceKind } from "../registry/model-registry.js";
 
@@ -53,8 +55,12 @@ export function listModels(): LabModelSummary[] {
   return defaultModelRegistry().list().models;
 }
 
-export function loadRegistryState(): LabRegistryState {
-  const listing = defaultModelRegistry().list();
+export function listModelsForScope(scope: AccessScope): LabModelSummary[] {
+  return defaultModelRegistry(scope.registryStoreDir === undefined ? {} : { storeDir: scope.registryStoreDir }).list().models;
+}
+
+export function loadRegistryState(scope?: AccessScope): LabRegistryState {
+  const listing = defaultModelRegistry(scope?.registryStoreDir === undefined ? {} : { storeDir: scope.registryStoreDir }).list();
   return {
     storeDir: listing.storeDir,
     builtinCount: listing.builtinCount,
@@ -64,7 +70,7 @@ export function loadRegistryState(): LabRegistryState {
   };
 }
 
-export function loadReports(): LabReports {
+export function loadReports(mode: OperatingMode = "local"): LabReports {
   const root = process.cwd();
   const conformance: LabReports["conformance"] = [];
   for (const app of ["shopping", "booking"]) {
@@ -110,8 +116,11 @@ export function loadReports(): LabReports {
       source: "reports/mutations.verify.json",
       kind: "synthetic-reference",
       extracted: false,
-      label: "Mutation lab — synthetic reference demo models (not a Gemini accuracy claim, rerunnable in this session)",
-      runnable: true,
+      label:
+        mode === "local"
+          ? "Mutation lab — synthetic reference demo models (not a Gemini accuracy claim, rerunnable in this session)"
+          : "Mutation lab — synthetic reference demo models (historical report; mutation execution is disabled in public mode)",
+      runnable: mode === "local",
       report: syntheticMutations,
       evidenceCaveat: evidenceCaveatFor(resolve(root, "reports/mutations.verify.json")),
     });
@@ -165,4 +174,13 @@ export function listScenarios(): Record<string, Record<string, string[]>> {
 
 export function findModel(id: string): LabModelSummary | null {
   return defaultModelRegistry().find(id);
+}
+
+/**
+ * Resolves a model inside an explicit access scope. In public mode the registry is rooted at the
+ * caller's session directory, so built-in reference models are visible while other sessions'
+ * imported or extracted models are neither readable nor enumerable.
+ */
+export function findModelForScope(id: string, scope: AccessScope): LabModelSummary | null {
+  return defaultModelRegistry(scope.registryStoreDir === undefined ? {} : { storeDir: scope.registryStoreDir }).find(id);
 }

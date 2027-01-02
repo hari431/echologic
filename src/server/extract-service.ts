@@ -1,7 +1,8 @@
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DurableGenerationBudget } from "../extract/durable-budget.js";
 import { EXTRACTION_LIMITS } from "../extract/limits.js";
+import { getOperatingConfig, limitsForMode } from "./operating-mode.js";
 import { ClientRateLimiter, GenerationBudget, Semaphore, type BudgetReservation } from "../extract/limiter.js";
 import {
   extractBehavioralModel,
@@ -84,9 +85,11 @@ export class ExtractionService {
   private readonly maxRetries: number;
   private readonly maxRepairs: number;
   private readonly diagnostics: ExtractionDiagnosticsStore | undefined;
+  private readonly usageLogPath: string;
 
   constructor(options: ExtractionServiceOptions = {}) {
     const logPath = options.usageLogPath ?? DEFAULT_USAGE_LOG;
+    this.usageLogPath = logPath;
     const limit = options.budgetLimit ?? configuredBudgetLimit() ?? EXTRACTION_LIMITS.defaultGenerationBudget;
     this.apiKey = options.apiKey ?? process.env["GEMINI_API_KEY"];
     this.budgetLimit = limit;
@@ -110,7 +113,7 @@ export class ExtractionService {
     this.maxRetries = options.maxRetries ?? (Number.isInteger(retriesEnv) && retriesEnv >= 0 ? retriesEnv : EXTRACTION_LIMITS.maxRetries);
     const repairsEnv = Number.parseInt(process.env["GEMINI_MAX_REPAIRS"] ?? "", 10);
     this.maxRepairs = options.maxRepairs ?? (Number.isInteger(repairsEnv) && repairsEnv >= 0 ? repairsEnv : EXTRACTION_LIMITS.maxRepairs);
-    const diagnosticsEnabled = (process.env["EXTRACTION_DIAGNOSTICS"] ?? "on") !== "off";
+    const diagnosticsEnabled = getOperatingConfig().mode !== "public" && (process.env["EXTRACTION_DIAGNOSTICS"] ?? "on") !== "off";
     this.diagnostics =
       options.diagnostics ??
       (options.transport === undefined && diagnosticsEnabled
@@ -155,6 +158,19 @@ export class ExtractionService {
           message: `Generation budget state could not be verified; no request was made: ${health.error}`,
         };
       }
+    }
+    const mode = getOperatingConfig().mode;
+    try {
+      if (statSync(this.usageLogPath).size > limitsForMode(mode).usageLogMaxBytes) {
+        return {
+          ...base,
+          status: "extraction-failed",
+          code: "STORAGE_QUOTA_EXHAUSTED",
+          message: "The durable usage ledger has reached its storage limit; extraction is disabled until an operator rotates it.",
+        };
+      }
+    } catch {
+      // A missing ledger is normal before the first extraction.
     }
     if (!request.consent) {
       return { ...base, status: "consent-required", code: "CONSENT_REQUIRED", message: "Explicit authorization consent is required before upload." };

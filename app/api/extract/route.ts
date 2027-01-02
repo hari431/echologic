@@ -1,15 +1,21 @@
+import { tmpdir } from "node:os";
 import { NextResponse } from "next/server";
 import { EXTRACTION_LIMITS } from "../../../src/extract/limits.js";
+import { cleanupStaleUploads } from "../../../src/extract/temp-store.js";
 import type { ExtractionRecordingInput } from "../../../src/extract/pipeline.js";
 import { getSharedExtractionService } from "../../../src/server/extract-service.js";
 import { registerExtractedModel } from "../../../src/server/extraction-registration.js";
+import { apiError, apiJson, beginApiRequest } from "../../../src/server/api-context.js";
+import { readBodyLimited } from "../../../src/server/http-security.js";
+import { probeMediaMetadata } from "../../../src/server/media-metadata.js";
+import { PUBLIC_LIMITS } from "../../../src/server/operating-mode.js";
+import { claimRoute } from "../../../src/server/route-guards.js";
+import { checkSessionQuota } from "../../../src/server/sessions.js";
+import { registryOptionsForScope } from "../../../src/server/access-scope.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-
-const MAX_FILES = EXTRACTION_LIMITS.maxRecordings;
-const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
 function failure(status: number, code: string, message: string): NextResponse {
   return new NextResponse(
@@ -23,7 +29,7 @@ function failure(status: number, code: string, message: string): NextResponse {
       usage: [],
       budget: { limit: 0, used: 0, remaining: 0 },
     }),
-    { status, headers: JSON_HEADERS },
+    { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } },
   );
 }
 
@@ -59,77 +65,137 @@ function statusCodeFor(status: string): number {
   }
 }
 
+let lastUploadSweepMs = 0;
+
 export async function POST(request: Request): Promise<NextResponse> {
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  const maxBody = EXTRACTION_LIMITS.maxRecordingBytes * MAX_FILES + 2 * 1024 * 1024;
-  if (Number.isFinite(declaredLength) && declaredLength > maxBody) {
-    return failure(413, "UPLOAD_TOO_LARGE", "Upload exceeds the allowed size.");
+  const started = beginApiRequest(request, { mutating: true });
+  if (!started.ok) return started.response;
+  const { ctx } = started;
+  const publicMode = ctx.config.mode === "public";
+  const claim = claimRoute("extract", ctx.clientKey, ctx.config.mode);
+  if (!claim.ok) {
+    return apiError(claim.status, claim.code, claim.message, ctx, {}, claim.retryAfterSeconds > 0 ? { "retry-after": String(claim.retryAfterSeconds) } : {});
   }
-
-  let form: FormData;
   try {
-    form = await request.formData();
-  } catch {
-    return failure(400, "INVALID_FORM", "Request body must be multipart form data.");
-  }
+    if (publicMode && Date.now() - lastUploadSweepMs > 5 * 60 * 1000) {
+      lastUploadSweepMs = Date.now();
+      void cleanupStaleUploads({ rootDirectory: tmpdir(), maxAgeMs: PUBLIC_LIMITS.staleUploadMaxAgeMs }).catch(() => undefined);
+    }
+    const maxFiles = publicMode ? PUBLIC_LIMITS.maxRecordings : EXTRACTION_LIMITS.maxRecordings;
+    const maxRecordingBytes = publicMode ? PUBLIC_LIMITS.maxRecordingBytes : EXTRACTION_LIMITS.maxRecordingBytes;
+    const maxBody = publicMode
+      ? PUBLIC_LIMITS.maxAggregateRecordingsBytes + PUBLIC_LIMITS.multipartOverheadBytes
+      : EXTRACTION_LIMITS.maxRecordingBytes * EXTRACTION_LIMITS.maxRecordings + 2 * 1024 * 1024;
 
-  const neutralLabel = String(form.get("neutralLabel") ?? "").trim();
-  const consent = form.get("consent") === "true";
-  const durationsRaw = form.get("durations");
-  const recordingIdsRaw = form.get("recordingIds");
-  const files = form.getAll("recordings").filter((entry): entry is File => typeof entry !== "string");
-
-  if (neutralLabel === "") return failure(400, "INVALID_LABEL", "A neutral label is required.");
-  if (files.length === 0) return failure(400, "NO_RECORDINGS", "At least one recording file is required.");
-  if (files.length > MAX_FILES) return failure(400, "TOO_MANY_RECORDINGS", `At most ${MAX_FILES} recordings per request.`);
-
-  let durations: number[] = [];
-  try {
-    durations = JSON.parse(String(durationsRaw ?? "[]")) as number[];
-  } catch {
-    return failure(400, "INVALID_DURATIONS", "durations must be a JSON array of millisecond integers.");
-  }
-  if (!Array.isArray(durations) || durations.length !== files.length) {
-    return failure(400, "INVALID_DURATIONS", "Provide one duration in milliseconds per recording.");
-  }
-
-  let recordingIds: string[] | null = null;
-  if (recordingIdsRaw !== null && String(recordingIdsRaw).trim() !== "") {
+    const body = await readBodyLimited(request, maxBody);
+    if (!body.ok) {
+      return body.reason === "too-large"
+        ? failure(413, "UPLOAD_TOO_LARGE", body.message)
+        : failure(400, "INVALID_FORM", body.message);
+    }
+    let form: FormData;
     try {
-      recordingIds = JSON.parse(String(recordingIdsRaw)) as string[];
+      const contentType = request.headers.get("content-type") ?? "";
+      form = await new Response(body.bytes as unknown as BodyInit, { headers: { "content-type": contentType } }).formData();
     } catch {
-      return failure(400, "INVALID_RECORDING_IDS", "recordingIds must be a JSON array of neutral identifiers.");
+      return failure(400, "INVALID_FORM", "Request body must be multipart form data.");
     }
-    if (!Array.isArray(recordingIds) || recordingIds.length !== files.length) {
-      return failure(400, "INVALID_RECORDING_IDS", "Provide one neutral recording id per recording.");
-    }
-  }
 
-  const recordings: ExtractionRecordingInput[] = [];
-  for (const [index, file] of files.entries()) {
-    if (file.size > EXTRACTION_LIMITS.maxRecordingBytes) {
-      return failure(413, "RECORDING_TOO_LARGE", `Recording ${index + 1} exceeds the ${EXTRACTION_LIMITS.maxRecordingBytes}-byte limit.`);
+    const neutralLabel = String(form.get("neutralLabel") ?? "").trim().slice(0, 120);
+    const consent = form.get("consent") === "true";
+    const durationsRaw = form.get("durations");
+    const recordingIdsRaw = form.get("recordingIds");
+    const files = form.getAll("recordings").filter((entry): entry is File => typeof entry !== "string");
+
+    if (neutralLabel === "") return failure(400, "INVALID_LABEL", "A neutral label is required.");
+    if (files.length === 0) return failure(400, "NO_RECORDINGS", "At least one recording file is required.");
+    if (files.length > maxFiles) return failure(400, "TOO_MANY_RECORDINGS", `At most ${maxFiles} recordings per request.`);
+
+    let durations: number[] = [];
+    try {
+      durations = JSON.parse(String(durationsRaw ?? "[]")) as number[];
+    } catch {
+      return failure(400, "INVALID_DURATIONS", "durations must be a JSON array of millisecond integers.");
     }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const id = recordingIds === null ? `${slugLabel(neutralLabel)}-recording-${index + 1}` : (recordingIds[index] as string);
-    recordings.push({
-      recordingId: id,
+    if (!Array.isArray(durations) || durations.length !== files.length) {
+      return failure(400, "INVALID_DURATIONS", "Provide one duration in milliseconds per recording.");
+    }
+
+    let recordingIds: string[] | null = null;
+    if (recordingIdsRaw !== null && String(recordingIdsRaw).trim() !== "") {
+      try {
+        recordingIds = JSON.parse(String(recordingIdsRaw)) as string[];
+      } catch {
+        return failure(400, "INVALID_RECORDING_IDS", "recordingIds must be a JSON array of neutral identifiers.");
+      }
+      if (!Array.isArray(recordingIds) || recordingIds.length !== files.length) {
+        return failure(400, "INVALID_RECORDING_IDS", "Provide one neutral recording id per recording.");
+      }
+    }
+
+    if (publicMode && ctx.sessionId !== null) {
+      const quota = checkSessionQuota(ctx.config, ctx.sessionId, { kind: "model", additionalBytes: 512 * 1024 });
+      if (!quota.ok) {
+        return apiError(429, quota.code, quota.message, ctx);
+      }
+    }
+
+    const recordings: ExtractionRecordingInput[] = [];
+    let aggregateBytes = 0;
+    let aggregateDurationMs = 0;
+    for (const [index, file] of files.entries()) {
+      if (file.size > maxRecordingBytes) {
+        return failure(413, "RECORDING_TOO_LARGE", `Recording ${index + 1} exceeds the ${maxRecordingBytes}-byte limit.`);
+      }
+      aggregateBytes += file.size;
+      if (publicMode && aggregateBytes > PUBLIC_LIMITS.maxAggregateRecordingsBytes) {
+        return failure(413, "UPLOAD_TOO_LARGE", `Recordings exceed the ${Math.round(PUBLIC_LIMITS.maxAggregateRecordingsBytes / (1024 * 1024))} MB aggregate upload limit.`);
+      }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const probe = probeMediaMetadata(bytes);
+      const declaredDuration = Math.round(durations[index] as number);
+      if (publicMode) {
+        if (probe === null) return failure(400, "UNSUPPORTED_MEDIA", `Recording ${index + 1} is not a WebM or MP4 container.`);
+        if (!probe.durationVerified || probe.durationMs === null) {
+          return failure(400, "MEDIA_METADATA_UNVERIFIED", `Recording ${index + 1} duration could not be verified from its media metadata.`);
+        }
+        if (probe.durationMs > PUBLIC_LIMITS.maxRecordingDurationMs) {
+          return failure(413, "RECORDING_TOO_LONG", `Recording ${index + 1} exceeds the ${Math.round(PUBLIC_LIMITS.maxRecordingDurationMs / 1000)} second duration limit.`);
+        }
+        aggregateDurationMs += probe.durationMs;
+        if (aggregateDurationMs > PUBLIC_LIMITS.maxAggregateDurationMs) {
+          return failure(413, "RECORDINGS_TOO_LONG", `Recordings exceed the ${Math.round(PUBLIC_LIMITS.maxAggregateDurationMs / 1000)} second aggregate duration limit.`);
+        }
+      } else if (probe?.durationMs != null && probe.durationMs > EXTRACTION_LIMITS.maxDurationMs) {
+        return failure(413, "INVALID_DURATION", `Recording ${index + 1} exceeds the ${EXTRACTION_LIMITS.maxDurationMs} ms duration limit.`);
+      }
+      const verifiedDuration = probe?.durationMs ?? null;
+      const id = recordingIds === null ? `${slugLabel(neutralLabel)}-recording-${index + 1}` : (recordingIds[index] as string);
+      recordings.push({
+        recordingId: id,
+        neutralLabel,
+        bytes,
+        declaredMimeType: file.type === "" ? undefined : file.type,
+        durationMs: verifiedDuration ?? declaredDuration,
+      });
+    }
+
+    const service = getSharedExtractionService();
+    const result = await service.run({
       neutralLabel,
-      bytes,
-      declaredMimeType: file.type === "" ? undefined : file.type,
-      durationMs: Math.round(durations[index] as number),
+      recordings,
+      consent,
+      clientId: publicMode ? (ctx.clientKey ?? "public-session") : "local-client",
     });
+    const registration = registerExtractedModel(result, neutralLabel, registryOptionsForScope(ctx.scope));
+    const payload = registration !== null ? { ...result, registration } : result;
+    if (publicMode) {
+      return apiJson({ ...payload, usage: [], mode: "public" }, statusCodeFor(result.status), ctx);
+    }
+    return apiJson(payload, statusCodeFor(result.status), ctx);
+  } catch {
+    return failure(500, "INTERNAL_ERROR", "Extraction failed on the server.");
+  } finally {
+    claim.release();
   }
-
-  const clientId = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local-client";
-  const service = getSharedExtractionService();
-  const result = await service.run({ neutralLabel, recordings, consent, clientId });
-  const registration = registerExtractedModel(result, neutralLabel);
-  if (registration !== null) {
-    return new NextResponse(JSON.stringify({ ...result, registration }), {
-      status: statusCodeFor(result.status),
-      headers: JSON_HEADERS,
-    });
-  }
-  return new NextResponse(JSON.stringify(result), { status: statusCodeFor(result.status), headers: JSON_HEADERS });
 }

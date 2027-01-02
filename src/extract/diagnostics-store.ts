@@ -80,11 +80,33 @@ export type DiagnosticsStoreOptions = {
   maxRawBytes?: number;
   redactSecrets?: readonly string[];
   now?: () => Date;
+  maxTotalBytes?: number;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_MAX_DIAGNOSTICS_BYTES = 64 * 1024 * 1024;
 
-function pruneOldDirectories(dir: string, retentionDays: number, now: Date): void {
+function directoryBytes(dir: string): number {
+  let total = 0;
+  let entries: string[];
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return 0;
+  }
+  for (const entry of entries) {
+    const path = join(dir, entry);
+    try {
+      const info = statSync(path);
+      total += info.isDirectory() ? directoryBytes(path) : info.size;
+    } catch {
+      // Ignore files removed concurrently.
+    }
+  }
+  return total;
+}
+
+function pruneOldDirectories(dir: string, retentionDays: number, now: Date, maxTotalBytes = DEFAULT_MAX_DIAGNOSTICS_BYTES): void {
   if (retentionDays <= 0) return;
   let entries: string[];
   try {
@@ -101,6 +123,25 @@ function pruneOldDirectories(dir: string, retentionDays: number, now: Date): voi
       // A directory that vanished concurrently is already pruned.
     }
   }
+  if (directoryBytes(dir) <= maxTotalBytes) return;
+  const remaining = readdirSync(dir)
+    .map((entry) => {
+      try {
+        return { entry, mtimeMs: statSync(join(dir, entry)).mtimeMs };
+      } catch {
+        return null;
+      }
+    })
+    .filter((item): item is { entry: string; mtimeMs: number } => item !== null)
+    .sort((a, b) => a.mtimeMs - b.mtimeMs);
+  for (const item of remaining) {
+    if (directoryBytes(dir) <= maxTotalBytes) break;
+    try {
+      rmSync(join(dir, item.entry), { recursive: true, force: true });
+    } catch {
+      // Best effort disk bound.
+    }
+  }
 }
 
 /** Filesystem-backed store rooted at `dir` (one directory per extraction request). */
@@ -108,6 +149,7 @@ export function createFsDiagnosticsStore(options: DiagnosticsStoreOptions): Extr
   const dir = resolve(options.dir);
   const retentionDays = options.retentionDays ?? 14;
   const maxRawBytes = options.maxRawBytes ?? MAX_DIAGNOSTIC_TEXT_BYTES;
+  const maxTotalBytes = options.maxTotalBytes ?? DEFAULT_MAX_DIAGNOSTICS_BYTES;
   const secrets = options.redactSecrets ?? [];
   const now = options.now ?? (() => new Date());
 
@@ -136,7 +178,7 @@ export function createFsDiagnosticsStore(options: DiagnosticsStoreOptions): Extr
         ].join("\n");
         const fileName = `raw-${entry.purpose}-${entry.attempt}.txt`;
         writeFileSync(join(targetDir, fileName), `${header}\n${sanitized.text}\n`, "utf8");
-        pruneOldDirectories(dir, retentionDays, now());
+        pruneOldDirectories(dir, retentionDays, now(), maxTotalBytes);
       } catch {
         // Diagnostics are best-effort and never change the extraction outcome.
       }
@@ -145,7 +187,7 @@ export function createFsDiagnosticsStore(options: DiagnosticsStoreOptions): Extr
       try {
         const targetDir = requestDir(entry.requestId);
         writeFileSync(join(targetDir, "outcome.json"), `${JSON.stringify(entry, null, 2)}\n`, "utf8");
-        pruneOldDirectories(dir, retentionDays, now());
+        pruneOldDirectories(dir, retentionDays, now(), maxTotalBytes);
       } catch {
         // Best-effort.
       }

@@ -1,22 +1,43 @@
 import { NextResponse } from "next/server";
-import { listDemoApps, listModels, listScenarios, loadRegistryState, loadReports } from "../../../src/server/lab-library.js";
+import { listDemoApps, listModelsForScope, listScenarios, loadRegistryState, loadReports } from "../../../src/server/lab-library.js";
 import { listEvidenceSummaries } from "../../../src/verify/evidence-store.js";
+import { beginApiRequest } from "../../../src/server/api-context.js";
+import { evidenceOptionsForScope } from "../../../src/server/access-scope.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<NextResponse> {
-  const models = listModels();
-  return new NextResponse(
-    JSON.stringify({
-      models,
-      reports: loadReports(),
-      demoApps: listDemoApps(),
-      scenarios: listScenarios(),
-      registry: loadRegistryState(),
-      verificationEvidence: listEvidenceSummaries(models.map((model) => model.id)),
-      generatedAt: new Date().toISOString(),
-    }),
-    { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } },
-  );
+export async function GET(request: Request): Promise<NextResponse> {
+  const started = beginApiRequest(request);
+  if (!started.ok) return started.response;
+  const { ctx } = started;
+  const models = listModelsForScope(ctx.scope);
+  const registry = loadRegistryState(ctx.scope);
+  const publicMode = ctx.config.mode === "public";
+  const payload = {
+    mode: ctx.config.mode,
+    models,
+    reports: loadReports(ctx.config.mode),
+    demoApps: listDemoApps(),
+    scenarios: listScenarios(),
+    registry: publicMode
+      ? {
+          storeDir: "session",
+          builtinCount: registry.builtinCount,
+          userCount: registry.userCount,
+          invalid: registry.invalid.map((entry) => ({ id: entry.id, name: entry.name, message: "entry unavailable", origin: entry.origin })),
+          manifestError: registry.manifestError === null ? null : "registry index is unavailable",
+        }
+      : registry,
+    verificationEvidence: listEvidenceSummaries(
+      models.map((model) => model.id),
+      evidenceOptionsForScope(ctx.scope),
+    ),
+    generatedAt: new Date().toISOString(),
+  };
+  const response = new NextResponse(JSON.stringify(payload), {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+  if (ctx.setCookie !== null) response.headers.append("set-cookie", ctx.setCookie);
+  return response;
 }

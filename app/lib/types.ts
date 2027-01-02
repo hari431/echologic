@@ -30,10 +30,11 @@ export type ExtractResponse = {
 };
 
 export type BudgetResponse = {
+  mode?: "local" | "public";
   budget: { limit: number; used: number; remaining: number };
   usage: UsageEntry[];
   geminiKeyConfigured: boolean;
-  model: string;
+  model?: string;
   promptVersion?: string;
 };
 
@@ -226,6 +227,7 @@ export type FreshVerificationResponse =
     };
 
 export type LibraryResponse = {
+  mode?: "local" | "public";
   models: ModelEntry[];
   reports: {
     conformance: ConformanceEntry[];

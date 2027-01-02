@@ -94,7 +94,7 @@ testing, benchmarks and extraction diagnostics in the same application.
 
 ```bash
 npm ci            # pinned dependencies from package-lock.json
-npm test          # 302 tests: core, EL-02 oracle/apps, EL-03 extraction reliability, env loader, durable budget, escape normalization and pipeline, EL-04 hardening, EL-05 harness, EL-06 mutations, EL-UI UI regression and EL-AUDIT-R01-CLOSE
+npm test          # 358 tests: core, EL-02 oracle/apps, EL-03 extraction reliability, env loader, durable budget, escape normalization and pipeline, EL-04 hardening, EL-05 harness, EL-06 mutations, EL-UI UI regression, EL-AUDIT-R01-CLOSE, EL-09-B security and container-readiness checks
 npm run build     # strict TypeScript build to dist/
 npm run demo      # compile + simulate the booking fixture twice; digests must be identical
 npm run lab:serve # demo apps at http://127.0.0.1:4317/shopping/ and /booking/
@@ -121,6 +121,34 @@ node dist/cli/main.js compile  --model fixtures/synthetic/booking/model.json --j
 The core is TypeScript + Zod + Vitest only. Model execution uses no network, no clock, no
 randomness and no `eval`: expressions are parsed into an AST, type-checked, and evaluated by a
 total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
+
+## Operating modes and container readiness
+
+EchoLogic runs in two explicit modes selected by `ECHOLOGIC_MODE`:
+
+- **Local** (default): full local development, shared registry/evidence, mutation subprocess lab, full
+  diagnostics and status. The Windows lifecycle scripts (`start.bat`, `stop.bat`, `restart.bat`,
+  `status.bat`) remain unchanged.
+- **Public**: hardened deployment for judges. Server-issued HMAC-signed anonymous sessions isolate
+  imported/extracted models and scenario evidence, reference models and historical reports remain
+  globally readable but immutable, mutation execution and raw diagnostics are disabled, public
+  status is minimized, and route-specific limits, quotas, media-metadata validation, same-origin
+  protection and security headers are enforced. Public mode fails closed unless
+  `ECHOLOGIC_SESSION_SECRET` (≥ 32 random characters) is set.
+
+```bash
+# Local production-style run
+npm run web:build && npm run web:start
+
+# Public mode run (local example)
+ECHOLOGIC_MODE=public ECHOLOGIC_SESSION_SECRET="$(openssl rand -hex 32)" npm run web:start
+```
+
+A production `Dockerfile` and `.dockerignore` build a non-root Node 24 runtime image with a
+persistent `/app/data` volume, health check and no development tooling. Docker is not installed on
+this machine, so the image has **not** been executed locally; see
+[docs/EL-09-B.md](docs/EL-09-B.md) for build/run instructions, proxy/upload guidance, single-instance
+constraints and verdicts.
 
 ## What EchoLogic is not
 
@@ -159,6 +187,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | [docs/EL-UI-02.md](docs/EL-UI-02.md) | EL-UI-02 record: three-way provenance (synthetic / live Gemini / deterministically recovered Gemini), separate full-scenario accuracy, all-authored-step accuracy, compared-step accuracy and comparison coverage, historical mutation evidence vs executable verification, table typography polish and updated screenshots |
 | [docs/EL-AUDIT-02.md](docs/EL-AUDIT-02.md) | EL-AUDIT-02 audit record: original EL-AUDIT-01 findings reconciliation, verification summary and residual findings |
 | [docs/EL-AUDIT-R01-CLOSE.md](docs/EL-AUDIT-R01-CLOSE.md) | EL-AUDIT-R01-CLOSE: evidence caveats, benchmark provenance fix, shared limits, four metrics, repair payload regression, validation and open/deferred milestones |
+| [docs/EL-09-B.md](docs/EL-09-B.md) | EL-09-B: local/public operating modes, anonymous session isolation, mutation lockdown, abuse controls, privacy headers/health, production Dockerfile, regression coverage, validation evidence and deployment verdicts |
 | [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) | Documentation screenshots are locally generated, git-ignored outputs |
 
 ## Project status
@@ -177,7 +206,7 @@ total interpreter ([docs/EXPRESSION-DSL.md](docs/EXPRESSION-DSL.md)).
 | EL-UI-01 Product UI transformation | **Complete** | "Software Behavior Intelligence" branding, responsive sidebar with the eight product sections, centralized design tokens and reusable components, capability-focused homepage, upgraded interactive graph, library reconciled to 4 models (2 synthetic + 2 live Gemini) and mutation labels corrected (16/16 synthetic · 3/6 live tip · 0/8 live recovered shopping); 291 tests pass, browser verification 108/108, desktop/tablet/mobile screenshots, zero Gemini requests — see [docs/EL-UI-01.md](docs/EL-UI-01.md) |
 | EL-UI-02 Minor UI corrections | **Complete** | Three provenance kinds (synthetic reference · live Gemini · deterministically recovered Gemini), separated full-scenario accuracy · all-authored-step accuracy · compared-step accuracy · comparison coverage from report data, historical mutation evidence vs executable in-session verification, diagnostics kept in Testing Laboratory, table typography and responsive polish; 292 tests pass (291 baseline preserved), browser verification 134/134, zero Gemini requests — see [docs/EL-UI-02.md](docs/EL-UI-02.md) |
 | EL-AUDIT-R01-CLOSE Residual audit corrections | **Complete** | Single-recording evidence caveats across models/UI/reports/exports, recovered-Gemini benchmark provenance, shared recording limits, four accuracy/coverage metrics, multi-recording repair payload regression; 302 tests pass, browser verification 141/141, zero Gemini requests — see [docs/EL-AUDIT-R01-CLOSE.md](docs/EL-AUDIT-R01-CLOSE.md) |
-| EL-09 Hardening, deployment, submission | Not started | Deployment, demo video, submission pack |
+| EL-09 Hardening, deployment, submission | **Partial** | EL-09-B complete: local/public modes, session isolation, mutation lockdown, request/resource limits, privacy headers, health endpoint, Dockerfile/.dockerignore and security regression tests; local browser verification 141/141 and lifecycle 53/53; container execution unverified locally (Docker unavailable) and no public deployment performed. Demo video and submission pack remain. See [docs/EL-09-B.md](docs/EL-09-B.md) |
 
 The proposed stack is TypeScript end to end (Next.js application, Gemini `@google/genai` SDK,
 Zod-validated model contract, a hand-written expression parser, and a deterministic simulator).
