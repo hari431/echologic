@@ -378,6 +378,53 @@ describe("EL-AUDIT-R03 generic verification engine", () => {
     expect(missing.overall.stepPerfect).toBe(0);
   });
 
+  it("applies explicit expectedNullAs mappings without globally treating null as zero", () => {
+    const model = {
+      schemaVersion: 1,
+      source: { neutralLabel: "null-sentinel-test", modelId: "null-sentinel-test", recordings: [{ recordingId: "rec-1", durationMs: 10000 }] },
+      initialScreen: "scr-a",
+      screens: [{ id: "scr-a", title: "Screen A", kind: "form", elements: [{ id: "el-x", label: "X", kind: "number", variable: "x" }] }],
+      actions: [{ id: "act-set-x", screenId: "scr-a", kind: "input", label: "Set X", variable: "x", inputType: "number" }],
+      variables: [
+        { name: "x", type: "number", initial: 0 },
+        { name: "is_split", type: "boolean", initial: false },
+      ],
+      derived: [{ name: "per_person_cents", expr: "is_split ? x : 0" }],
+      transitions: [
+        { id: "tr-set-x", from: "scr-a", actionId: "act-set-x", guards: [], to: "scr-a", effects: [], message: null, messagePersists: false, evidence: { recordingId: "rec-1", tStartMs: 100, tEndMs: 200 }, status: "observed" },
+      ],
+      unsupported: [],
+      branchHypotheses: [],
+      meta: { extractedAt: "2027-01-02T00:00:00.000Z", geminiModel: "test", promptVersion: "el03-extract-v4" },
+    };
+    const scenarios = { recording: [{ id: "n-01", tier: "recording" as const, steps: [normalizeScenarioStep({ action: "setX", value: 10 })] }], heldout: [], unseen: [], boundary: [] };
+    const expected = { recording: [{ id: "n-01", steps: [{ screen: "a", summary: { perPersonCents: null } }] }], heldout: [], unseen: [], boundary: [] };
+
+    const mapped: VerificationProfile = {
+      schemaVersion: 1,
+      profileId: "inline-null-mapped",
+      actionAliases: { setX: ["set x"] },
+      screenTitles: { a: ["Screen A"] },
+      comparisons: [{ id: "perPersonCents", expectedPath: "summary.perPersonCents", modelSource: "derived", modelName: "perPersonCents", compareAs: "cents", expectedNullAs: 0 }],
+    };
+    const mappedReport = verifyWithProfile({ model, profile: mapped, scenarios, expected });
+    expect(mappedReport.overall.valuesChecked).toBe(1);
+    expect(mappedReport.overall.valuesMatched).toBe(1);
+    expect(mappedReport.overall.stepPerfect).toBe(1);
+
+    const unmapped: VerificationProfile = { ...mapped, profileId: "inline-null-unmapped", comparisons: [{ id: "perPersonCents", expectedPath: "summary.perPersonCents", modelSource: "derived", modelName: "perPersonCents", compareAs: "cents" }] };
+    const unmappedReport = verifyWithProfile({ model, profile: unmapped, scenarios, expected });
+    expect(unmappedReport.overall.valuesChecked).toBe(0);
+    expect(unmappedReport.overall.valuesMatched).toBe(0);
+    expect(unmappedReport.overall.stepPerfect).toBe(1);
+
+    const wrongSentinel: VerificationProfile = { ...mapped, profileId: "inline-null-wrong", comparisons: [{ id: "perPersonCents", expectedPath: "summary.perPersonCents", modelSource: "derived", modelName: "perPersonCents", compareAs: "cents", expectedNullAs: 999 }] };
+    const wrongReport = verifyWithProfile({ model, profile: wrongSentinel, scenarios, expected });
+    expect(wrongReport.overall.valuesChecked).toBe(1);
+    expect(wrongReport.overall.valuesMatched).toBe(0);
+    expect(wrongReport.overall.stepPerfect).toBe(0);
+  });
+
   it("does not let empty-normalized symbol labels create ambiguous action matches", () => {
     const symbolModel = buildModel((m) => {
       m.actions.push(

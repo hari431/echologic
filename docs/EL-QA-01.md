@@ -1,144 +1,95 @@
 # EL-QA-01 — Benchmark Integrity Closure
 
-**Status: PASS (2027-01-02).** Repository `C:\Muni\echologic`, branch `main`.
+**Status: PASS (provisional on independent review; 2027-01-02).** Repository `C:\Muni\echologic`, branch `main`.
 Baseline commit: `7b0f3f39e02d8ae151da941ae7b4238d2391bd7f` (`fix(EL-03-R09): independent verification fidelity`).
-Final commit: the bounded `fix(EL-QA-01): close benchmark reporting integrity defect` commit directly on top of
-the baseline (its SHA is reported in the handover message; a file cannot contain the hash of the commit that adds it).
+Reporting-defect correction committed earlier as `aab46bc fix(EL-QA-01): close benchmark reporting integrity defect` (representative-run binding fix + regression tests). This follow-up closure completes the remaining QA-01 scope on top of the preserved working tree.
 
-Zero Gemini generation requests were made. The durable budget remains `17/17` used (17 ledger records;
-`data/generation-budget.json` unchanged). No model, oracle, scenario, verifier, mutation, historical report or
-schema was modified.
+Zero Gemini generation requests were made. The durable budget remains `17/17` used (17 ledger records; `data/generation-budget.json` unchanged). No model, oracle, frozen scenario/expected evidence, R08/R09 historical report, or deployed artifact was modified.
 
 ---
 
-## 1. Root cause
+## 1. Original reporting defect (already corrected, preserved)
 
-`tools/thirdparty/evaluate-r09.mjs` generated `representativeDerivedRuns` from four **handwritten** action
-scripts that were only loosely related to the frozen scenarios in
-`fixtures/thirdparty/tip-calculator/scenarios.json`. Each run was then compared against
-`expected.json` at a hard-coded step index:
+`tools/thirdparty/evaluate-r09.mjs` generated `representativeDerivedRuns` from handwritten action scripts that were only loosely related to frozen scenarios, then compared them against hard-coded expected step indices. Two cases were internally inconsistent:
 
-| Case | Handwritten script | Frozen scenario step used as oracle | Result |
-|---|---|---|---|
-| `tp-rec-02` | `setBill 90`, `clickSplit` at index 1 | `setBill 80`, `setTip 20` (index 1) | simulated bill 90/tip 15 compared against bill 80/tip 20 → false mismatch |
-| `tp-held-04` | `setBill 64.5`, `setTip 12.5` at index 1 | `setBill 40`, `clickPreset 15` (index 1) | simulated bill 64.5 compared against bill 40/15 → false mismatch |
-
-The aggregate benchmark metrics were produced by the verification engine and were not affected; only the
-supplementary representative report was internally inconsistent. The two failures were reporting defects,
-not model or oracle failures.
-
-## 2. Exact fix
-
-- Added `src/verify/representative.ts` (`buildRepresentativeRuns`):
-  - Resolves each representative case from the frozen scenario tier, validates scenario/expected step counts
-    and the requested step index, and rejects scenario-step mismatches instead of comparing unrelated states.
-  - Maps every frozen action step to a compiled model action deterministically through the declarative
-    profile aliases and normalized visible labels; unresolved or ambiguous actions throw.
-  - Coerces frozen numeric string values to the action's declared input type, simulates the actual frozen
-    action prefix up to the requested step, and compares the resulting trace step with the frozen expected
-    state at the same step index.
-  - Compares **all** expected summary fields (`tipCents`, `totalCents`, `perPersonCents`, `bill`,
-    `tipPercent`, `people`, `splitting`) with explicit units (`cents`, `base`, `count`, `boolean`).
-    `perPersonCents: null` when not splitting is reported as `not-applicable` (`comparable: false`,
-    `matched: null`) rather than being silently claimed as matched. Missing expected fields, missing actual
-    fields, non-integer cents values, unmapped expected fields and value mismatches are reported explicitly
-    with a non-matched status.
-  - Includes provenance for each run: frozen action sequence with resolved action IDs, trace digest, outcome,
-    predicted message/values/derived and expected message/summary.
-- `tools/thirdparty/evaluate-r09.mjs` now calls `buildRepresentativeRuns` with four frozen cases
-  (`tp-rec-01` step 0, `tp-rec-02` step 3, `tp-rec-03` step 4, `tp-held-04` step 2), removing the duplicate
-  handwritten scripts and the old tip/total-only comparison.
-- Regenerated only `reports/el-03-r09/evaluation.json`; all aggregate metrics, provenance digests and
-  non-representative fields are byte-for-byte unchanged. Only `representativeDerivedRuns` changed.
-
-## 3. Evidence before / after
-
-### Defective cases
-
-| Case | Before | After |
+| Case | Defect | Corrected result |
 |---|---|---|
-| `tp-rec-02` | simulated bill 90/tip 15 → tip 1350, total 10350, vs expected 1600/9600 → `matched: false` | frozen sequence `setBill 80 → setTip 20 → split → +` at step 3 → tip 1600, total 9600, per-person 3200, bill 80, tip 20, people 3, splitting true → **all fields matched** |
-| `tp-held-04` | simulated bill 64.5/tip 12.5 → tip 806, total 7256, vs expected 600/4600 → `matched: false` | frozen sequence `setBill 40 → preset 15 → setTip 12.5` at step 2 → tip 500, total 4500, bill 40, tip 12.5, people 2, splitting false → **all comparable fields matched** |
+| `tp-rec-02` step 3 | simulated `setBill 90, clickSplit` but compared to `tp-rec-02` step 1 (bill 80 / tip 20) | derived from actual frozen sequence `setBill 80 -> setTip 20 -> toggleSplit -> clickPlus`; all comparable fields matched |
+| `tp-held-04` step 2 | simulated `setBill 64.5, setTip 12.5` (no split/5 people) but compared to `tp-held-04` step 1 (bill 40 / preset 15) | derived from actual frozen sequence `setBill 40 -> clickPreset 15 -> setTip 12.5`; all comparable fields matched |
 
-The other two representative cases (`tp-rec-01`, `tp-rec-03`) remain matched and now also derive their
-action sequences and full-field checks from the frozen scenarios. All four cases report
-`status: "matched"`, `allComparableMatched: true`, `outcome: "ok"`.
+Fix (committed in `aab46bc`): `src/verify/representative.ts` derives representative runs from actual frozen scenario IDs/step indices through declarative profile aliases, simulates the real action prefix, compares all expected summary fields with explicit units, and reports null/not-applicable fields as `not-applicable` (not silently matched). `tools/thirdparty/evaluate-r09.mjs` uses this builder. Regression coverage lives in `tests/benchmark.integrity.test.ts`. `reports/el-03-r09/evaluation.json` was regenerated for `representativeDerivedRuns` only; aggregate metrics/provenance digests were unchanged.
 
-### Aggregate metrics (unchanged)
+## 2. Extended verification coverage (this follow-up)
 
-- Full-scenario accuracy `10/10` (1.0)
-- All-authored-step accuracy `34/34` (1.0)
-- Compared-step accuracy `34/34` (1.0)
-- Comparison coverage `34/34` (1.0)
-- Values `136/136` (`correct: 136`, `incorrect/unsupported/unavailable: 0`)
-- Held-out `4/4` scenarios, `16/16` steps, `64/64` values
-- Action recovery `9/9` keys, `11/11` valid actions, precision/recall 1.0
-- Mutation detection `5/6`, `0` missed, `1` inconclusive (0.8333)
+The canonical R09 profile (`fixtures/verify/profiles/tip-calculator.json`, 4 comparisons: `tipCents`, `totalCents`, `bill`, `tipPercent`) is **retained unchanged** as the canonical R09 comparison surface.
 
-## 4. Preserved artifact digests
+A separate declarative profile was added: `fixtures/verify/profiles/tip-calculator-full.json` (`profileId: tip-calculator-full`). It keeps the same action aliases / screen titles / value binding and adds:
 
-Verified unchanged against baseline `7b0f3f3` (SHA-256):
+| Comparison | Expected path | Model source | Unit handling |
+|---|---|---|---|
+| `tipCents` | `summary.tipCents` | derived `tipCents` | cents |
+| `totalCents` | `summary.totalCents` | derived `totalCents` | cents |
+| `perPersonCents` | `summary.perPersonCents` | derived `perPersonCents` | cents; `expectedNullAs: 0` (explicit, configured) |
+| `bill` | `summary.bill` | value `billAmount` | exact (base number) |
+| `tipPercent` | `summary.tipPercent` | value `tipPercent` | exact (base number) |
+| `people` | `summary.people` | value `numPeople` | exact |
+| `splitting` | `summary.splitting` | value `isSplit` | exact |
 
-| Artifact | SHA-256 |
-|---|---|
-| `reports/el-03-r08/tip-calculator.compact.model.json` | `7c5c1de6a7123c1261d133ca73b591631cd0db1f8c025da631fd996a1a2a63d4` |
-| `reports/el-03-r08/application-c-compact.verify.json` | `daf35c6d92d5654243ca0a09833ec9cf6f8e26c1af54104493ac77c0cf8f47d9` |
-| `reports/el-03-r09/application-c-compact.verify.json` | `8b396adf83817377a67edd6bd858caeba459cf56c243948b7614781e949784f5` |
-| `reports/el-03-r09/tip-calculator.compact.mutations.json` | `ed666e7cccdf06c20ab2f7bcd1584abda9cbfc2324eff3f7e13d57917a4071ea` |
-| `fixtures/thirdparty/tip-calculator/scenarios.json` | `15a760337406a3e871f1ff5dd2c76deae4f3355ce9a2f644b3ddf07e3b7f6362` |
-| `fixtures/thirdparty/tip-calculator/expected.json` | `17af8eedd80de035713e644b9e572f3329812b4f688a60b5a0ccda48f86876e9` |
-| `data/generation-budget.json` | `a1486af2e393c54b0b4fa19513cb1bb0e7cae698a1b605a5ec6ce45c25f3edac` |
+Generic engine support (no app-specific hardcoding): `src/verify/contracts.ts` adds optional `expectedNullAs` to comparison schema; `src/verify/generic.ts` applies it only when the expected value is `null` and the field is explicitly configured. Null is **not** globally treated as zero/missing-equal; unmapped nulls remain skipped as before. Regression: `tests/verify.generic.test.ts` ("applies explicit expectedNullAs mappings without globally treating null as zero") proves mapped-null checks/matches, unmapped-null skips (0 checked), and wrong-sentinel mismatch.
 
-Evaluation report provenance fields (model compiled digest `b5c79678…`, R08 report digest `d6d11faa…`,
-R09 report digest `fbfa3123…`, mutation digest `0eab3229…`) are unchanged.
+## 3. Reproducible extended verification evidence
 
-Deterministic regeneration: `reports/el-03-r09/evaluation.json` produced the identical SHA-256
-`be1c46158ce15a520b01a210226cb404afbc3819e3932da2b5a87d409a7dbd24` across three consecutive offline
-executions.
+Generated from current source (not the earlier non-reproducible scratch report):
 
-## 5. Validation
+`node tools/thirdparty/verify-model.mjs --model reports/el-03-r08/tip-calculator.compact.model.json --out reports/el-qa-01/application-c-compact.verify.full.json --profile tip-calculator-full --verification-version el-verify-v2-qa01-full`
+
+Result (`reports/el-qa-01/application-c-compact.verify.full.json`):
+
+- overall: **10/10 scenarios, 34/34 steps, 238/238 values matched** (screen 34/34, message 34/34, stepPerfect 34/34)
+- tiers: recording 3/11/77/77, heldout 4/16/112/112, boundary 3/7/49/49, unseen 0/0/0/0
+- alignment: resolved 34, missing 0, ambiguous 0, valueMappingMissing 0, valueMappingAmbiguous 0
+- ledger: confirmed 9, refuted 0, unexplored 3, unsupported 0
+- digests: compiled `b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35`, sourceModel `45f14e602df572c8551bdbaff4aced1845a3f1d998e5fa8257b8ce42578299d4`, report `67e72c90297a62bb02c99e1f72eac82060097ce18c78ff36d49f719288648027`
+
+This is **provisional** evidence (reproducible from source + passing regression) pending independent review. It does not change the canonical R09 136/136 declared-comparison result.
+
+## 4. TP-06 / min-people probe (inconclusive)
+
+Attempted supplemental live probe (Playwright, local `file://` `thirdparty/tip-calculator/index.html`, no Gemini calls, no deployment): `reports/el-qa-01/probe-minus.mjs`. The probe command **timed out at the 30s tool limit** and produced no JSON evidence artifact; it was **not retried** per owner decision.
+
+Known discrepancy (from source inspection / prior observed behavior, not a new live measurement): the live tip calculator clamps people to a minimum of 2 and disables minus at 2; normal UI cannot reach `people == 1`. The R08 compact model contains `hyp_min_people` / `trans_people_minus_guarded` with guard `num_people <= 1` (predicted no-op at <=1). This means the exact `people==1` guarded state is not directly exercisable via the normal UI path, and the model/UI minimum boundary is not identical.
+
+Disposition (owner decision): **predicted branch remains unconfirmed; TP-06 remains inconclusive.** The extracted R08 model was **not** modified to force agreement. No claim of confirmation is made.
+
+## 5. Preserved artifact digests
+
+Unchanged protected artifacts (R08 model/oracle/reports, frozen oracle, budget): see baseline/commit `aab46bc` record; this follow-up did not modify `reports/el-03-r08/*`, `reports/el-03-r09/*` historical report contents, `fixtures/thirdparty/tip-calculator/*`, or `data/generation-budget.json`.
+
+## 6. Files changed (QA-01 closure set)
+
+- `src/verify/contracts.ts` — generic optional `expectedNullAs` comparison field.
+- `src/verify/generic.ts` — explicit null-to-configured-sentinel handling (no global null==0).
+- `tests/verify.generic.test.ts` — regression for explicit null mapping.
+- `fixtures/verify/profiles/tip-calculator-full.json` — separate full declarative profile (canonical R09 profile unchanged).
+- `reports/el-qa-01/application-c-compact.verify.full.json` — reproducible extended verification evidence.
+- `reports/el-qa-01/probe-minus.mjs` — probe script (timeout; no JSON result artifact).
+- `docs/EL-QA-01.md` — this record.
+
+Historical QA-01 files already on `main` (preserved): `src/verify/representative.ts`, `tools/thirdparty/evaluate-r09.mjs`, `tests/benchmark.integrity.test.ts`, `reports/el-03-r09/evaluation.json`.
+
+## 7. Validation
 
 | Command | Result |
 |---|---|
-| `npm run typecheck` | PASS (exit 0) |
-| `npm test` | PASS — 383 tests (31 files), including 6 new EL-QA-01 regressions |
-| `npm run build` | PASS (exit 0) |
-| `npm run web:build` | PASS (exit 0) |
-| `npx vitest run tests/benchmark.integrity.test.ts` | PASS — 6 tests |
-| `node tools/thirdparty/evaluate-r09.mjs` ×3 | PASS — identical output SHA-256 |
-| Protected artifact hashes | PASS — unchanged vs baseline |
-| `git status` review | Only intended files changed; no evidence/budget/dependency/security edits |
+| `npm run typecheck` | PASS |
+| `npx vitest run tests/verify.generic.test.ts tests/benchmark.integrity.test.ts` | PASS (23 tests) |
+| `npm run build` | PASS |
+| `node tools/thirdparty/verify-model.mjs --model reports/el-03-r08/tip-calculator.compact.model.json --out reports/el-qa-01/application-c-compact.verify.full.json --profile tip-calculator-full --verification-version el-verify-v2-qa01-full` | PASS (238/238, 34/34, 10/10, resolved 34 / missing 0) |
+| Full `npm test` | **PASS (471 tests, 37 files)** |
+| `npm run web:build` | **PASS** |
 
-Focused regressions in `tests/benchmark.integrity.test.ts` cover:
-- the corrected `tp-rec-02` and `tp-held-04` frozen cases with exact action sequences, values, units and full
-  field checks;
-- the unaffected correct representative examples;
-- tampered expected values (explicit mismatch) and missing expected fields (`missing-expected`);
-- scenario-step mismatches (step-count mismatch, out-of-range index, missing scenario);
-- deterministic repeated construction and equality with the committed `reports/el-03-r09/evaluation.json`.
+## 8. Remaining limitations / verdict
 
-## 6. Files changed
-
-- `src/verify/representative.ts` (new) — frozen-scenario representative run builder and field checker.
-- `tools/thirdparty/evaluate-r09.mjs` — uses the derived representative runs; removes handwritten scripts.
-- `reports/el-03-r09/evaluation.json` — regenerated `representativeDerivedRuns` only.
-- `tests/benchmark.integrity.test.ts` (new) — focused EL-QA-01 regression tests.
-- `docs/EL-QA-01.md` (new) — this closure record.
-- `docs/ROADMAP.md` — EL-QA-01 status only.
-
-## 7. Remaining issues and limitations
-
-- Aggregate benchmark metrics and independent oracle evidence were already correct; this closure addresses the
-  supplementary representative report only.
-- Representative runs are supplied with comparison metadata (`perPersonCents: null` reported as
-  `not-applicable` rather than matched); the primary verifier's comparison scope remains the four profile
-  comparisons.
-- Independent acceptance by a different agent is still required; this record does not claim independent
-  sign-off.
-- EL-QA-02 and all other milestones were not started.
-
-## 8. Verdict
-
-**PASS** — reporting mismatch corrected, all representative comparisons traceable to frozen evidence,
-protected oracle/model evidence preserved, aggregates unchanged and reproducible, focused and full tests pass,
-zero Gemini requests, budget unchanged. Independent review pending.
+- **PASS (provisional)** for QA-01 code/evidence scope: representative binding defect corrected and regression-covered; canonical R09 surface preserved; full-profile coverage added separately with generic explicit null handling; extended 238/238 report is reproducible from current source.
+- **TP-06 remains inconclusive / `hyp_min_people` unconfirmed**. Live probe timed out (30s) and was not retried; no live JSON probe artifact. Minimum-people discrepancy documented (UI min 2 / minus disabled at 2 vs model guard <=1); model not modified.
+- Independent acceptance by a different agent is still required.

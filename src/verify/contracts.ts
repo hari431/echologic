@@ -107,6 +107,9 @@ export const comparisonSchema = z.strictObject({
   nameIncludes: z.string().min(1).max(80).optional(),
   nameExcludes: z.array(z.string().min(1).max(80)).max(16).optional(),
   compareAs: z.enum(["exact", "cents"]).optional(),
+  // When the expected value is null, compare against this scalar instead of skipping.
+  // Supports explicit handling of hidden/not-applicable oracle fields (e.g. per-person when not splitting).
+  expectedNullAs: scalarParamSchema.optional(),
 });
 
 export type ProfileComparison = z.infer<typeof comparisonSchema>;

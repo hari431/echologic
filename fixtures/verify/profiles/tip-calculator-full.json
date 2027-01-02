@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tip-calculator-full",
+  "app": "tip-calculator",
+  "description": "Declarative alignment profile for the third-party tip-calculator model: visible-label aliases, the calculator screen state, four value comparisons (tip and total in cents, bill and tip percentage) and numeric string coercion for number inputs. QA-01 full profile adds perPersonCents/people/splitting comparisons and explicit null-handling for hidden per-person values; bill/tipPercent compared as exact base numbers.",
+  "stepKeys": {
+    "default": "{action}",
+    "setPeople": "{action}:{value}"
+  },
+  "actionAliases": {
+    "setBill": [
+      "bill amount"
+    ],
+    "setTip": [
+      "tip percentage"
+    ],
+    "clickPreset": [
+      "{value}%"
+    ],
+    "clickSplit": [
+      "split"
+    ],
+    "setPeople": [
+      "number of people"
+    ],
+    "clickPeoplePlus": [
+      "+",
+      "increase people",
+      "people plus"
+    ],
+    "clickPeopleMinus": [
+      "-",
+      "decrease people",
+      "people minus"
+    ]
+  },
+  "screenTitles": {
+    "calculator": [
+      "tip calculator"
+    ]
+  },
+  "comparisons": [
+    {
+      "id": "tipCents",
+      "expectedPath": "summary.tipCents",
+      "modelSource": "derived",
+      "modelName": "tipCents",
+      "compareAs": "cents"
+    },
+    {
+      "id": "totalCents",
+      "expectedPath": "summary.totalCents",
+      "modelSource": "derived",
+      "modelName": "totalCents",
+      "compareAs": "cents"
+    },
+    {
+      "id": "perPersonCents",
+      "expectedPath": "summary.perPersonCents",
+      "modelSource": "derived",
+      "modelName": "perPersonCents",
+      "compareAs": "cents",
+      "expectedNullAs": 0
+    },
+    {
+      "id": "bill",
+      "expectedPath": "summary.bill",
+      "modelSource": "values",
+      "modelName": "billAmount",
+      "compareAs": "exact"
+    },
+    {
+      "id": "tipPercent",
+      "expectedPath": "summary.tipPercent",
+      "modelSource": "values",
+      "modelName": "tipPercent",
+      "compareAs": "exact"
+    },
+    {
+      "id": "people",
+      "expectedPath": "summary.people",
+      "modelSource": "values",
+      "modelName": "numPeople",
+      "compareAs": "exact"
+    },
+    {
+      "id": "splitting",
+      "expectedPath": "summary.splitting",
+      "modelSource": "values",
+      "modelName": "isSplit",
+      "compareAs": "exact"
+    }
+  ],
+  "valueBinding": {
+    "param": "value",
+    "coerceNumericStrings": true,
+    "dropUnsupportedValues": true
+  }
+}

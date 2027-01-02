@@ -441,7 +441,8 @@ function compareStepValues(
   };
 
   for (const comparison of profile.comparisons ?? []) {
-    const expected = expectedValueAt(expectedStep, comparison.expectedPath);
+    const rawExpected = expectedValueAt(expectedStep, comparison.expectedPath);
+    const expected = rawExpected === null && comparison.expectedNullAs !== undefined ? comparison.expectedNullAs : rawExpected;
     if (expected === null) continue;
     if (expected === undefined) {
       accumulator.valueMappingMissing += 1;
