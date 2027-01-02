@@ -411,7 +411,12 @@ did not author, closing the synthetic-only gap. EL-08 turns the core into the de
 - Added 22 security regression tests plus static container-readiness tests; all tests/typecheck/builds pass, browser verification 141/141, lifecycle self-test 53/53, zero Gemini requests. Full record and verdicts in `docs/EL-09-B.md`.
 
 ## EL-QA-01 — Benchmark Integrity Closure
-- **Status: PASS (2027-01-02; independent review pending).** Fixed `tools/thirdparty/evaluate-r09.mjs` so `representativeDerivedRuns` are derived directly from frozen scenario action sequences and expected states via new `src/verify/representative.ts`, replacing handwritten scripts that compared unrelated bill/tip states for `tp-rec-02` and `tp-held-04`.
+- **Status: PASS (2027-01-02; independent acceptance received).** Fixed `tools/thirdparty/evaluate-r09.mjs` so `representativeDerivedRuns` are derived directly from frozen scenario action sequences and expected states via new `src/verify/representative.ts`, replacing handwritten scripts that compared unrelated bill/tip states for `tp-rec-02` and `tp-held-04`.
 - All representative summary fields are compared at the correct frozen step with explicit cents/base/count/boolean units, missing/mismatch statuses and `not-applicable` handling for null per-person values; all four cases now match.
 - Regenerated only `reports/el-03-r09/evaluation.json` representative section; aggregates (10/10 scenarios, 34/34 steps, 136/136 values, mutation 5/6), provenance digests, protected oracle/model evidence and budget 17/17 unchanged; deterministic output hash `be1c4615…`.
 - Added 6 focused regression tests; typecheck, 383 tests, build and web build pass; zero Gemini requests. Handover in `docs/EL-QA-01.md`.
+
+## EL-QA-02 — Extraction Reliability & Gemini Integration Stabilization
+- **Status: LOCAL PASS (2027-01-02; independent acceptance pending).** Baseline `aab46bc` (383 tests / 31 files); offline fixtures and mocked transports only, zero real Gemini requests, budget 17/17 and ledger unchanged.
+- Confirmed and fixed five bounded defects: duplicate recording ids accepted (now rejected before upload); provider safety-blocked responses (`finishReason` SAFETY/RECITATION/PROHIBITED_CONTENT/BLOCKLIST and SDK `promptFeedback.blockReason`) now return `GEMINI_RESPONSE_BLOCKED` without a repair request; empty responses no longer mislabeled as truncated; 401/403 classified as non-retryable `GEMINI_AUTH_ERROR`; provider error messages redacted against the configured API key and credential-shaped tokens.
+- Added `tests/extract.qa02.test.ts` (16 regressions); typecheck, 399 tests across 32 files, build and web build pass; protected model/oracle/benchmark digests and budget state verified unchanged. Record in `docs/EL-QA-02.md`.

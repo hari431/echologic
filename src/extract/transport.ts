@@ -15,6 +15,7 @@ export type GeminiGenerateRequest = {
 export type GeminiGenerateResponse = {
   text: string;
   finishReason?: string;
+  promptBlockReason?: string;
   usage: { inputTokens?: number; outputTokens?: number; totalTokens?: number };
 };
 
@@ -63,6 +64,9 @@ export function classifyTransportError(error: unknown): ClassifiedTransportError
   }
   if (httpStatus === 429) return { kind: "rate-limited", retryable: true, httpStatus, code: "GEMINI_RATE_LIMITED", message };
   if (httpStatus === 503) return { kind: "unavailable", retryable: true, httpStatus, code: "GEMINI_UNAVAILABLE", message };
+  if (httpStatus === 401 || httpStatus === 403) {
+    return { kind: "invalid", retryable: false, httpStatus, code: "GEMINI_AUTH_ERROR", message };
+  }
   if (httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500) {
     return { kind: "invalid", retryable: false, httpStatus, code: "GEMINI_INVALID_REQUEST", message };
   }
@@ -142,10 +146,12 @@ export function createGeminiTransport(
       });
       const text = response.text ?? "";
       const finishReason = response.candidates?.[0]?.finishReason;
+      const promptBlockReason = response.promptFeedback?.blockReason;
       const usage = response.usageMetadata;
       return {
         text,
         ...(finishReason === undefined || finishReason === null ? {} : { finishReason: String(finishReason) }),
+        ...(promptBlockReason === undefined || promptBlockReason === null ? {} : { promptBlockReason: String(promptBlockReason) }),
         usage: {
           ...(usage?.promptTokenCount === undefined ? {} : { inputTokens: usage.promptTokenCount }),
           ...(usage?.candidatesTokenCount === undefined ? {} : { outputTokens: usage.candidatesTokenCount }),

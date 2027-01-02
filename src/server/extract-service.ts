@@ -224,6 +224,7 @@ export class ExtractionService {
         now: this.now,
         maxRetries: this.maxRetries,
         maxRepairs: this.maxRepairs,
+        redactSecrets: [this.apiKey],
         ...(this.diagnostics === undefined ? {} : { diagnostics: this.diagnostics }),
       },
     );

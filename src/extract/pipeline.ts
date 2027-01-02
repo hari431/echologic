@@ -3,7 +3,7 @@ import { compileModel, type CompileDiagnostic, type CompileResult } from "../com
 import type { CompiledModel } from "../model/compiled.js";
 import { behavioralModelSchema, type BehavioralModel } from "../model/schema.js";
 import { adaptGeminiModelResponse, type NormalizationNote } from "./adapter.js";
-import type { ExtractionDiagnosticsStore } from "./diagnostics-store.js";
+import { sanitizeDiagnosticText, type ExtractionDiagnosticsStore } from "./diagnostics-store.js";
 import { GEMINI_EXTRACTION_SCHEMA } from "./json-schema.js";
 import { EXTRACTION_LIMITS, extensionForMime, sniffVideoMime, type AllowedVideoMime } from "./limits.js";
 import { resolveExtractionModel } from "./model-catalog.js";
@@ -47,6 +47,8 @@ export type ExtractionDeps = {
   /** Schema-repair passes allowed after an invalid response; 0 disables repair requests. */
   maxRepairs?: number;
   diagnostics?: ExtractionDiagnosticsStore;
+  /** Known credential values that must never appear in returned error messages. */
+  redactSecrets?: readonly string[];
 };
 
 export type ExtractionStatus =
@@ -88,7 +90,7 @@ export type ExtractionError = {
 export type ExtractionResult = ExtractionOk | ExtractionError;
 
 type GenerationCall =
-  | { ok: true; text: string; finishReason?: string }
+  | { ok: true; text: string; finishReason?: string; promptBlockReason?: string }
   | { ok: false; error: ClassifiedTransportError; budgetExhausted?: boolean };
 
 const DEFAULT_NOW = (): Date => new Date();
@@ -123,10 +125,15 @@ function validateRequest(request: ExtractionRequest): ExtractionError | null {
   if (request.modelId !== undefined && !/^[A-Za-z][A-Za-z0-9._-]{0,63}$/.test(request.modelId)) {
     return fail("INVALID_MODEL_ID", "modelId must start with a letter and use letters, digits, '.', '_' or '-'");
   }
+  const recordingIds = new Set<string>();
   for (const recording of request.recordings) {
     if (!/^[A-Za-z][A-Za-z0-9._-]{0,63}$/.test(recording.recordingId)) {
       return fail("INVALID_RECORDING_ID", "recordingId must be a neutral identifier");
     }
+    if (recordingIds.has(recording.recordingId)) {
+      return fail("DUPLICATE_RECORDING_ID", `recordingId ${recording.recordingId} is duplicated`);
+    }
+    recordingIds.add(recording.recordingId);
     if (recording.bytes.length === 0) return fail("EMPTY_RECORDING", `recording ${recording.recordingId} is empty`);
     if (recording.bytes.length > EXTRACTION_LIMITS.maxRecordingBytes) {
       return fail("RECORDING_TOO_LARGE", `recording exceeds the ${EXTRACTION_LIMITS.maxRecordingBytes}-byte limit`);
@@ -155,6 +162,7 @@ function parseJsonLeniently(text: string): ParsedJson {
   let trimmed = text.trim();
   const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
   if (fence !== null) trimmed = (fence[1] as string).trim();
+  if (trimmed === "") return { ok: false, message: "the response was empty", truncated: false };
   try {
     return { ok: true, value: JSON.parse(trimmed) as unknown };
   } catch (error) {
@@ -175,7 +183,7 @@ function parseJsonLeniently(text: string): ParsedJson {
 
 type WrappedOutcome =
   | { ok: true; model: BehavioralModel; compiled: CompiledModel; digest: string; diagnostics: CompileDiagnostic[]; notes: NormalizationNote[] }
-  | { ok: false; diagnostics: Array<{ path: string; message: string; code?: string }>; raw: unknown };
+  | { ok: false; diagnostics: Array<{ path: string; message: string; code?: string }>; raw: unknown; blockedReason?: string };
 
 /** Binds server-side provenance (source, meta) and validates the model against the contract. */
 export function wrapAndValidate(
@@ -455,6 +463,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
           ok: true,
           text: response.text,
           ...(response.finishReason === undefined ? {} : { finishReason: response.finishReason }),
+          ...(response.promptBlockReason === undefined ? {} : { promptBlockReason: response.promptBlockReason }),
         };
       } catch (error) {
         const classified = classifyTransportError(error);
@@ -487,6 +496,7 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
     attempts,
     usage: usage.entries(),
     geminiModel,
+    message: sanitizeDiagnosticText(error.message, deps.redactSecrets ?? []).text,
   });
 
   const run = async (): Promise<ExtractionResult> => {
@@ -597,11 +607,25 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       model: geminiModel,
     };
 
+    const blockedFailure = (reason: string, diagnostics: Array<{ path: string; message: string; code?: string }>): ExtractionError =>
+      finishError({
+        status: "extraction-failed",
+        requestId,
+        code: "GEMINI_RESPONSE_BLOCKED",
+        message: `Gemini blocked the extraction response (finishReason: ${reason}); no model was accepted`,
+        diagnostics,
+        attempts,
+        usage: usage.entries(),
+      });
+
     const first = await generateCall("extract", userPrompt);
     if (!first.ok) return failureFromGeneration(first, finishError);
 
     let outcome: WrappedOutcome = evaluateGenerationResponse(first, validateContext);
     let repaired = false;
+    if (!outcome.ok && outcome.blockedReason !== undefined) {
+      return blockedFailure(outcome.blockedReason, outcome.diagnostics);
+    }
 
     // 4. one schema repair pass when validation failed and budget allows
     let repairBudgetAvailable = false;
@@ -616,6 +640,9 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
       const repair = await generateCall("repair", `${userPrompt}\n\n${buildRepairPrompt(first.text, outcome.diagnostics)}`);
       if (!repair.ok) return failureFromGeneration(repair, finishError);
       outcome = evaluateGenerationResponse(repair, validateContext, true);
+      if (!outcome.ok && outcome.blockedReason !== undefined) {
+        return blockedFailure(outcome.blockedReason, outcome.diagnostics);
+      }
     }
 
     if (!outcome.ok) {
@@ -671,12 +698,51 @@ export async function extractBehavioralModel(request: ExtractionRequest, deps: E
   return result;
 }
 
+const BLOCKED_FINISH_REASONS = new Set([
+  "SAFETY",
+  "RECITATION",
+  "BLOCKLIST",
+  "PROHIBITED_CONTENT",
+  "SPII",
+  "IMAGE_SAFETY",
+  "IMAGE_PROHIBITED_CONTENT",
+]);
+
 function evaluateGenerationResponse(
   generation: Extract<GenerationCall, { ok: true }>,
   validateContext: Parameters<typeof wrapAndValidate>[1],
   isRepair = false,
 ): WrappedOutcome {
   const label = isRepair ? "repair response" : "response";
+  if (generation.promptBlockReason !== undefined) {
+    return {
+      ok: false,
+      blockedReason: `PROMPT_${generation.promptBlockReason}`,
+      diagnostics: [
+        {
+          path: "(root)",
+          message: `Gemini blocked the ${label} prompt (blockReason: ${generation.promptBlockReason}); no model was accepted`,
+          code: "GEMINI_RESPONSE_BLOCKED",
+        },
+      ],
+      raw: generation.text,
+    };
+  }
+  if (generation.finishReason !== undefined && BLOCKED_FINISH_REASONS.has(generation.finishReason)) {
+    const reason = generation.finishReason;
+    return {
+      ok: false,
+      blockedReason: reason,
+      diagnostics: [
+        {
+          path: "(root)",
+          message: `Gemini blocked the ${label} (finishReason: ${reason}); no model was accepted`,
+          code: "GEMINI_RESPONSE_BLOCKED",
+        },
+      ],
+      raw: generation.text,
+    };
+  }
   if (generation.finishReason === "MAX_TOKENS") {
     return {
       ok: false,
