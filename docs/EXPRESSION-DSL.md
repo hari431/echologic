@@ -115,8 +115,10 @@ Refused as **unsupported** (the guard becomes `unsupported-guard`):
 Malformed patterns (`[z-a]`, `(abc`, `*a`, `\q`, `a{3,2}`) are reported as malformed and reject the
 model instead of becoming an unsupported guard.
 
-Runtime rule: a subject longer than 256 code points never matches (`matches` returns `false`
-without running the pattern). This is a documented bound, not an error.
+Runtime rule: a subject longer than 256 code points is refused with `ExpressionValueError`
+(`REGEX_SUBJECT_LIMIT`) instead of running the pattern. The simulator surfaces this as
+`unsupported-guard` when it occurs in a guard and `unsupported-value` when it occurs in a derived
+expression or effect, never as a silent `false`.
 
 ## 6. Bounds
 
@@ -131,7 +133,9 @@ without running the pattern). This is a documented bound, not an error.
 | regex pattern / subject | 128 / 256 characters |
 | regex repeat bound / automaton states | 32 / 2048 |
 
-Exceeding a bound is a malformed expression: the model is rejected with a located diagnostic.
+Exceeding a compile-time bound is a malformed expression: the model is rejected with a located
+diagnostic. The regex subject length is a runtime bound and produces the explicit
+`REGEX_SUBJECT_LIMIT` error described in §5.
 
 ## 7. Malformed versus unsupported
 

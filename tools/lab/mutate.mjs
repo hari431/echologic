@@ -26,6 +26,7 @@ import { chromium } from "playwright";
 import { compileModel } from "../../dist/compiler/compile.js";
 import { loadAlignment, loadLabExpected, loadLabScenarios } from "../../dist/verify/lab-fixtures.js";
 import { verifyModel } from "../../dist/verify/harness.js";
+import { applyTextMutation, classifyMutation, mutationDetectionRate } from "../../dist/verify/mutation.js";
 import { performStep, settle } from "./driver.mjs";
 import { startLabServer } from "./serve.mjs";
 
@@ -159,7 +160,8 @@ async function runScenarioLive(page, baseUrl, app, scenario, expected, options =
         failures.push({ stepIndex, action: step, message: error instanceof Error ? error.message.split("\n")[0] : String(error) });
       }
     } catch (error) {
-      failures.push({ stepIndex, action: step, message: `browser action failed: ${error instanceof Error ? error.message : String(error)}` });
+      const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+      failures.push({ stepIndex, action: step, message: `browser action failed: ${reason}` });
       break;
     }
   }
@@ -228,9 +230,33 @@ async function main() {
     cpSync(resolve(ROOT, `public/lab/${mutation.app}`), appDir, { recursive: true });
     const targetFile = resolve(appDir, mutation.file);
     const originalText = readFileSync(targetFile, "utf8");
-    const occurrences = originalText.split(mutation.find).length - 1;
-    if (occurrences !== 1) throw new Error(`mutation ${mutation.id}: expected exactly one occurrence, found ${occurrences}`);
-    const mutatedText = originalText.replace(mutation.find, mutation.replace);
+    const applied = applyTextMutation(originalText, mutation.find, mutation.replace);
+    if (!applied.ok) {
+      results.push({
+        id: mutation.id,
+        app: mutation.app,
+        category: mutation.category,
+        title: mutation.title,
+        file: mutation.file,
+        probes: mutation.probes,
+        mutationDigest: sha256(originalText),
+        originalDigest: sha256(originalText),
+        singleOccurrenceCheck: false,
+        applicable: false,
+        invalidReason: applied.reason,
+        modelAgreement: { agrees: false, aligned: false, stepPerfect: false, comparedSteps: 0, totalSteps: 0, refutations: 0, alignmentMissing: 0, alignmentAmbiguous: 0 },
+        liveMutantFailures: 0,
+        liveFailureSamples: [],
+        mutantObservableOnProbes: false,
+        detected: false,
+        status: classifyMutation({ applicable: false, modelAgrees: false, mutantObservable: false }),
+      });
+      console.log(`${mutation.id} ${mutation.app} ${mutation.title}: invalid mutation (${applied.reason})`);
+      rmSync(workDir, { recursive: true, force: true });
+      continue;
+    }
+    const occurrences = 1;
+    const mutatedText = applied.text;
     writeFileSync(targetFile, mutatedText, "utf8");
 
     const server = await startLabServer({ port: 0, root: workDir });
@@ -247,10 +273,7 @@ async function main() {
 
     const modelAgreement = modelAgreementForProbes(mutation.app, mutation.probes, index);
     const mutantObservableOnProbes = liveFailures.length > 0;
-    let status;
-    if (!modelAgreement.agrees) status = "inconclusive";
-    else if (mutantObservableOnProbes) status = "detected";
-    else status = "missed";
+    const status = classifyMutation({ applicable: true, modelAgrees: modelAgreement.agrees, mutantObservable: mutantObservableOnProbes });
 
     results.push({
       id: mutation.id,
@@ -262,6 +285,7 @@ async function main() {
       mutationDigest: sha256(mutatedText),
       originalDigest: sha256(originalText),
       singleOccurrenceCheck: occurrences === 1,
+      applicable: true,
       modelAgreement,
       liveMutantFailures: liveFailures.length,
       liveFailureSamples: liveFailures.slice(0, 3),
@@ -284,15 +308,16 @@ async function main() {
     detected: results.filter((r) => r.status === "detected").length,
     missed: results.filter((r) => r.status === "missed").length,
     inconclusive: results.filter((r) => r.status === "inconclusive").length,
+    invalid: results.filter((r) => r.status === "invalid").length,
   };
   const report = {
     schemaVersion: 1,
     generatedBy: "tools/lab/mutate.mjs",
-    methodology: "Each mutant is a one-line change applied to a temporary copy of the live demo application, served and driven through Playwright. A mutation counts as detected only when the model agrees with the original application and disagrees with the mutated live application.",
+    methodology: "Each mutant is a one-line change applied to a temporary copy of the live demo application, served and driven through Playwright. A mutation counts as detected only when the model agrees with the original application and disagrees with the mutated live application; every mutation (including inconclusive and invalid cases) remains in the detection-score denominator.",
     models: modelLabels,
     originalLiveBaseline: originalBaseline,
     totals,
-    detectionRate: totals.detected + totals.missed > 0 ? Number((totals.detected / (totals.detected + totals.missed)).toFixed(4)) : null,
+    detectionRate: mutationDetectionRate(totals.detected, totals.mutations),
     results,
   };
   report.reportDigest = sha256(JSON.stringify(report));

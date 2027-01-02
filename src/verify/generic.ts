@@ -323,6 +323,32 @@ function indexExpected(expected: Record<VerificationTier, ExpectedScenario[]>): 
   return buckets;
 }
 
+function assertUniqueEvidenceIds(
+  scenarios: Record<VerificationTier, Scenario[]>,
+  expected: Record<VerificationTier, ExpectedScenario[]>,
+): void {
+  const seenScenarios = new Map<string, VerificationTier>();
+  const seenExpected = new Map<string, VerificationTier>();
+  for (const tier of VERIFICATION_TIERS) {
+    for (const scenario of scenarios[tier]) {
+      const existing = seenScenarios.get(scenario.id);
+      if (existing !== undefined) {
+        const where = existing === tier ? `in tier ${tier}` : `in tiers ${existing} and ${tier}`;
+        throw new VerificationError(`duplicate scenario id "${scenario.id}" ${where}`);
+      }
+      seenScenarios.set(scenario.id, tier);
+    }
+    for (const scenario of expected[tier]) {
+      const existing = seenExpected.get(scenario.id);
+      if (existing !== undefined) {
+        const where = existing === tier ? `in tier ${tier}` : `in tiers ${existing} and ${tier}`;
+        throw new VerificationError(`duplicate expected scenario id "${scenario.id}" ${where}`);
+      }
+      seenExpected.set(scenario.id, tier);
+    }
+  }
+}
+
 function expectedValueAt(state: ExpectedState, path: string): unknown {
   const segments = path.split(".");
   let current: unknown = state;
@@ -356,12 +382,15 @@ function compareValues(
   }
   if (mode !== "cents" || typeof actual !== "number" || typeof expected !== "number") return false;
   if (!Number.isFinite(actual) || !Number.isFinite(expected)) return false;
-  if (units.actual === "cents" && units.expected === "cents") {
-    return Number.isInteger(actual) && Number.isInteger(expected) && actual === expected;
+  if (units.actual === "cents" || units.expected === "cents") {
+    const centsActual = units.actual === "cents" ? actual : decimalToCents(actual);
+    const centsExpected = units.expected === "cents" ? expected : decimalToCents(expected);
+    return Number.isInteger(centsActual) && Number.isInteger(centsExpected) && centsActual === centsExpected;
   }
-  if (units.actual === "base" && units.expected === "cents") return decimalToCents(actual) === expected;
-  if (units.actual === "cents" && units.expected === "base") return actual === decimalToCents(expected);
-  return decimalToCents(actual) === expected;
+  if (units.actual === "base" && units.expected === "base") {
+    return decimalToCents(actual) === decimalToCents(expected);
+  }
+  return false;
 }
 
 function comparisonMode(comparison: ProfileComparison, expected: unknown): "exact" | "cents" {
@@ -413,7 +442,12 @@ function compareStepValues(
 
   for (const comparison of profile.comparisons ?? []) {
     const expected = expectedValueAt(expectedStep, comparison.expectedPath);
-    if (expected === undefined || expected === null) continue;
+    if (expected === null) continue;
+    if (expected === undefined) {
+      accumulator.valueMappingMissing += 1;
+      accumulator.stepPerfect = false;
+      continue;
+    }
     const source = comparison.modelSource ?? "derived";
     const table = source === "values" ? values : derived;
     const mode = comparisonMode(comparison, expected);
@@ -493,6 +527,7 @@ type ScriptStepInput = { actionId: string; value?: ScalarParam };
 export function verifyWithProfile(input: GenericVerifyInput): VerificationReport {
   const compiledResult = compileModel(input.model);
   if (!compiledResult.ok) throw new VerificationError("model did not compile", compiledResult.diagnostics);
+  assertUniqueEvidenceIds(input.scenarios, input.expected);
   const compiled = compiledResult.compiled;
   const profile = input.profile;
   const expectedIndex = indexExpected(input.expected);
@@ -587,6 +622,17 @@ export function verifyWithProfile(input: GenericVerifyInput): VerificationReport
       if (trace === null) continue;
 
       let scenarioPerfect = stopReason === null;
+      if (expectedSteps.length !== scenario.steps.length) {
+        scenarioPerfect = false;
+        refutations.push({
+          scenarioId: scenario.id,
+          stepIndex: Math.min(scenario.steps.length, expectedSteps.length),
+          transitionId: null,
+          field: "scenario-steps",
+          expected: expectedSteps.length,
+          actual: scenario.steps.length,
+        });
+      }
       const compared = trace.steps.length;
       for (const [index, traceStep] of trace.steps.entries()) {
         metrics.comparedSteps += 1;

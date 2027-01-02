@@ -18,6 +18,7 @@ import { deepStrictEqual } from "node:assert";
 import { chromium } from "playwright";
 import { compileModel } from "../../dist/compiler/compile.js";
 import { simulate, SimulationScriptError } from "../../dist/simulator/simulate.js";
+import { applyTextMutation, classifyMutation, mutationDetectionRate } from "../../dist/verify/mutation.js";
 import { startLabServer } from "../lab/serve.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
@@ -74,6 +75,18 @@ function resolveAction(step) {
   }
   if (step.action === "clickSplit") {
     const hits = actions.filter((action) => normalize(action.label).includes("split"));
+    return hits.length === 1 ? { kind: "resolved", actionId: hits[0].id } : { kind: "missing" };
+  }
+  if (step.action === "setPeople") {
+    const hits = actions.filter((action) => action.kind === "input" && normalize(action.label).includes("people"));
+    return hits.length === 1 ? { kind: "resolved", actionId: hits[0].id } : { kind: "missing" };
+  }
+  if (step.action === "clickPeoplePlus") {
+    const hits = actions.filter((action) => action.label.trim() === "+" || normalize(action.label).includes("increase people"));
+    return hits.length === 1 ? { kind: "resolved", actionId: hits[0].id } : { kind: "missing" };
+  }
+  if (step.action === "clickPeopleMinus") {
+    const hits = actions.filter((action) => action.label.trim() === "-" || normalize(action.label).includes("decrease people"));
     return hits.length === 1 ? { kind: "resolved", actionId: hits[0].id } : { kind: "missing" };
   }
   return { kind: "missing" };
@@ -247,9 +260,33 @@ try {
     cpSync(resolve(ROOT, "thirdparty/tip-calculator"), appDir, { recursive: true });
     const targetFile = resolve(appDir, mutation.file);
     const originalText = readFileSync(targetFile, "utf8");
-    const occurrences = originalText.split(mutation.find).length - 1;
-    if (occurrences !== 1) throw new Error(`mutation ${mutation.id}: expected exactly one occurrence, found ${occurrences}`);
-    const mutatedText = originalText.replace(mutation.find, mutation.replace);
+    const applied = applyTextMutation(originalText, mutation.find, mutation.replace);
+    if (!applied.ok) {
+      const invalidResult = {
+        id: mutation.id,
+        app: mutation.app,
+        category: mutation.category,
+        title: mutation.title,
+        file: mutation.file,
+        probes: mutation.probes.map((probe) => `${probe.scenarioId}:${probe.steps}`),
+        originalDigest: sha256(originalText),
+        mutationDigest: sha256(originalText),
+        singleOccurrenceCheck: false,
+        applicable: false,
+        invalidReason: applied.reason,
+        modelAgreement: { agrees: false, probes: [] },
+        liveMutantFailures: 0,
+        liveFailureSamples: [],
+        mutantObservableOnProbes: false,
+        detected: false,
+        status: classifyMutation({ applicable: false, modelAgrees: false, mutantObservable: false }),
+      };
+      results.push(invalidResult);
+      console.log(`${mutation.id} ${mutation.title}: invalid mutation (${applied.reason})`);
+      rmSync(workDir, { recursive: true, force: true });
+      continue;
+    }
+    const mutatedText = applied.text;
     writeFileSync(targetFile, mutatedText, "utf8");
 
     const server = await startLabServer({ port: 0, root: workDir });
@@ -268,7 +305,7 @@ try {
     const modelAgreement = mutation.probes.map((probe) => modelAgreementForProbe(probe.scenarioId, probe.steps));
     const modelAgrees = modelAgreement.every((entry) => entry.agrees);
     const mutantObservable = liveFailures.length > 0;
-    const status = !modelAgrees ? "inconclusive" : mutantObservable ? "detected" : "missed";
+    const status = classifyMutation({ applicable: true, modelAgrees, mutantObservable });
     results.push({
       id: mutation.id,
       app: mutation.app,
@@ -278,7 +315,8 @@ try {
       probes: mutation.probes.map((probe) => `${probe.scenarioId}:${probe.steps}`),
       originalDigest: sha256(originalText),
       mutationDigest: sha256(mutatedText),
-      singleOccurrenceCheck: occurrences === 1,
+      singleOccurrenceCheck: true,
+      applicable: true,
       modelAgreement: {
         agrees: modelAgrees,
         probes: modelAgreement,
@@ -302,6 +340,7 @@ const totals = {
   detected: results.filter((entry) => entry.status === "detected").length,
   missed: results.filter((entry) => entry.status === "missed").length,
   inconclusive: results.filter((entry) => entry.status === "inconclusive").length,
+  invalid: results.filter((entry) => entry.status === "invalid").length,
 };
 const report = {
   schemaVersion: 1,
@@ -317,7 +356,7 @@ const report = {
   },
   originalLiveBaseline: baseline,
   totals,
-  detectionRate: totals.mutations > 0 ? Number((totals.detected / totals.mutations).toFixed(4)) : null,
+  detectionRate: mutationDetectionRate(totals.detected, totals.mutations),
   results,
 };
 report.reportDigest = sha256(JSON.stringify(report));
