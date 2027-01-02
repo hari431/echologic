@@ -63,6 +63,14 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
     diagnostics.push({ severity: "warning", code, message, path, ...(transitionId === undefined ? {} : { transitionId }) });
   };
 
+  const recordingDurations = new Map<string, number>();
+  model.source.recordings.forEach((recording, index) => {
+    if (recordingDurations.has(recording.recordingId)) {
+      error("MODEL_DUPLICATE_RECORDING", `recording "${recording.recordingId}" is declared more than once`, `source.recordings[${index}].recordingId`);
+    }
+    recordingDurations.set(recording.recordingId, recording.durationMs);
+  });
+
   // screens
   const screenIds = new Set<string>();
   model.screens.forEach((screen, index) => {
@@ -130,7 +138,7 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
   });
 
   // bindings visible to expressions: variables first, then derived declared in order
-  const bindingTypes: Record<string, ExprType> = {};
+  const bindingTypes: Record<string, ExprType> = Object.create(null);
   for (const [name, type] of variableTypes) bindingTypes[name] = type;
 
   const derivedTypes = new Map<string, ExprType>();
@@ -195,9 +203,6 @@ export function compileValidatedModel(model: BehavioralModel): CompileResult {
   });
 
   // branch hypotheses: expressions and transition links
-  const recordingDurations = new Map<string, number>();
-  for (const recording of model.source.recordings) recordingDurations.set(recording.recordingId, recording.durationMs);
-
   const hypothesisIds = new Set<string>();
   const hypothesisAsts = new Map<string, ExprNode>();
   model.branchHypotheses.forEach((hypothesis, index) => {

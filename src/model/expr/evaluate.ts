@@ -107,7 +107,7 @@ export function evaluate(node: ExprNode, bindings: Readonly<Record<string, Scala
     case "boolean":
       return node.value;
     case "identifier": {
-      const value = bindings[node.name];
+      const value = Object.hasOwn(bindings, node.name) ? bindings[node.name] : undefined;
       if (value === undefined) throw new ExpressionEvaluationError(`no binding for "${node.name}"`);
       return value;
     }

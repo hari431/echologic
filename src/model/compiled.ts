@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ExprNode, ExprType } from "./expr/ast.js";
+import { FUNCTION_NAMES, type ExprNode, type ExprType, type FunctionName } from "./expr/ast.js";
 import {
   actionSchema,
   bindingNameSchema,
@@ -84,7 +84,11 @@ export const exprNodeSchema: z.ZodType<ExprNode> = z.lazy(() =>
       right: exprNodeSchema,
     }),
     z.strictObject({ kind: z.literal("conditional"), test: exprNodeSchema, consequent: exprNodeSchema, alternate: exprNodeSchema }),
-    z.strictObject({ kind: z.literal("call"), name: z.enum(["round2", "len", "matches"]), args: z.array(exprNodeSchema) }),
+    z.strictObject({
+      kind: z.literal("call"),
+      name: z.enum(FUNCTION_NAMES as [FunctionName, ...FunctionName[]]),
+      args: z.array(exprNodeSchema),
+    }),
   ]),
 );
 

@@ -88,6 +88,9 @@ export function validateScript(compiled: CompiledModel, script: ActionScript): v
           `step ${index}: action "${action.id}" expects a ${action.inputType} value but received a ${typeof step.value}`,
         );
       }
+      if (typeof step.value === "number" && !Number.isFinite(step.value)) {
+        throw new SimulationScriptError(`step ${index}: action "${action.id}" received a non-finite number`);
+      }
     } else if (step.value !== undefined) {
       throw new SimulationScriptError(`step ${index}: action "${action.id}" does not accept a value`);
     }
@@ -98,7 +101,7 @@ function bindingsOf(
   variables: ReadonlyMap<string, Scalar>,
   compiled: CompiledModel,
 ): { env: Record<string, Scalar>; problem: BindingProblem | null } {
-  const env: Record<string, Scalar> = {};
+  const env: Record<string, Scalar> = Object.create(null);
   for (const [name, value] of variables) env[name] = value;
   let problem: BindingProblem | null = null;
   for (const derived of compiled.derived) {

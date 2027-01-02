@@ -27,7 +27,7 @@ export function typeCheck(node: ExprNode, bindings: BindingTypes): TypeCheckResu
     case "boolean":
       return { ok: true, type: "boolean" };
     case "identifier": {
-      const type = bindings[node.name];
+      const type = Object.hasOwn(bindings, node.name) ? bindings[node.name] : undefined;
       if (type === undefined) return fail("malformed", "EXPR_UNKNOWN_IDENTIFIER", `"${node.name}" is not a declared variable or derived value`);
       return { ok: true, type };
     }
