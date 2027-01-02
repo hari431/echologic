@@ -8,8 +8,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileModel } from "../../dist/compiler/compile.js";
-import { simulate } from "../../dist/simulator/simulate.js";
 import { normalizedIdentifier, unitOfPath } from "../../dist/verify/generic.js";
+import { buildRepresentativeRuns } from "../../dist/verify/representative.js";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 const read = (path) => JSON.parse(readFileSync(resolve(ROOT, path), "utf8"));
@@ -67,38 +67,18 @@ const comparisonBindings = (profile.comparisons ?? []).map((comparison) => {
   };
 });
 
-function actionIdFor(labelTest) {
-  const action = actions.find(labelTest);
-  if (action === undefined) throw new Error("representative action not found");
-  return action.id;
-}
-const billId = actionIdFor((a) => normLabel(a) === "bill amount");
-const tipId = actionIdFor((a) => normLabel(a) === "tip percent");
-const splitId = actionIdFor((a) => normLabel(a).includes("split"));
-const plusId = actionIdFor((a) => String(a.label).trim() === "+");
-const preset10 = actionIdFor((a) => String(a.label).trim() === "10%");
-const representativeRuns = [];
-function representative(name, scenarioId, steps, expectedIndex) {
-  const expectedSteps = expectedFile.scenarios[scenarioId]?.steps ?? [];
-  const trace = simulate(compiled.compiled, { schemaVersion: 1, name, steps });
-  const predicted = trace.steps[expectedIndex]?.derived ?? {};
-  const expected = expectedSteps[expectedIndex]?.summary ?? {};
-  representativeRuns.push({
-    name,
-    scenarioId,
-    stepIndex: expectedIndex,
-    predictedDerived: predicted,
-    expectedSummary: expected,
-    checks: [
-      { value: "tip_cents", expected: expected.tipCents, actual: predicted.tip_cents, matched: predicted.tip_cents === expected.tipCents },
-      { value: "total_cents", expected: expected.totalCents, actual: predicted.total_cents, matched: predicted.total_cents === expected.totalCents },
-    ],
-  });
-}
-representative("bill-100-default-15", "tp-rec-01", [{ actionId: billId, value: 100 }], 0);
-representative("bill-90-15-split-2", "tp-rec-02", [{ actionId: billId, value: 90 }, { actionId: splitId }], 1);
-representative("bill-50-preset-10-split-4", "tp-rec-03", [{ actionId: billId, value: 50 }, { actionId: preset10 }, { actionId: splitId }, { actionId: plusId }, { actionId: plusId }], 4);
-representative("bill-64.5-tip-12.5-split-5", "tp-held-04", [{ actionId: billId, value: 64.5 }, { actionId: tipId, value: 12.5 }], 1);
+const representativeRuns = buildRepresentativeRuns({
+  compiledModel: compiled.compiled,
+  scenarios: scenarioFile,
+  expected: expectedFile,
+  profile,
+  cases: [
+    { name: "bill-100-default-15", scenarioId: "tp-rec-01", stepIndex: 0 },
+    { name: "bill-80-tip-20-split-3", scenarioId: "tp-rec-02", stepIndex: 3 },
+    { name: "bill-50-preset-10-split-4", scenarioId: "tp-rec-03", stepIndex: 4 },
+    { name: "bill-40-tip-15-then-12.5", scenarioId: "tp-held-04", stepIndex: 2 },
+  ],
+});
 
 const valueOutcomes = {
   correct: overall.valuesMatched,

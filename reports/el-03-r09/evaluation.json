@@ -328,7 +328,35 @@
     {
       "name": "bill-100-default-15",
       "scenarioId": "tp-rec-01",
+      "scenarioTitle": "Bill 100 with the 15% preset",
+      "tier": "recording",
       "stepIndex": 0,
+      "frozenActionSequence": [
+        {
+          "stepIndex": 0,
+          "action": "setBill",
+          "value": "100",
+          "actionId": "act_input_bill",
+          "scriptValue": 100
+        },
+        {
+          "stepIndex": 1,
+          "action": "clickPreset",
+          "value": "15",
+          "actionId": "act_click_preset_15",
+          "scriptValue": null
+        }
+      ],
+      "outcome": "ok",
+      "traceDigest": "e572a0f2ef39d0cc96200d2efb8182301288764eb21e6646b9a00f894d9d31c6",
+      "predictedMessage": null,
+      "expectedMessage": null,
+      "predictedValues": {
+        "bill_amount": 100,
+        "is_split": false,
+        "num_people": 2,
+        "tip_pct": 15
+      },
       "predictedDerived": {
         "per_person_cents": 0,
         "tip_cents": 1500,
@@ -345,56 +373,267 @@
       },
       "checks": [
         {
-          "value": "tip_cents",
+          "field": "tipCents",
+          "modelField": "derived.tip_cents",
+          "unit": "cents",
           "expected": 1500,
           "actual": 1500,
-          "matched": true
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         },
         {
-          "value": "total_cents",
+          "field": "totalCents",
+          "modelField": "derived.total_cents",
+          "unit": "cents",
           "expected": 11500,
           "actual": 11500,
-          "matched": true
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "perPersonCents",
+          "modelField": "derived.per_person_cents",
+          "unit": "cents",
+          "expected": null,
+          "actual": 0,
+          "comparable": false,
+          "matched": null,
+          "status": "not-applicable"
+        },
+        {
+          "field": "bill",
+          "modelField": "values.bill_amount",
+          "unit": "base",
+          "expected": 100,
+          "actual": 100,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "tipPercent",
+          "modelField": "values.tip_pct",
+          "unit": "base",
+          "expected": 15,
+          "actual": 15,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "people",
+          "modelField": "values.num_people",
+          "unit": "count",
+          "expected": 2,
+          "actual": 2,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "splitting",
+          "modelField": "values.is_split",
+          "unit": "boolean",
+          "expected": false,
+          "actual": false,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         }
-      ]
+      ],
+      "allComparableMatched": true,
+      "status": "matched"
     },
     {
-      "name": "bill-90-15-split-2",
+      "name": "bill-80-tip-20-split-3",
       "scenarioId": "tp-rec-02",
-      "stepIndex": 1,
+      "scenarioTitle": "Bill 80, custom 20% tip, split three ways",
+      "tier": "recording",
+      "stepIndex": 3,
+      "frozenActionSequence": [
+        {
+          "stepIndex": 0,
+          "action": "setBill",
+          "value": "80",
+          "actionId": "act_input_bill",
+          "scriptValue": 80
+        },
+        {
+          "stepIndex": 1,
+          "action": "setTip",
+          "value": "20",
+          "actionId": "act_input_tip_pct",
+          "scriptValue": 20
+        },
+        {
+          "stepIndex": 2,
+          "action": "clickSplit",
+          "value": null,
+          "actionId": "act_toggle_split",
+          "scriptValue": null
+        },
+        {
+          "stepIndex": 3,
+          "action": "clickPeoplePlus",
+          "value": null,
+          "actionId": "act_click_people_plus",
+          "scriptValue": null
+        }
+      ],
+      "outcome": "ok",
+      "traceDigest": "ec37a33777be61fb3ed935d59cca7ade6283e98d2a0455e051979b040050d7cd",
+      "predictedMessage": null,
+      "expectedMessage": null,
+      "predictedValues": {
+        "bill_amount": 80,
+        "is_split": true,
+        "num_people": 3,
+        "tip_pct": 20
+      },
       "predictedDerived": {
-        "per_person_cents": 5175,
-        "tip_cents": 1350,
-        "total_cents": 10350
+        "per_person_cents": 3200,
+        "tip_cents": 1600,
+        "total_cents": 9600
       },
       "expectedSummary": {
         "tipCents": 1600,
         "totalCents": 9600,
-        "perPersonCents": null,
-        "people": 2,
+        "perPersonCents": 3200,
+        "people": 3,
         "tipPercent": 20,
         "bill": 80,
-        "splitting": false
+        "splitting": true
       },
       "checks": [
         {
-          "value": "tip_cents",
+          "field": "tipCents",
+          "modelField": "derived.tip_cents",
+          "unit": "cents",
           "expected": 1600,
-          "actual": 1350,
-          "matched": false
+          "actual": 1600,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         },
         {
-          "value": "total_cents",
+          "field": "totalCents",
+          "modelField": "derived.total_cents",
+          "unit": "cents",
           "expected": 9600,
-          "actual": 10350,
-          "matched": false
+          "actual": 9600,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "perPersonCents",
+          "modelField": "derived.per_person_cents",
+          "unit": "cents",
+          "expected": 3200,
+          "actual": 3200,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "bill",
+          "modelField": "values.bill_amount",
+          "unit": "base",
+          "expected": 80,
+          "actual": 80,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "tipPercent",
+          "modelField": "values.tip_pct",
+          "unit": "base",
+          "expected": 20,
+          "actual": 20,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "people",
+          "modelField": "values.num_people",
+          "unit": "count",
+          "expected": 3,
+          "actual": 3,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "splitting",
+          "modelField": "values.is_split",
+          "unit": "boolean",
+          "expected": true,
+          "actual": true,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         }
-      ]
+      ],
+      "allComparableMatched": true,
+      "status": "matched"
     },
     {
       "name": "bill-50-preset-10-split-4",
       "scenarioId": "tp-rec-03",
+      "scenarioTitle": "Bill 50, 10% preset, split four ways",
+      "tier": "recording",
       "stepIndex": 4,
+      "frozenActionSequence": [
+        {
+          "stepIndex": 0,
+          "action": "setBill",
+          "value": "50",
+          "actionId": "act_input_bill",
+          "scriptValue": 50
+        },
+        {
+          "stepIndex": 1,
+          "action": "clickPreset",
+          "value": "10",
+          "actionId": "act_click_preset_10",
+          "scriptValue": null
+        },
+        {
+          "stepIndex": 2,
+          "action": "clickSplit",
+          "value": null,
+          "actionId": "act_toggle_split",
+          "scriptValue": null
+        },
+        {
+          "stepIndex": 3,
+          "action": "clickPeoplePlus",
+          "value": null,
+          "actionId": "act_click_people_plus",
+          "scriptValue": null
+        },
+        {
+          "stepIndex": 4,
+          "action": "clickPeoplePlus",
+          "value": null,
+          "actionId": "act_click_people_plus",
+          "scriptValue": null
+        }
+      ],
+      "outcome": "ok",
+      "traceDigest": "32d731699f2e93b5b9121f0c0d90116010f9b61111fbaf9cfc5cfdbb78414f9a",
+      "predictedMessage": null,
+      "expectedMessage": null,
+      "predictedValues": {
+        "bill_amount": 50,
+        "is_split": true,
+        "num_people": 4,
+        "tip_pct": 10
+      },
       "predictedDerived": {
         "per_person_cents": 1375,
         "tip_cents": 500,
@@ -411,51 +650,206 @@
       },
       "checks": [
         {
-          "value": "tip_cents",
+          "field": "tipCents",
+          "modelField": "derived.tip_cents",
+          "unit": "cents",
           "expected": 500,
           "actual": 500,
-          "matched": true
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         },
         {
-          "value": "total_cents",
+          "field": "totalCents",
+          "modelField": "derived.total_cents",
+          "unit": "cents",
           "expected": 5500,
           "actual": 5500,
-          "matched": true
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "perPersonCents",
+          "modelField": "derived.per_person_cents",
+          "unit": "cents",
+          "expected": 1375,
+          "actual": 1375,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "bill",
+          "modelField": "values.bill_amount",
+          "unit": "base",
+          "expected": 50,
+          "actual": 50,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "tipPercent",
+          "modelField": "values.tip_pct",
+          "unit": "base",
+          "expected": 10,
+          "actual": 10,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "people",
+          "modelField": "values.num_people",
+          "unit": "count",
+          "expected": 4,
+          "actual": 4,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "splitting",
+          "modelField": "values.is_split",
+          "unit": "boolean",
+          "expected": true,
+          "actual": true,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         }
-      ]
+      ],
+      "allComparableMatched": true,
+      "status": "matched"
     },
     {
-      "name": "bill-64.5-tip-12.5-split-5",
+      "name": "bill-40-tip-15-then-12.5",
       "scenarioId": "tp-held-04",
-      "stepIndex": 1,
+      "scenarioTitle": "Bill 40 with 15% then changed to 12.5%",
+      "tier": "heldout",
+      "stepIndex": 2,
+      "frozenActionSequence": [
+        {
+          "stepIndex": 0,
+          "action": "setBill",
+          "value": "40",
+          "actionId": "act_input_bill",
+          "scriptValue": 40
+        },
+        {
+          "stepIndex": 1,
+          "action": "clickPreset",
+          "value": "15",
+          "actionId": "act_click_preset_15",
+          "scriptValue": null
+        },
+        {
+          "stepIndex": 2,
+          "action": "setTip",
+          "value": "12.5",
+          "actionId": "act_input_tip_pct",
+          "scriptValue": 12.5
+        }
+      ],
+      "outcome": "ok",
+      "traceDigest": "8729980224b36d949cbd9b4feae7a5b0d0c88a266dff229224a2c68dfabdec46",
+      "predictedMessage": null,
+      "expectedMessage": null,
+      "predictedValues": {
+        "bill_amount": 40,
+        "is_split": false,
+        "num_people": 2,
+        "tip_pct": 12.5
+      },
       "predictedDerived": {
         "per_person_cents": 0,
-        "tip_cents": 806,
-        "total_cents": 7256
+        "tip_cents": 500,
+        "total_cents": 4500
       },
       "expectedSummary": {
-        "tipCents": 600,
-        "totalCents": 4600,
+        "tipCents": 500,
+        "totalCents": 4500,
         "perPersonCents": null,
         "people": 2,
-        "tipPercent": 15,
+        "tipPercent": 12.5,
         "bill": 40,
         "splitting": false
       },
       "checks": [
         {
-          "value": "tip_cents",
-          "expected": 600,
-          "actual": 806,
-          "matched": false
+          "field": "tipCents",
+          "modelField": "derived.tip_cents",
+          "unit": "cents",
+          "expected": 500,
+          "actual": 500,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         },
         {
-          "value": "total_cents",
-          "expected": 4600,
-          "actual": 7256,
-          "matched": false
+          "field": "totalCents",
+          "modelField": "derived.total_cents",
+          "unit": "cents",
+          "expected": 4500,
+          "actual": 4500,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "perPersonCents",
+          "modelField": "derived.per_person_cents",
+          "unit": "cents",
+          "expected": null,
+          "actual": 0,
+          "comparable": false,
+          "matched": null,
+          "status": "not-applicable"
+        },
+        {
+          "field": "bill",
+          "modelField": "values.bill_amount",
+          "unit": "base",
+          "expected": 40,
+          "actual": 40,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "tipPercent",
+          "modelField": "values.tip_pct",
+          "unit": "base",
+          "expected": 12.5,
+          "actual": 12.5,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "people",
+          "modelField": "values.num_people",
+          "unit": "count",
+          "expected": 2,
+          "actual": 2,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
+        },
+        {
+          "field": "splitting",
+          "modelField": "values.is_split",
+          "unit": "boolean",
+          "expected": false,
+          "actual": false,
+          "comparable": true,
+          "matched": true,
+          "status": "matched"
         }
-      ]
+      ],
+      "allComparableMatched": true,
+      "status": "matched"
     }
   ],
   "scoreChangeCause": "verification-fix only: R08 model compiled digest unchanged; old report used exact camelCase-only value matching and an empty-label action-matching bug"
