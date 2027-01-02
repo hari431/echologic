@@ -19,6 +19,19 @@
     ],
     "clickSplit": [
       "split"
+    ],
+    "setPeople": [
+      "number of people"
+    ],
+    "clickPeoplePlus": [
+      "+",
+      "increase people",
+      "people plus"
+    ],
+    "clickPeopleMinus": [
+      "-",
+      "decrease people",
+      "people minus"
     ]
   },
   "screenTitles": {

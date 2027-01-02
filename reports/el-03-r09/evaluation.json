@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "EL-03-R09",
+  "verificationVersion": "el-verify-v2-r09",
+  "model": {
+    "path": "reports/el-03-r08/tip-calculator.compact.model.json",
+    "modelId": "extraction-application-c-compact-r08",
+    "compiledDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35",
+    "geminiModel": "gemini-3.6-flash",
+    "untouched": true
+  },
+  "provenance": {
+    "modelDigest": "b5c7967823b098b78ad513f00b79f8db9f933b7b7c24dd486aae48d9b00a7f35",
+    "r08ReportDigest": "d6d11faa0dff234f526eca68ecacb2d1233267e8ef719ff835403fc39a499258",
+    "r09ReportDigest": "fbfa31236350cc78fe13f4b60408e82ac7d7a01adfd6b41c603d250954ab9fdf",
+    "r09MutationReportDigest": "0eab32297869ae641c74ab58f087589f9d3d3a1ac8c52a407daea778bf0f0239",
+    "historicalReportsUnchanged": true,
+    "note": "R08 report and model were not modified; R09 writes a new verification-version report. All score changes below come from verification fixes, not from new Gemini extraction."
+  },
+  "beforeR08": {
+    "verificationVersion": null,
+    "reportDigest": "d6d11faa0dff234f526eca68ecacb2d1233267e8ef719ff835403fc39a499258",
+    "overall": {
+      "scenarios": 10,
+      "steps": 34,
+      "comparedSteps": 20,
+      "screenMatched": 20,
+      "messageCompared": 20,
+      "messageMatched": 20,
+      "valuesChecked": 0,
+      "valuesMatched": 0,
+      "stepPerfect": 20,
+      "stepPerfectScenarios": 5,
+      "nonAnswers": {}
+    },
+    "metrics": {
+      "fullScenarioAccuracy": {
+        "perfect": 5,
+        "scenarios": 10,
+        "rate": 0.5
+      },
+      "allAuthoredStepAccuracy": {
+        "stepPerfect": 20,
+        "steps": 34,
+        "rate": 0.5882
+      },
+      "comparedStepAccuracy": {
+        "stepPerfect": 20,
+        "comparedSteps": 20,
+        "rate": 1
+      },
+      "comparisonCoverage": {
+        "comparedSteps": 20,
+        "steps": 34,
+        "rate": 0.5882
+      }
+    },
+    "alignment": {
+      "resolved": 20,
+      "ambiguous": [
+        {
+          "scenarioId": "tp-rec-02",
+          "stepIndex": 2,
+          "key": "clickSplit",
+          "candidates": [
+            "act_toggle_split",
+            "act_click_people_minus",
+            "act_click_people_plus"
+          ]
+        },
+        {
+          "scenarioId": "tp-rec-03",
+          "stepIndex": 2,
+          "key": "clickSplit",
+          "candidates": [
+            "act_toggle_split",
+            "act_click_people_minus",
+            "act_click_people_plus"
+          ]
+        },
+        {
+          "scenarioId": "tp-held-02",
+          "stepIndex": 2,
+          "key": "clickSplit",
+          "candidates": [
+            "act_toggle_split",
+            "act_click_people_minus",
+            "act_click_people_plus"
+          ]
+        },
+        {
+          "scenarioId": "tp-held-03",
+          "stepIndex": 2,
+          "key": "clickSplit",
+          "candidates": [
+            "act_toggle_split",
+            "act_click_people_minus",
+            "act_click_people_plus"
+          ]
+        },
+        {
+          "scenarioId": "tp-bound-03",
+          "stepIndex": 1,
+          "key": "clickSplit",
+          "candidates": [
+            "act_toggle_split",
+            "act_click_people_minus",
+            "act_click_people_plus"
+          ]
+        }
+      ],
+      "missing": [],
+      "screenMappingMissing": [],
+      "valueMappingMissing": 80,
+      "valueMappingAmbiguous": 0
+    }
+  },
+  "afterR09": {
+    "verificationVersion": "el-verify-v2-r09",
+    "reportDigest": "fbfa31236350cc78fe13f4b60408e82ac7d7a01adfd6b41c603d250954ab9fdf",
+    "overall": {
+      "scenarios": 10,
+      "steps": 34,
+      "comparedSteps": 34,
+      "screenMatched": 34,
+      "messageCompared": 34,
+      "messageMatched": 34,
+      "valuesChecked": 136,
+      "valuesMatched": 136,
+      "stepPerfect": 34,
+      "stepPerfectScenarios": 10,
+      "nonAnswers": {}
+    },
+    "metrics": {
+      "fullScenarioAccuracy": {
+        "perfect": 10,
+        "scenarios": 10,
+        "rate": 1
+      },
+      "allAuthoredStepAccuracy": {
+        "stepPerfect": 34,
+        "steps": 34,
+        "rate": 1
+      },
+      "comparedStepAccuracy": {
+        "stepPerfect": 34,
+        "comparedSteps": 34,
+        "rate": 1
+      },
+      "comparisonCoverage": {
+        "comparedSteps": 34,
+        "steps": 34,
+        "rate": 1
+      }
+    },
+    "tiers": {
+      "recording": {
+        "scenarios": 3,
+        "steps": 11,
+        "comparedSteps": 11,
+        "screenMatched": 11,
+        "messageCompared": 11,
+        "messageMatched": 11,
+        "valuesChecked": 44,
+        "valuesMatched": 44,
+        "stepPerfect": 11,
+        "stepPerfectScenarios": 3,
+        "nonAnswers": {}
+      },
+      "heldout": {
+        "scenarios": 4,
+        "steps": 16,
+        "comparedSteps": 16,
+        "screenMatched": 16,
+        "messageCompared": 16,
+        "messageMatched": 16,
+        "valuesChecked": 64,
+        "valuesMatched": 64,
+        "stepPerfect": 16,
+        "stepPerfectScenarios": 4,
+        "nonAnswers": {}
+      },
+      "unseen": {
+        "scenarios": 0,
+        "steps": 0,
+        "comparedSteps": 0,
+        "screenMatched": 0,
+        "messageCompared": 0,
+        "messageMatched": 0,
+        "valuesChecked": 0,
+        "valuesMatched": 0,
+        "stepPerfect": 0,
+        "stepPerfectScenarios": 0,
+        "nonAnswers": {}
+      },
+      "boundary": {
+        "scenarios": 3,
+        "steps": 7,
+        "comparedSteps": 7,
+        "screenMatched": 7,
+        "messageCompared": 7,
+        "messageMatched": 7,
+        "valuesChecked": 28,
+        "valuesMatched": 28,
+        "stepPerfect": 7,
+        "stepPerfectScenarios": 3,
+        "nonAnswers": {}
+      }
+    },
+    "alignment": {
+      "resolved": 34,
+      "ambiguous": [],
+      "missing": [],
+      "screenMappingMissing": [],
+      "valueMappingMissing": 0,
+      "valueMappingAmbiguous": 0
+    }
+  },
+  "heldout": {
+    "scenarios": 4,
+    "steps": 16,
+    "comparedSteps": 16,
+    "stepPerfect": 16,
+    "scenariosPerfect": 4,
+    "fullScenarioRate": 1,
+    "stepRate": 1,
+    "valuesChecked": 64,
+    "valuesMatched": 64
+  },
+  "actionRecovery": {
+    "oracleActions": 9,
+    "coveredActions": 9,
+    "recall": 1,
+    "precision": 1,
+    "modelActions": 11,
+    "validModelActions": 11,
+    "alignmentResolved": 34,
+    "alignmentMissing": 0,
+    "alignmentAmbiguous": 0
+  },
+  "valueOutcomes": {
+    "correct": 136,
+    "incorrect": 0,
+    "unsupported": 0,
+    "unavailable": 0,
+    "checked": 136,
+    "expectedComparable": 136,
+    "note": "correct=valuesMatched; incorrect=checked-matched; unavailable=missing or ambiguous name/unit bindings; unsupported=non-answer unsupported evaluations."
+  },
+  "valueBindings": [
+    {
+      "id": "tipCents",
+      "expectedPath": "summary.tipCents",
+      "profileModelName": "tipCents",
+      "resolvedModelName": "tip_cents",
+      "resolution": "unique-normalized-identifier",
+      "expectedUnit": "cents",
+      "modelUnit": "cents",
+      "compareAs": "cents"
+    },
+    {
+      "id": "totalCents",
+      "expectedPath": "summary.totalCents",
+      "profileModelName": "totalCents",
+      "resolvedModelName": "total_cents",
+      "resolution": "unique-normalized-identifier",
+      "expectedUnit": "cents",
+      "modelUnit": "cents",
+      "compareAs": "cents"
+    },
+    {
+      "id": "bill",
+      "expectedPath": "summary.bill",
+      "profileModelName": "billAmount",
+      "resolvedModelName": "bill_amount",
+      "resolution": "unique-normalized-identifier",
+      "expectedUnit": "base",
+      "modelUnit": "base",
+      "compareAs": "cents"
+    },
+    {
+      "id": "tipPercent",
+      "expectedPath": "summary.tipPercent",
+      "profileModelName": "tipPercent",
+      "resolvedModelName": "tip_pct",
+      "resolution": "unique-normalized-identifier",
+      "expectedUnit": "base",
+      "modelUnit": "base",
+      "compareAs": "cents"
+    }
+  ],
+  "ledger": {
+    "confirmed": [
+      "trans_input_bill",
+      "trans_preset_10",
+      "trans_preset_15",
+      "trans_preset_18",
+      "trans_preset_25",
+      "trans_input_tip_pct",
+      "trans_toggle_split",
+      "trans_people_plus",
+      "trans_input_people"
+    ],
+    "refuted": [],
+    "unexplored": [
+      "trans_preset_20",
+      "trans_people_minus",
+      "trans_people_minus_guarded"
+    ],
+    "unsupported": [],
+    "predictedBranches": [
+      {
+        "hypothesisId": "hyp_min_people",
+        "transitionId": "trans_people_minus_guarded",
+        "status": "unexplored"
+      }
+    ]
+  },
+  "mutationDetection": {
+    "mutations": 6,
+    "detected": 5,
+    "missed": 0,
+    "inconclusive": 1,
+    "rateIncludingInconclusive": 0.8333,
+    "reportDigest": "0eab32297869ae641c74ab58f087589f9d3d3a1ac8c52a407daea778bf0f0239"
+  },
+  "representativeDerivedRuns": [
+    {
+      "name": "bill-100-default-15",
+      "scenarioId": "tp-rec-01",
+      "stepIndex": 0,
+      "predictedDerived": {
+        "per_person_cents": 0,
+        "tip_cents": 1500,
+        "total_cents": 11500
+      },
+      "expectedSummary": {
+        "tipCents": 1500,
+        "totalCents": 11500,
+        "perPersonCents": null,
+        "people": 2,
+        "tipPercent": 15,
+        "bill": 100,
+        "splitting": false
+      },
+      "checks": [
+        {
+          "value": "tip_cents",
+          "expected": 1500,
+          "actual": 1500,
+          "matched": true
+        },
+        {
+          "value": "total_cents",
+          "expected": 11500,
+          "actual": 11500,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "name": "bill-90-15-split-2",
+      "scenarioId": "tp-rec-02",
+      "stepIndex": 1,
+      "predictedDerived": {
+        "per_person_cents": 5175,
+        "tip_cents": 1350,
+        "total_cents": 10350
+      },
+      "expectedSummary": {
+        "tipCents": 1600,
+        "totalCents": 9600,
+        "perPersonCents": null,
+        "people": 2,
+        "tipPercent": 20,
+        "bill": 80,
+        "splitting": false
+      },
+      "checks": [
+        {
+          "value": "tip_cents",
+          "expected": 1600,
+          "actual": 1350,
+          "matched": false
+        },
+        {
+          "value": "total_cents",
+          "expected": 9600,
+          "actual": 10350,
+          "matched": false
+        }
+      ]
+    },
+    {
+      "name": "bill-50-preset-10-split-4",
+      "scenarioId": "tp-rec-03",
+      "stepIndex": 4,
+      "predictedDerived": {
+        "per_person_cents": 1375,
+        "tip_cents": 500,
+        "total_cents": 5500
+      },
+      "expectedSummary": {
+        "tipCents": 500,
+        "totalCents": 5500,
+        "perPersonCents": 1375,
+        "people": 4,
+        "tipPercent": 10,
+        "bill": 50,
+        "splitting": true
+      },
+      "checks": [
+        {
+          "value": "tip_cents",
+          "expected": 500,
+          "actual": 500,
+          "matched": true
+        },
+        {
+          "value": "total_cents",
+          "expected": 5500,
+          "actual": 5500,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "name": "bill-64.5-tip-12.5-split-5",
+      "scenarioId": "tp-held-04",
+      "stepIndex": 1,
+      "predictedDerived": {
+        "per_person_cents": 0,
+        "tip_cents": 806,
+        "total_cents": 7256
+      },
+      "expectedSummary": {
+        "tipCents": 600,
+        "totalCents": 4600,
+        "perPersonCents": null,
+        "people": 2,
+        "tipPercent": 15,
+        "bill": 40,
+        "splitting": false
+      },
+      "checks": [
+        {
+          "value": "tip_cents",
+          "expected": 600,
+          "actual": 806,
+          "matched": false
+        },
+        {
+          "value": "total_cents",
+          "expected": 4600,
+          "actual": 7256,
+          "matched": false
+        }
+      ]
+    }
+  ],
+  "scoreChangeCause": "verification-fix only: R08 model compiled digest unchanged; old report used exact camelCase-only value matching and an empty-label action-matching bug"
+}

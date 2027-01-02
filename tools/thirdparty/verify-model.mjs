@@ -27,6 +27,7 @@ function valueOf(name, fallback) {
 const modelPath = valueOf("model", "fixtures/thirdparty/tip-calculator/extracted.model.json");
 const outPath = valueOf("out", "reports/tip-calculator.verify.json");
 const profileId = valueOf("profile", "tip-calculator");
+const verificationVersion = valueOf("verification-version", null);
 const SCENARIO_PATH = "fixtures/thirdparty/tip-calculator/scenarios.json";
 const EXPECTED_PATH = "fixtures/thirdparty/tip-calculator/expected.json";
 const TIERS = ["recording", "heldout", "unseen", "boundary"];
@@ -65,6 +66,7 @@ const report = verifyWithProfile({
   expected,
   appLabel: "tip-calculator",
   reportExtras: { modelActions },
+  ...(verificationVersion === null ? {} : { verificationVersion }),
 });
 
 writeFileSync(resolve(ROOT, outPath), `${JSON.stringify(report, null, 2)}\n`, "utf8");

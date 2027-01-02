@@ -86,6 +86,8 @@ export type GenericVerifyInput = {
   appLabel?: string;
   /** Extra fields merged into the report before its digest is computed (e.g. the tool's modelActions list). */
   reportExtras?: Record<string, unknown>;
+  /** Optional verification-engine version recorded only by newer reports (historical reports omit it). */
+  verificationVersion?: string;
 };
 
 export class VerificationError extends Error {
@@ -121,6 +123,82 @@ export function stepKeyOf(profile: VerificationProfile, step: ScenarioStep): str
   return renderTemplate(template, step);
 }
 
+/**
+ * Canonicalises common generic unit and abbreviation tokens. It never contains application names.
+ * This lets normalized identifiers such as `tip_cents` and `tipCents` (or `pct` and
+ * `percentage`) resolve deterministically without a per-model mapping.
+ */
+const IDENTIFIER_TOKEN_ALIASES: Record<string, string> = {
+  pct: "percent",
+  percentage: "percent",
+  amt: "amount",
+  qty: "quantity",
+  num: "number",
+};
+
+/** Splits camelCase, snake_case, kebab-case and spaced labels into canonical lowercase tokens. */
+export function identifierTokens(value: string): string[] {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/[^A-Za-z0-9]+/g, " ")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((token) => token !== "")
+    .map((token) => IDENTIFIER_TOKEN_ALIASES[token] ?? token);
+}
+
+export function normalizedIdentifier(value: string): string {
+  return identifierTokens(value).join(" ");
+}
+
+/** Visible labels associated with a model binding through screen elements and actions. */
+function bindingLabels(compiled: CompiledModel): Map<string, string[]> {
+  const labels = new Map<string, string[]>();
+  const add = (binding: string | undefined, label: string | undefined): void => {
+    if (binding === undefined || label === undefined) return;
+    const list = labels.get(binding) ?? [];
+    if (!list.includes(label)) list.push(label);
+    labels.set(binding, list);
+  };
+  for (const screen of compiled.screens) {
+    for (const element of screen.elements) add(element.variable, element.label);
+  }
+  for (const action of compiled.actions) add("variable" in action ? action.variable : undefined, action.label);
+  return labels;
+}
+
+type BindingResolution =
+  | { kind: "exact"; name: string }
+  | { kind: "matched"; name: string }
+  | { kind: "ambiguous"; names: string[] }
+  | { kind: "missing" };
+
+/**
+ * Resolves a profile value binding to a table entry. An exact name always wins. Otherwise the
+ * normalized identifier and visible labels are compared; only a unique match is accepted and
+ * multiple matching entries are reported as ambiguous instead of choosing one.
+ */
+function resolveBindingName(
+  table: Record<string, unknown>,
+  modelName: string,
+  labels: Map<string, string[]>,
+): BindingResolution {
+  if (Object.prototype.hasOwnProperty.call(table, modelName)) return { kind: "exact", name: modelName };
+  const target = normalizedIdentifier(modelName);
+  if (target === "") return { kind: "missing" };
+  const candidates = Object.entries(table)
+    .filter(([, value]) => typeof value === "number" || typeof value === "boolean" || typeof value === "string")
+    .map(([name]) => name)
+    .filter((name) => {
+      if (normalizedIdentifier(name) === target) return true;
+      return (labels.get(name) ?? []).some((label) => normalizedIdentifier(label) === target);
+    });
+  if (candidates.length === 1) return { kind: "matched", name: candidates[0] as string };
+  if (candidates.length > 1) return { kind: "ambiguous", names: candidates };
+  return { kind: "missing" };
+}
+
 type Resolution =
   | { kind: "resolved"; actionId: string }
   | { kind: "ambiguous"; candidates: string[] }
@@ -144,19 +222,27 @@ export function resolveAction(
       : { kind: "resolved", actionId: direct.id };
   }
   const key = stepKeyOf(profile, step);
-  const profileAliases = profile.actionAliases?.[key];
+  const profileAliases = profile.actionAliases?.[key] ?? profile.actionAliases?.[step.action];
   const labelAliases = profileAliases === undefined || profileAliases.length === 0 ? (step.label === undefined ? undefined : [step.label]) : profileAliases;
   if (labelAliases === undefined || labelAliases.length === 0) {
     const direct = compiled.actions.find((action) => action.id === step.action);
     if (direct !== undefined) return { kind: "resolved", actionId: direct.id };
     return { kind: "missing", reason: `model has no action for ${step.action}` };
   }
-  const aliases = labelAliases.map((alias) => normalizeLabel(renderTemplate(alias, step))).filter((alias) => alias !== "");
-  if (aliases.length === 0) return { kind: "missing", reason: "no alias is defined for this scenario action" };
+  const renderedAliases = labelAliases.map((alias) => renderTemplate(alias, step));
+  const aliases = renderedAliases.map((alias) => normalizeLabel(alias)).filter((alias) => alias !== "");
+  const symbolAliases = renderedAliases.map((alias) => alias.trim()).filter((alias) => alias !== "" && normalizeLabel(alias) === "");
+  if (aliases.length === 0 && symbolAliases.length === 0) return { kind: "missing", reason: "no alias is defined for this scenario action" };
   const exact: string[] = [];
   const partial: string[] = [];
   for (const action of compiled.actions) {
+    const rawLabel = action.label.trim();
+    if (symbolAliases.includes(rawLabel)) {
+      exact.push(action.id);
+      continue;
+    }
     const label = normalizeLabel(action.label);
+    if (label === "") continue;
     if (aliases.includes(label)) exact.push(action.id);
     else if (aliases.some((alias) => label.includes(alias) || alias.includes(label))) partial.push(action.id);
   }
@@ -170,7 +256,7 @@ export function resolveAction(
   }
   if (candidates.length === 1) return { kind: "resolved", actionId: candidates[0] as string };
   if (candidates.length > 1) return { kind: "ambiguous", candidates };
-  return { kind: "missing", reason: "no model action label matches the scenario step aliases" };
+  return { kind: "missing", reason: `model has no action for ${step.action}` };
 }
 
 export function screenStateOf(compiled: CompiledModel, profile: VerificationProfile, screenId: string): string | null {
@@ -247,12 +333,35 @@ function expectedValueAt(state: ExpectedState, path: string): unknown {
   return current;
 }
 
-function compareValues(actual: unknown, expected: unknown, mode: "exact" | "cents"): boolean {
-  if (actual === expected) return true;
-  if (mode === "cents" && typeof actual === "number" && typeof expected === "number") {
-    return decimalToCents(actual) === expected;
+type NumericUnit = "cents" | "base" | "unknown";
+
+/** Infers a numeric unit from generic name tokens (cents vs base currency/percent units). */
+export function unitOfPath(path: string): NumericUnit {
+  const tokens = identifierTokens(path);
+  if (tokens.includes("cents") || tokens.includes("cent")) return "cents";
+  return "base";
+}
+
+function compareValues(
+  actual: unknown,
+  expected: unknown,
+  mode: "exact" | "cents",
+  units: { actual: NumericUnit; expected: NumericUnit } = { actual: "unknown", expected: "unknown" },
+): boolean {
+  if (actual === expected) {
+    if (mode === "cents" && units.actual === "cents" && units.expected === "cents") {
+      return typeof actual === "number" && Number.isInteger(actual);
+    }
+    return true;
   }
-  return false;
+  if (mode !== "cents" || typeof actual !== "number" || typeof expected !== "number") return false;
+  if (!Number.isFinite(actual) || !Number.isFinite(expected)) return false;
+  if (units.actual === "cents" && units.expected === "cents") {
+    return Number.isInteger(actual) && Number.isInteger(expected) && actual === expected;
+  }
+  if (units.actual === "base" && units.expected === "cents") return decimalToCents(actual) === expected;
+  if (units.actual === "cents" && units.expected === "base") return actual === decimalToCents(expected);
+  return decimalToCents(actual) === expected;
 }
 
 function comparisonMode(comparison: ProfileComparison, expected: unknown): "exact" | "cents" {
@@ -275,9 +384,10 @@ function checkValue(
   actual: unknown,
   expected: unknown,
   mode: "exact" | "cents",
+  units: { actual: NumericUnit; expected: NumericUnit } = { actual: "unknown", expected: "unknown" },
 ): void {
   accumulator.valuesChecked += 1;
-  if (compareValues(actual, expected, mode)) {
+  if (compareValues(actual, expected, mode, units)) {
     accumulator.valuesMatched += 1;
   } else {
     accumulator.stepPerfect = false;
@@ -290,6 +400,7 @@ function compareStepValues(
   expectedStep: ExpectedState,
   values: Record<string, unknown>,
   derived: Record<string, unknown>,
+  labels: Map<string, string[]>,
 ): StepCheckAccumulator {
   const accumulator: StepCheckAccumulator = {
     valuesChecked: 0,
@@ -307,12 +418,20 @@ function compareStepValues(
     const table = source === "values" ? values : derived;
     const mode = comparisonMode(comparison, expected);
     if (comparison.modelName !== undefined) {
-      const actual = table[comparison.modelName];
-      if (actual === undefined) {
+      const resolution = resolveBindingName(table, comparison.modelName, labels);
+      if (resolution.kind === "missing") {
         accumulator.valueMappingMissing += 1;
+        accumulator.stepPerfect = false;
         continue;
       }
-      checkValue(accumulator, comparison.id, actual, expected, mode);
+      if (resolution.kind === "ambiguous") {
+        accumulator.valueMappingAmbiguous += 1;
+        accumulator.stepPerfect = false;
+        continue;
+      }
+      const actual = table[resolution.name];
+      const units = { actual: unitOfPath(resolution.name), expected: unitOfPath(comparison.expectedPath) };
+      checkValue(accumulator, comparison.id, actual, expected, mode, units);
       continue;
     }
     if (comparison.nameIncludes === undefined) {
@@ -328,6 +447,7 @@ function compareStepValues(
     });
     if (candidates.length === 0) {
       accumulator.valueMappingMissing += 1;
+      accumulator.stepPerfect = false;
       continue;
     }
     const distinct = new Set(candidates.map(([, value]) => value));
@@ -337,7 +457,8 @@ function compareStepValues(
       continue;
     }
     const actual = candidates[0]?.[1];
-    checkValue(accumulator, comparison.id, actual, expected, mode);
+    const units = { actual: unitOfPath(candidates[0]?.[0] ?? ""), expected: unitOfPath(comparison.expectedPath) };
+    checkValue(accumulator, comparison.id, actual, expected, mode, units);
   }
 
   for (const [name, expected] of Object.entries(expectedStep.variables ?? {})) {
@@ -379,6 +500,7 @@ export function verifyWithProfile(input: GenericVerifyInput): VerificationReport
   const coerceNumericStrings = profile.valueBinding?.coerceNumericStrings ?? false;
   const dropUnsupportedValues = profile.valueBinding?.dropUnsupportedValues ?? false;
   const actionById = new Map(compiled.actions.map((action) => [action.id, action]));
+  const labelsByBinding = bindingLabels(compiled);
 
   const tiers: Record<VerificationTier, TierMetrics> = {
     recording: emptyMetrics(),
@@ -515,7 +637,7 @@ export function verifyWithProfile(input: GenericVerifyInput): VerificationReport
           });
         }
 
-        const valueCheck = compareStepValues(profile, expectedStep, traceStep.values, traceStep.derived);
+        const valueCheck = compareStepValues(profile, expectedStep, traceStep.values, traceStep.derived, labelsByBinding);
         metrics.valuesChecked += valueCheck.valuesChecked;
         metrics.valuesMatched += valueCheck.valuesMatched;
         alignment.valueMappingMissing += valueCheck.valueMappingMissing;
@@ -577,6 +699,7 @@ export function verifyWithProfile(input: GenericVerifyInput): VerificationReport
 
   const reportWithoutDigest = {
     schemaVersion: 1 as const,
+    ...(input.verificationVersion === undefined ? {} : { verificationVersion: input.verificationVersion }),
     app: input.appLabel ?? profile.app ?? profile.profileId,
     modelId: compiled.compiledFrom.modelId,
     compiledDigest: compiledResult.digest,

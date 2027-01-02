@@ -17,7 +17,7 @@ import {
   loadEvidence,
   saveEvidence,
 } from "../src/verify/evidence-store.js";
-import { verifyWithProfile, type VerificationReport } from "../src/verify/generic.js";
+import { resolveAction, verifyWithProfile, type VerificationReport } from "../src/verify/generic.js";
 import { loadLabExpected, loadLabScenarios } from "../src/verify/lab-fixtures.js";
 import { loadProfile } from "../src/verify/profiles.js";
 import { REPO_ROOT, buildModel } from "./helpers.js";
@@ -242,6 +242,156 @@ describe("EL-AUDIT-R03 generic verification engine", () => {
     });
     expect(ambiguous.alignment.ambiguous[0]?.candidates).toEqual(expect.arrayContaining(["act-go", "act-go-duplicate"]));
     expect(ambiguous.overall.comparedSteps).toBe(0);
+  });
+
+  it("resolves normalized identifiers and visible labels, including snake_case and percentage abbreviations", () => {
+    const normalizedModel = {
+      schemaVersion: 1,
+      source: { neutralLabel: "normalized-test", modelId: "normalized-test", recordings: [{ recordingId: "rec-1", durationMs: 10000 }] },
+      initialScreen: "scr-a",
+      screens: [
+        {
+          id: "scr-a",
+          title: "Screen A",
+          kind: "form",
+          elements: [
+            { id: "el-bill", label: "Bill Amount", kind: "number", variable: "bill_amount" },
+            { id: "el-tip", label: "Tip Percentage", kind: "number", variable: "tip_pct" },
+          ],
+        },
+      ],
+      actions: [
+        { id: "act-bill", screenId: "scr-a", kind: "input", label: "Bill Amount", variable: "bill_amount", inputType: "number" },
+        { id: "act-tip", screenId: "scr-a", kind: "input", label: "Tip Percentage", variable: "tip_pct", inputType: "number" },
+      ],
+      variables: [
+        { name: "bill_amount", type: "number", initial: 0 },
+        { name: "tip_pct", type: "number", initial: 15 },
+      ],
+      derived: [{ name: "tip_cents", expr: "roundHalfUp(cents(bill_amount) * tip_pct, 100)" }],
+      transitions: [
+        { id: "tr-bill", from: "scr-a", actionId: "act-bill", guards: [], to: "scr-a", effects: [], message: null, messagePersists: false, evidence: { recordingId: "rec-1", tStartMs: 100, tEndMs: 200 }, status: "observed" },
+        { id: "tr-tip", from: "scr-a", actionId: "act-tip", guards: [], to: "scr-a", effects: [], message: null, messagePersists: false, evidence: { recordingId: "rec-1", tStartMs: 300, tEndMs: 400 }, status: "observed" },
+      ],
+      unsupported: [],
+      branchHypotheses: [],
+      meta: { extractedAt: "2027-01-02T00:00:00.000Z", geminiModel: "test", promptVersion: "el03-extract-v4" },
+    };
+    const profile: VerificationProfile = {
+      schemaVersion: 1,
+      profileId: "inline-normalized",
+      actionAliases: { setBill: ["bill amount"], setTip: ["tip percentage"] },
+      screenTitles: { a: ["Screen A"] },
+      comparisons: [
+        { id: "tipCents", expectedPath: "summary.tipCents", modelSource: "derived", modelName: "tipCents", compareAs: "cents" },
+        { id: "tipPercent", expectedPath: "summary.tipPercent", modelSource: "values", modelName: "tipPercent", compareAs: "cents" },
+      ],
+    };
+    const report = verifyWithProfile({
+      model: normalizedModel,
+      profile,
+      scenarios: {
+        recording: [
+          {
+            id: "norm-01",
+            tier: "recording",
+            steps: [normalizeScenarioStep({ action: "setBill", value: 90 }), normalizeScenarioStep({ action: "setTip", value: 12.5 })],
+          },
+        ],
+        heldout: [],
+        unseen: [],
+        boundary: [],
+      },
+      expected: {
+        recording: [
+          {
+            id: "norm-01",
+            steps: [
+              { screen: "a", summary: { tipCents: 1350, tipPercent: 15 } },
+              { screen: "a", summary: { tipCents: 1125, tipPercent: 12.5 } },
+            ],
+          },
+        ],
+        heldout: [],
+        unseen: [],
+        boundary: [],
+      },
+    });
+    expect(report.overall.valuesChecked).toBe(4);
+    expect(report.overall.valuesMatched).toBe(4);
+    expect(report.overall.stepPerfect).toBe(2);
+    expect(report.alignment.valueMappingMissing).toBe(0);
+    expect(report.alignment.valueMappingAmbiguous).toBe(0);
+  });
+
+  it("rejects ambiguous normalized value bindings and never counts unchecked required values as perfect", () => {
+    const ambiguousModel = {
+      schemaVersion: 1,
+      source: { neutralLabel: "ambiguous-test", modelId: "ambiguous-test", recordings: [{ recordingId: "rec-1", durationMs: 10000 }] },
+      initialScreen: "scr-a",
+      screens: [{ id: "scr-a", title: "Screen A", kind: "form", elements: [{ id: "el-x", label: "Set X", kind: "number", variable: "x" }] }],
+      actions: [{ id: "act-set-x", screenId: "scr-a", kind: "input", label: "Set X", variable: "x", inputType: "number" }],
+      variables: [{ name: "x", type: "number", initial: 0 }],
+      derived: [
+        { name: "tip_cents", expr: "cents(x)" },
+        { name: "Tip_Cents", expr: "cents(x) + 1" },
+      ],
+      transitions: [
+        { id: "tr-set-x", from: "scr-a", actionId: "act-set-x", guards: [], to: "scr-a", effects: [], message: null, messagePersists: false, evidence: { recordingId: "rec-1", tStartMs: 100, tEndMs: 200 }, status: "observed" },
+      ],
+      unsupported: [],
+      branchHypotheses: [],
+      meta: { extractedAt: "2027-01-02T00:00:00.000Z", geminiModel: "test", promptVersion: "el03-extract-v4" },
+    };
+    const profile: VerificationProfile = {
+      schemaVersion: 1,
+      profileId: "inline-ambiguous",
+      actionAliases: { setX: ["set x"] },
+      screenTitles: { a: ["Screen A"] },
+      comparisons: [{ id: "tipCents", expectedPath: "summary.tipCents", modelSource: "derived", modelName: "tipCents", compareAs: "cents" }],
+    };
+    const ambiguous = verifyWithProfile({
+      model: ambiguousModel,
+      profile,
+      scenarios: { recording: [{ id: "amb-01", tier: "recording", steps: [normalizeScenarioStep({ action: "setX", value: 10 })] }], heldout: [], unseen: [], boundary: [] },
+      expected: { recording: [{ id: "amb-01", steps: [{ screen: "a", summary: { tipCents: 1000 } }] }], heldout: [], unseen: [], boundary: [] },
+    });
+    expect(ambiguous.alignment.valueMappingAmbiguous).toBe(1);
+    expect(ambiguous.overall.valuesChecked).toBe(0);
+    expect(ambiguous.overall.stepPerfect).toBe(0);
+
+    const missingProfile: VerificationProfile = {
+      schemaVersion: 1,
+      profileId: "inline-missing-value",
+      actionAliases: { setX: ["set x"] },
+      screenTitles: { a: ["Screen A"] },
+      comparisons: [{ id: "tipCents", expectedPath: "summary.tipCents", modelSource: "derived", modelName: "unknownValue", compareAs: "cents" }],
+    };
+    const missing = verifyWithProfile({
+      model: ambiguousModel,
+      profile: missingProfile,
+      scenarios: { recording: [{ id: "mis-01", tier: "recording", steps: [normalizeScenarioStep({ action: "setX", value: 10 })] }], heldout: [], unseen: [], boundary: [] },
+      expected: { recording: [{ id: "mis-01", steps: [{ screen: "a", summary: { tipCents: 1000 } }] }], heldout: [], unseen: [], boundary: [] },
+    });
+    expect(missing.alignment.valueMappingMissing).toBe(1);
+    expect(missing.overall.valuesChecked).toBe(0);
+    expect(missing.overall.stepPerfect).toBe(0);
+  });
+
+  it("does not let empty-normalized symbol labels create ambiguous action matches", () => {
+    const symbolModel = buildModel((m) => {
+      m.actions.push(
+        { id: "act-split", screenId: "scr-a", kind: "click", label: "Split the bill" },
+        { id: "act-minus", screenId: "scr-a", kind: "click", label: "- " },
+        { id: "act-plus", screenId: "scr-a", kind: "click", label: "+\n" },
+      );
+    });
+    const compiled = compileModel(symbolModel);
+    if (!compiled.ok) throw new Error("symbol model must compile");
+    const profile: VerificationProfile = { schemaVersion: 1, profileId: "inline-actions", actionAliases: { clickSplit: ["split"], clickPeoplePlus: ["+"], clickPeopleMinus: ["-"] } };
+    expect(resolveAction(compiled.compiled, profile, normalizeScenarioStep({ action: "clickSplit" }))).toEqual({ kind: "resolved", actionId: "act-split" });
+    expect(resolveAction(compiled.compiled, profile, normalizeScenarioStep({ action: "clickPeoplePlus" }))).toEqual({ kind: "resolved", actionId: "act-plus" });
+    expect(resolveAction(compiled.compiled, profile, normalizeScenarioStep({ action: "clickPeopleMinus" }))).toEqual({ kind: "resolved", actionId: "act-minus" });
   });
 
   it("preserves explicit unmodelled outcomes and unreferenced transitions in the ledger", () => {
