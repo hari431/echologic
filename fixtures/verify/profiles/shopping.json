@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "profileId": "shopping",
+  "app": "shopping",
+  "description": "Declarative alignment profile for the frozen shopping lab application: step-key templates, visible-label aliases, screen states and the oracle value comparison.",
+  "stepKeys": {
+    "default": "{action}",
+    "increment": "{action}:{product}",
+    "decrement": "{action}:{product}",
+    "setDelivery": "{action}:{method}",
+    "setField": "{action}:{field}"
+  },
+  "actionAliases": {
+    "increment:lamp": [
+      "add one aster desk lamp",
+      "increase quantity aster desk lamp",
+      "aster desk lamp +",
+      "increment lamp",
+      "add lamp"
+    ],
+    "increment:mug": [
+      "add one kiln ceramic mug",
+      "increase quantity kiln ceramic mug",
+      "kiln ceramic mug +",
+      "increment mug",
+      "add mug"
+    ],
+    "increment:apron": [
+      "add one field linen apron",
+      "increase quantity field linen apron",
+      "field linen apron +",
+      "increment apron",
+      "add apron"
+    ],
+    "increment:clock": [
+      "add one oak wall clock",
+      "increase quantity oak wall clock",
+      "oak wall clock +",
+      "increment clock",
+      "add clock"
+    ],
+    "increment:tray": [
+      "add one walnut serving tray",
+      "increase quantity walnut serving tray",
+      "walnut serving tray +",
+      "increment tray",
+      "add tray"
+    ],
+    "increment:planter": [
+      "add one glazed planter",
+      "increase quantity glazed planter",
+      "glazed planter +",
+      "increment planter",
+      "add planter"
+    ],
+    "decrement:lamp": [
+      "remove one aster desk lamp",
+      "decrease quantity aster desk lamp",
+      "aster desk lamp -",
+      "decrement lamp"
+    ],
+    "decrement:mug": [
+      "remove one kiln ceramic mug",
+      "decrease quantity kiln ceramic mug",
+      "kiln ceramic mug -",
+      "decrement mug"
+    ],
+    "decrement:apron": [
+      "remove one field linen apron",
+      "decrease quantity field linen apron",
+      "field linen apron -",
+      "decrement apron"
+    ],
+    "decrement:clock": [
+      "remove one oak wall clock",
+      "decrease quantity oak wall clock",
+      "oak wall clock -",
+      "decrement clock"
+    ],
+    "decrement:tray": [
+      "remove one walnut serving tray",
+      "decrease quantity walnut serving tray",
+      "walnut serving tray -",
+      "decrement tray"
+    ],
+    "decrement:planter": [
+      "remove one glazed planter",
+      "decrease quantity glazed planter",
+      "glazed planter -",
+      "decrement planter"
+    ],
+    "setCouponInput": [
+      "coupon code",
+      "enter coupon code",
+      "coupon"
+    ],
+    "applyCoupon": [
+      "apply coupon",
+      "apply"
+    ],
+    "removeCoupon": [
+      "remove coupon",
+      "remove"
+    ],
+    "setDelivery:standard": [
+      "standard delivery",
+      "standard"
+    ],
+    "setDelivery:express": [
+      "express delivery",
+      "express"
+    ],
+    "setDelivery:pickup": [
+      "pickup",
+      "collect in store"
+    ],
+    "setField:fullName": [
+      "full name"
+    ],
+    "setField:email": [
+      "email",
+      "email address"
+    ],
+    "setField:postcode": [
+      "delivery postcode",
+      "postcode"
+    ],
+    "toggleReturns": [
+      "i accept the returns policy",
+      "accept returns policy",
+      "returns policy"
+    ],
+    "placeOrder": [
+      "place order"
+    ],
+    "reset": [
+      "reset demo",
+      "reset"
+    ]
+  },
+  "screenTitles": {
+    "checkout": [
+      "your cart",
+      "checkout",
+      "shopper's corner",
+      "cart",
+      "checkout details"
+    ],
+    "confirmation": [
+      "order confirmed",
+      "confirmation",
+      "order confirmation",
+      "thank you"
+    ]
+  },
+  "comparisons": [
+    {
+      "id": "value",
+      "expectedPath": "summary.totalCents",
+      "modelSource": "derived",
+      "nameIncludes": "total",
+      "nameExcludes": [
+        "subtotal"
+      ],
+      "compareAs": "cents"
+    }
+  ]
+}

@@ -411,6 +411,18 @@ describe("EL-AUDIT-R02 dynamic model registry surfaces", () => {
   });
 });
 
+
+describe("EL-AUDIT-R03 generic verification surfaces", () => {
+  it("exposes generic scenario verification and keeps historical reports distinct from fresh runs", () => {
+    const markup = html(<VerificationView library={{ ...library, verificationEvidence: [] }} />);
+    expect(markup).toContain("Generic scenario verification");
+    expect(markup).toContain("Import scenario evidence and verify");
+    expect(markup).toContain("No scenario evidence for this model yet");
+    expect(markup).toContain("Historical evidence — committed report on disk");
+    expect(markup).toContain("Verify any registered model with independently supplied, declarative scenario evidence");
+  });
+});
+
 describe("EL-UI-01 no fabricated results in the UI", () => {
   it("does not hardcode mutation or conformance results in view sources", () => {
     const files = [

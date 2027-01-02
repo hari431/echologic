@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "title": "Parcel Postage Estimator — offline synthetic scenario evidence",
+  "description": "Hand-authored offline test evidence for the unfamiliar synthetic parcel-postage import sample. It is independent scenario data, not a Gemini extraction result and not a historical benchmark.",
+  "profile": {
+    "schemaVersion": 1,
+    "profileId": "parcel-postage",
+    "app": "parcel-postage",
+    "description": "Declarative profile for the offline synthetic parcel-postage sample: visible-label aliases, screen states and parameter binding. No runtime code references this application.",
+    "stepKeys": { "default": "{action}" },
+    "actionAliases": {
+      "weight": ["Weight (kg)"],
+      "zone": ["Delivery zone"],
+      "express": ["Express delivery"],
+      "calculate": ["Calculate postage"],
+      "back": ["Back"]
+    },
+    "screenTitles": {
+      "form": ["Parcel details"],
+      "quote": ["Postage quote"]
+    },
+    "comparisons": [],
+    "valueBinding": { "param": "value", "coerceNumericStrings": true, "dropUnsupportedValues": true }
+  },
+  "scenarios": {
+    "recording": [
+      {
+        "id": "pp-rec-01",
+        "title": "4 kg to zone 1",
+        "steps": [
+          { "action": "weight", "value": 4 },
+          { "action": "zone", "value": 1 },
+          { "action": "calculate" }
+        ]
+      },
+      {
+        "id": "pp-rec-02",
+        "title": "Calculate with no weight",
+        "steps": [{ "action": "calculate" }]
+      }
+    ],
+    "heldout": [
+      {
+        "id": "pp-held-01",
+        "title": "6 kg express with typed parameter map",
+        "steps": [
+          { "action": "weight", "params": { "value": 6 } },
+          { "action": "express", "value": true },
+          { "action": "calculate" }
+        ]
+      }
+    ],
+    "unseen": [],
+    "boundary": [
+      {
+        "id": "pp-bound-01",
+        "title": "Zero weight is rejected",
+        "steps": [
+          { "action": "weight", "value": 0 },
+          { "action": "calculate" }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "recording": [
+      {
+        "id": "pp-rec-01",
+        "steps": [
+          { "screen": "form", "message": null, "variables": { "weightKg": 4 } },
+          { "screen": "form", "message": null, "variables": { "zone": 1 } },
+          { "screen": "quote", "message": { "kind": "confirmation", "text": "Postage calculated." }, "derived": { "totalCents": 1120 } }
+        ]
+      },
+      {
+        "id": "pp-rec-02",
+        "steps": [
+          { "screen": "form", "message": { "kind": "validation", "text": "Enter a parcel weight above zero." }, "derived": { "totalCents": 120 } }
+        ]
+      }
+    ],
+    "heldout": [
+      {
+        "id": "pp-held-01",
+        "steps": [
+          { "screen": "form", "message": null, "variables": { "weightKg": 6 } },
+          { "screen": "form", "message": null, "variables": { "express": true } },
+          { "screen": "quote", "message": { "kind": "confirmation", "text": "Postage calculated." }, "derived": { "totalCents": 2070 } }
+        ]
+      }
+    ],
+    "unseen": [],
+    "boundary": [
+      {
+        "id": "pp-bound-01",
+        "steps": [
+          { "screen": "form", "message": null, "variables": { "weightKg": 0 } },
+          { "screen": "form", "message": { "kind": "validation", "text": "Enter a parcel weight above zero." }, "derived": { "totalCents": 120 } }
+        ]
+      }
+    ]
+  }
+}

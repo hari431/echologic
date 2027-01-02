@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tip-calculator",
+  "app": "tip-calculator",
+  "description": "Declarative alignment profile for the third-party tip-calculator model: visible-label aliases, the calculator screen state, four value comparisons (tip and total in cents, bill and tip percentage) and numeric string coercion for number inputs.",
+  "stepKeys": {
+    "default": "{action}",
+    "setPeople": "{action}:{value}"
+  },
+  "actionAliases": {
+    "setBill": [
+      "bill amount"
+    ],
+    "setTip": [
+      "tip percentage"
+    ],
+    "clickPreset": [
+      "{value}%"
+    ],
+    "clickSplit": [
+      "split"
+    ]
+  },
+  "screenTitles": {
+    "calculator": [
+      "tip calculator"
+    ]
+  },
+  "comparisons": [
+    {
+      "id": "tipCents",
+      "expectedPath": "summary.tipCents",
+      "modelSource": "derived",
+      "modelName": "tipCents",
+      "compareAs": "cents"
+    },
+    {
+      "id": "totalCents",
+      "expectedPath": "summary.totalCents",
+      "modelSource": "derived",
+      "modelName": "totalCents",
+      "compareAs": "cents"
+    },
+    {
+      "id": "bill",
+      "expectedPath": "summary.bill",
+      "modelSource": "values",
+      "modelName": "billAmount",
+      "compareAs": "cents"
+    },
+    {
+      "id": "tipPercent",
+      "expectedPath": "summary.tipPercent",
+      "modelSource": "values",
+      "modelName": "tipPercent",
+      "compareAs": "cents"
+    }
+  ],
+  "valueBinding": {
+    "param": "value",
+    "coerceNumericStrings": true,
+    "dropUnsupportedValues": true
+  }
+}

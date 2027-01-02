@@ -197,6 +197,34 @@ export type MutationEntry = {
   evidenceCaveat?: EvidenceCaveat | null;
 };
 
+export type EvidenceSummary = {
+  modelId: string;
+  savedAt: string;
+  profileId: string;
+  scenarioCount: number;
+  tiers: Record<string, number>;
+  bundleDigest: string;
+};
+
+export type FreshVerificationResponse =
+  | {
+      ok: true;
+      fresh: true;
+      executedAt: string;
+      modelId: string;
+      model: { name: string; sourceKind: ProvenanceKind; extracted: boolean; compiledDigest: string | null };
+      evidence: EvidenceSummary;
+      warnings: string[];
+      report: ConformanceReport;
+    }
+  | {
+      ok: false;
+      error: string;
+      message?: string;
+      issues?: Array<{ path: string; message: string }>;
+      diagnostics?: Diagnostic[];
+    };
+
 export type LibraryResponse = {
   models: ModelEntry[];
   reports: {
@@ -206,6 +234,7 @@ export type LibraryResponse = {
   demoApps: Array<{ id: string; name: string; href: string; note: string }>;
   scenarios: Record<string, Record<string, string[]>>;
   registry?: RegistryState;
+  verificationEvidence?: EvidenceSummary[];
 };
 
 export type TraceStep = {

@@ -10,9 +10,15 @@ deterministic, typed behavioral model, and then checks the model against indepen
 inference at simulation time, so every prediction is reproducible and every disagreement is
 falsifiable.
 
-> **Status: EL-01, EL-02, EL-04, EL-06, EL-08, EL-UI-01, EL-UI-02 and EL-AUDIT-R02 complete;
-> EL-03, EL-05 and EL-07 partial with live extracted models.** 316 tests pass (all prior tests
-> preserved plus EL-AUDIT-R02 registry regressions). EL-AUDIT-R02 replaced the hardcoded model list
+> **Status: EL-01, EL-02, EL-04, EL-06, EL-08, EL-UI-01, EL-UI-02, EL-AUDIT-R02 and EL-AUDIT-R03
+> complete; EL-03, EL-05 and EL-07 partial with live extracted models.** 330 tests pass (all prior
+> tests preserved plus EL-AUDIT-R02 registry and EL-AUDIT-R03 generic verification regressions).
+> EL-AUDIT-R03 removed application-specific assumptions from verification: validated scenario and
+> expected-state contracts, declarative alignment profiles, a profile-driven generic engine
+> (action identifiers, visible labels, typed parameter maps, multiple variable/derived/screen/
+> message comparisons) that reproduces the frozen shopping, booking and tip-calculator results, and
+> independently imported scenario evidence for any registered model exposed through the
+> Verification UI — see [docs/EL-AUDIT-R03.md](docs/EL-AUDIT-R03.md). EL-AUDIT-R02 replaced the hardcoded model list
 > with a manifest-backed registry: the four committed reference models are declared in
 > `fixtures/models/catalog.json`, successful Gemini extractions register automatically, and valid
 > behavioral-model JSON can be imported offline into the gitignored runtime store

@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadAlignment, loadLabExpected, loadLabScenarios } from "../verify/lab-fixtures.js";
-import { VerificationError, verifyModel, type VerificationReport } from "../verify/harness.js";
+import { normalizeTieredScenarios, type ScenarioInput } from "../verify/contracts.js";
+import { VerificationError, verifyWithProfile, type VerificationReport } from "../verify/generic.js";
+import { loadLabExpected, loadLabScenarios } from "../verify/lab-fixtures.js";
+import { loadProfile } from "../verify/profiles.js";
 
 const VERIFY_USAGE = `EchoLogic EL-05 — offline verification harness CLI
 
@@ -57,12 +59,19 @@ export function runVerify(argv: string[]): number {
       throw new VerifyCliError("verify needs --model <path> and --app <shopping|booking>");
     }
     const model = JSON.parse(readFileSync(resolve(modelPath), "utf8")) as unknown;
-    const report = verifyModel({
-      app,
+    const legacyScenarios = loadLabScenarios(app);
+    const scenarios = normalizeTieredScenarios({
+      recording: legacyScenarios.recording.map((scenario) => ({ id: scenario.id, steps: scenario.steps })) as unknown as ScenarioInput[],
+      heldout: legacyScenarios.heldout.map((scenario) => ({ id: scenario.id, steps: scenario.steps })) as unknown as ScenarioInput[],
+      unseen: legacyScenarios.unseen.map((scenario) => ({ id: scenario.id, steps: scenario.steps })) as unknown as ScenarioInput[],
+      boundary: legacyScenarios.boundary.map((scenario) => ({ id: scenario.id, steps: scenario.steps })) as unknown as ScenarioInput[],
+    });
+    const report = verifyWithProfile({
       model,
-      scenarios: loadLabScenarios(app),
+      profile: loadProfile(app),
+      scenarios,
       expected: loadLabExpected(app),
-      alignment: loadAlignment(app),
+      appLabel: app,
     });
     for (const line of summaryLines(report)) console.log(line);
     const outPath = valueOf(argv, "out");

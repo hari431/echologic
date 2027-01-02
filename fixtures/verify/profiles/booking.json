@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "profileId": "booking",
+  "app": "booking",
+  "description": "Declarative alignment profile for the frozen booking lab application: step-key templates, visible-label aliases, screen states and the oracle value comparison.",
+  "stepKeys": {
+    "default": "{action}",
+    "selectService": "{action}:{service}",
+    "toggleAddon": "{action}:{addon}",
+    "setDay": "{action}:{day}",
+    "setField": "{action}:{field}"
+  },
+  "actionAliases": {
+    "selectService:deep-tissue": [
+      "deep tissue massage",
+      "deep tissue"
+    ],
+    "selectService:express": [
+      "express massage",
+      "express"
+    ],
+    "selectService:facial": [
+      "radiance facial",
+      "facial"
+    ],
+    "toggleAddon:aromatherapy": [
+      "aromatherapy oils",
+      "aromatherapy"
+    ],
+    "toggleAddon:hotstones": [
+      "hot stone therapy",
+      "hot stones",
+      "hotstones"
+    ],
+    "toggleAddon:scalp": [
+      "scalp renewal",
+      "scalp"
+    ],
+    "setDay:weekday": [
+      "weekday"
+    ],
+    "setDay:saturday": [
+      "saturday"
+    ],
+    "setPromoInput": [
+      "promo code",
+      "promotion code",
+      "promo"
+    ],
+    "applyPromo": [
+      "apply promo",
+      "apply"
+    ],
+    "removePromo": [
+      "remove promo",
+      "remove"
+    ],
+    "setField:fullName": [
+      "full name"
+    ],
+    "setField:email": [
+      "email",
+      "email address"
+    ],
+    "setField:phone": [
+      "phone",
+      "phone number"
+    ],
+    "setField:notes": [
+      "notes",
+      "anything we should know"
+    ],
+    "continue": [
+      "continue"
+    ],
+    "back": [
+      "back"
+    ],
+    "confirm": [
+      "confirm booking",
+      "confirm"
+    ],
+    "reset": [
+      "reset demo",
+      "reset"
+    ]
+  },
+  "screenTitles": {
+    "service": [
+      "choose your service",
+      "service",
+      "choose a service",
+      "services"
+    ],
+    "options": [
+      "options",
+      "extras",
+      "add-ons",
+      "customise your visit",
+      "customize your visit"
+    ],
+    "details": [
+      "your details",
+      "details",
+      "customer details"
+    ],
+    "review": [
+      "review",
+      "review booking",
+      "review your booking"
+    ],
+    "confirmation": [
+      "booking confirmed",
+      "confirmation",
+      "confirmation screen"
+    ]
+  },
+  "comparisons": [
+    {
+      "id": "value",
+      "expectedPath": "summary.totalCents",
+      "modelSource": "derived",
+      "nameIncludes": "total",
+      "nameExcludes": [
+        "subtotal",
+        "addons"
+      ],
+      "compareAs": "cents"
+    }
+  ]
+}
